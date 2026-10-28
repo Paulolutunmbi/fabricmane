@@ -8,9 +8,9 @@ export async function GET(request: NextRequest) {
   const parsed = fabricsQuery.safeParse(params);
   if (!parsed.success) return Response.json({ error: "Invalid request" }, { status: 400 });
 
-  const { page, category, q } = parsed.data;
+  const { page, category, q, sort } = parsed.data;
   try {
-    const result = q ? await searchFabrics(q, page) : await getFabricPage(category ?? null, page);
+    const result = q ? await searchFabrics(q, page, sort) : await getFabricPage(category ?? null, page, sort);
     return Response.json(result, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
   } catch (err) {
     console.error("GET /api/fabrics failed:", err instanceof Error ? err.name : "error");

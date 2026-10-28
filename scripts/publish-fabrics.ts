@@ -18,6 +18,7 @@ import mongoose from "mongoose";
 import { requireEnv } from "./lib/config";
 import { loadMetadata, priceFrom } from "./lib/metadata";
 import { Fabric, type FabricType } from "../src/lib/Fabric";
+import { pricePerYard } from "../src/lib/price";
 
 const argv = process.argv.slice(2);
 const apply = argv.includes("--apply");
@@ -70,7 +71,7 @@ async function main(): Promise<void> {
     if (publish) count[isCustomer ? "publishCustomerPhotos" : "publishFabrics"]++;
     else count[isCustomer ? "stayNeedsReviewCustomerPhotos" : "stayNeedsReviewFabrics"]++;
 
-    const set: Record<string, unknown> = { type, name, price, priceUnit };
+    const set: Record<string, unknown> = { type, name, price, priceUnit, priceSort: pricePerYard(price, priceUnit) };
     if (publish) set.status = "published";
     ops.push({ updateOne: { filter: { _id: d._id, status: "needs_review" }, update: { $set: set } } });
   }

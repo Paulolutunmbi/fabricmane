@@ -28,6 +28,7 @@ export interface IFabric {
   colors: string[];
   price: number | null; // null => "Enquire for Price"
   priceUnit: string | null; // basis of the price: "5yards" | "4yards" | "yard" | "set" | ...; null when price is null
+  priceSort: number | null; // per-yard equivalent, only for sorting (see pricePerYard); null for sets and no price => always last
   currency: "NGN";
   images: IFabricImage[];
   featured: boolean;
@@ -64,6 +65,7 @@ const FabricSchema = new Schema<IFabric>(
     colors: { type: [String], default: [] },
     price: { type: Number, min: 0, default: null },
     priceUnit: { type: String, default: null },
+    priceSort: { type: Number, default: null },
     currency: { type: String, enum: ["NGN"], default: "NGN" },
     images: { type: [ImageSchema], default: [] },
     featured: { type: Boolean, default: false },

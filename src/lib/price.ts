@@ -13,3 +13,16 @@ export function formatPrice(price: number | null, priceUnit: string | null): str
   const basis = priceUnit ? BASIS_LABELS[priceUnit] : undefined;
   return basis ? `${amount} · ${basis}` : amount;
 }
+
+/** How many yards each price basis covers. Sets (and anything else) have no yard equivalent. */
+const YARDS_PER_BASIS: Record<string, number> = { "5yards": 5, "4yards": 4, yard: 1 };
+
+/**
+ * Per-yard equivalent used only to sort by price (stored as `priceSort`): 5 yards / 5, 4 yards / 4, per yard as is.
+ * Null for sets and for "Enquire for Price", which always sort last. It is never shown to visitors.
+ */
+export function pricePerYard(price: number | null, priceUnit: string | null): number | null {
+  if (price == null || !priceUnit) return null;
+  const yards = YARDS_PER_BASIS[priceUnit];
+  return yards ? Math.round((price / yards) * 100) / 100 : null;
+}

@@ -213,7 +213,7 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
       </button>
 
       {autoplay && !reduced && (
-        <div className="mt-3 flex justify-end">
+        <div className="relative z-10 mt-3 flex justify-end">
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}

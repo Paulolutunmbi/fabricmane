@@ -55,7 +55,28 @@ async function Detail({ params }: Props) {
   const enquiry = enquiryLink(fabric);
   return (
     <>
-      <article className="wrap grid gap-8 pt-6 sm:pt-10 lg:grid-cols-2 lg:gap-14">
+      <nav aria-label="Breadcrumb" className="wrap pt-4 text-sm text-muted sm:pt-6">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li>
+            <Link href="/fabrics" className="transition-colors hover:text-brand">
+              Fabrics
+            </Link>
+          </li>
+          {fabric.category && (
+            <li className="flex items-center gap-2">
+              <span aria-hidden>/</span>
+              <Link href={`/fabrics/${fabric.category}`} className="transition-colors hover:text-brand">
+                {categoryLabel(fabric.category)}
+              </Link>
+            </li>
+          )}
+          <li className="flex items-center gap-2" aria-current="page">
+            <span aria-hidden>/</span>
+            <span className="text-ink">{fabric.fabricId}</span>
+          </li>
+        </ol>
+      </nav>
+      <article className="wrap grid gap-6 pt-4 sm:pt-6 lg:grid-cols-2 lg:gap-14">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
           <Image src={fabric.image.url} alt={fabric.name || fabric.fabricId} fill sizes="(min-width: 1024px) 560px, 100vw" loading="eager" fetchPriority="high" className="object-cover" />
         </div>

@@ -31,6 +31,7 @@ import { folderOf, suggestCategory } from "./lib/hints";
 import { loadMetadata, priceFrom } from "./lib/metadata";
 import { writeReport, type FileResult, type Report } from "./lib/report";
 import { Fabric } from "../src/lib/Fabric";
+import { pricePerYard } from "../src/lib/price";
 import { nextFabricId } from "../src/lib/Counter";
 
 interface Args {
@@ -152,7 +153,7 @@ async function main(): Promise<void> {
           } else {
             const res = await Fabric.updateOne(
               { _id: existing._id, status: "needs_review" },
-              { $set: { name, price, priceUnit } }
+              { $set: { name, price, priceUnit, priceSort: pricePerYard(price, priceUnit) } }
             );
             if (res.modifiedCount) detail += "; name/price updated";
           }
@@ -182,6 +183,7 @@ async function main(): Promise<void> {
         name,
         price,
         priceUnit,
+        priceSort: pricePerYard(price, priceUnit),
         status: "needs_review",
         suggestedCategory: category,
         sourceFolder: folder,

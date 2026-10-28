@@ -32,6 +32,12 @@ h3 {
   line-height: 1.08;
 }
 
+/* Small caps for the category label above a fabric name (a real small-caps look, not full capitals). */
+.small-caps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
 .wrap {
   margin-inline: auto;
   width: 100%;

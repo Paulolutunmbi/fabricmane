@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FabricCardData, FabricPage } from "@/lib/fabric-types";
+import type { SortKey } from "@/lib/sort";
 import { FabricCard } from "./FabricCard";
 import { CardSkeleton, GRID_CLASS } from "./Skeletons";
 
@@ -13,12 +14,16 @@ interface Props {
   category?: string;
   /** Search text; takes the place of the category when set. */
   q?: string;
+  /** Sort order of this list; "Load more" asks the server for the next page in the same order. */
+  sort?: SortKey;
+  /** Grid classes (the sidebar layout uses fewer columns). */
+  gridClass?: string;
   /** Cards in the first row load eagerly (above the fold); everything else lazy-loads. */
   eagerCount?: number;
 }
 
 /** Grid with a "Load more" button. Images are lazy-loaded by next/image; only the first row is eager. */
-export function FabricGrid({ initial, hasMore, category, q, eagerCount = 0 }: Props) {
+export function FabricGrid({ initial, hasMore, category, q, sort = "default", gridClass = GRID_CLASS, eagerCount = 0 }: Props) {
   const [items, setItems] = useState(initial);
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(hasMore);
@@ -30,6 +35,7 @@ export function FabricGrid({ initial, hasMore, category, q, eagerCount = 0 }: Pr
     setError(false);
     try {
       const params = new URLSearchParams({ page: String(page + 1) });
+      if (sort !== "default") params.set("sort", sort);
       if (q) params.set("q", q);
       else if (category) params.set("category", category);
       const res = await fetch(`/api/fabrics?${params}`);
@@ -48,7 +54,7 @@ export function FabricGrid({ initial, hasMore, category, q, eagerCount = 0 }: Pr
 
   return (
     <div>
-      <div className={GRID_CLASS}>
+      <div className={gridClass}>
         {items.map((fabric, i) => (
           <div key={fabric.fabricId} className={i >= initial.length ? "card-enter" : undefined}>
             <FabricCard fabric={fabric} eager={i < eagerCount} />

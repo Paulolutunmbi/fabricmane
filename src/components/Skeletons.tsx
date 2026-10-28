@@ -14,9 +14,12 @@ export function CardSkeleton() {
 
 export const GRID_CLASS = "grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4";
 
-export function GridSkeleton({ count = 8 }: { count?: number }) {
+/** Grid used next to the Browse sidebar: one column fewer on laptops, four on wide screens. */
+export const SIDEBAR_GRID_CLASS = "grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4";
+
+export function GridSkeleton({ count = 8, className = GRID_CLASS }: { count?: number; className?: string }) {
   return (
-    <div className={GRID_CLASS} role="status" aria-label="Loading fabrics">
+    <div className={className} role="status" aria-label="Loading fabrics">
       {Array.from({ length: count }, (_, i) => (
         <CardSkeleton key={i} />
       ))}

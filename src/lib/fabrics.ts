@@ -4,6 +4,7 @@ import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
 import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
 import { CATEGORY_RULES } from "./taxonomy";
+import type { SortKey } from "./sort";
 import type { FabricCardData, FabricDetailData, FabricPage, TestimonialData } from "./fabric-types";
 
 /**
@@ -26,6 +27,7 @@ interface RawFabric {
 }
 
 const CARD_FIELDS = { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: 1 } } as const;
+const CARD_PROJECT = { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: ["$images", 1] } } as const;
 
 function toCard(d: RawFabric): FabricCardData | null {
   const img = d.images?.[0];
@@ -42,15 +44,43 @@ function toCard(d: RawFabric): FabricCardData | null {
 
 const cards = (docs: RawFabric[]): FabricCardData[] => docs.map(toCard).filter((c): c is FabricCardData => c !== null);
 
-/** One page of fabrics; `text` switches to a relevance-ranked text search. Fetches one extra row to know if more exist. */
-async function findPage(filter: Record<string, unknown>, page: number, text: boolean): Promise<FabricPage> {
+/**
+ * One page of fabrics, sorted on the server. `text` = relevance-ranked text search (the default order for search).
+ * Fetches one extra row to know whether more exist.
+ *  - default: fabric ID ascending (search: relevance, then ID)
+ *  - newest: fabric ID descending (all fabrics were imported within a few days, so ID order is import order)
+ *  - name: A-Z, case-insensitive
+ *  - price-asc / price-desc: by `priceSort` (per-yard equivalent); sets and "Enquire for Price" (no priceSort) always last
+ */
+async function findPage(filter: Record<string, unknown>, page: number, text: boolean, sort: SortKey): Promise<FabricPage> {
   await connectDb();
-  const query = Fabric.find(filter).select(text ? { ...CARD_FIELDS, score: { $meta: "textScore" } } : CARD_FIELDS);
-  query.sort(text ? { score: { $meta: "textScore" }, fabricId: 1 } : { fabricId: 1 });
-  const docs = (await query
-    .skip((page - 1) * PAGE_SIZE)
-    .limit(PAGE_SIZE + 1)
-    .lean()) as unknown as RawFabric[];
+  const skip = (page - 1) * PAGE_SIZE;
+  let docs: RawFabric[];
+
+  if (sort === "price-asc" || sort === "price-desc" || sort === "name") {
+    const order: Record<string, 1 | -1> =
+      sort === "name"
+        ? { nameKey: 1, fabricId: 1 }
+        : { noPrice: 1, priceSort: sort === "price-asc" ? 1 : -1, fabricId: 1 };
+    docs = (await Fabric.aggregate([
+      { $match: filter }, // a $text match must be the first stage
+      {
+        $addFields: {
+          noPrice: { $cond: [{ $isNumber: "$priceSort" }, 0, 1] },
+          nameKey: { $toLower: { $ifNull: ["$name", ""] } },
+        },
+      },
+      { $sort: order },
+      { $skip: skip },
+      { $limit: PAGE_SIZE + 1 },
+      { $project: CARD_PROJECT },
+    ])) as RawFabric[];
+  } else {
+    const ranked = text && sort === "default";
+    const query = Fabric.find(filter).select(ranked ? { ...CARD_FIELDS, score: { $meta: "textScore" } } : CARD_FIELDS);
+    query.sort(sort === "newest" ? { fabricId: -1 } : ranked ? { score: { $meta: "textScore" }, fabricId: 1 } : { fabricId: 1 });
+    docs = (await query.skip(skip).limit(PAGE_SIZE + 1).lean()) as unknown as RawFabric[];
+  }
   return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
 }
 
@@ -60,27 +90,30 @@ async function sampleFabrics(size: number, category?: string, excludeId?: string
   const match: Record<string, unknown> = { ...PUBLIC_FABRIC };
   if (category) match.category = category;
   if (excludeId) match.fabricId = { $ne: excludeId };
-  const docs = (await Fabric.aggregate([
-    { $match: match },
-    { $sample: { size } },
-    { $project: { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: ["$images", 1] } } },
-  ])) as RawFabric[];
+  const docs = (await Fabric.aggregate([{ $match: match }, { $sample: { size } }, { $project: CARD_PROJECT }])) as RawFabric[];
   return cards(docs);
 }
 
-/** Page of a category ("" or undefined = all fabrics). Cached: the same for every visitor. */
-export async function getFabricPage(category: string | null, page: number): Promise<FabricPage> {
+/** Page of a category (null = all fabrics) in the chosen order. Cached per category, page and sort. */
+export async function getFabricPage(category: string | null, page: number, sort: SortKey = "default"): Promise<FabricPage> {
   "use cache";
   cacheLife("hours");
   const filter: Record<string, unknown> = { ...PUBLIC_FABRIC };
   if (category) filter.category = category;
-  return findPage(filter, page, false);
+  return findPage(filter, page, false, sort);
 }
 
 /** Text search over the existing text index (name, description, category, colours, ID). Never cached. */
-export async function searchFabrics(q: string, page: number): Promise<FabricPage> {
+export async function searchFabrics(q: string, page: number, sort: SortKey = "default"): Promise<FabricPage> {
   await connection(); // request time only: the query touches the clock, which cannot be prerendered
-  return findPage({ ...PUBLIC_FABRIC, $text: { $search: q } }, page, true);
+  return findPage({ ...PUBLIC_FABRIC, $text: { $search: q } }, page, true, sort);
+}
+
+/** Number of fabrics matching a search (for "N results"). Never cached. */
+export async function countSearch(q: string): Promise<number> {
+  await connection();
+  await connectDb();
+  return Fabric.countDocuments({ ...PUBLIC_FABRIC, $text: { $search: q } });
 }
 
 /** Different on every request: call `connection()` first and wrap the caller in <Suspense>. */

@@ -59,6 +59,7 @@ scripts/
 | category | Category slug from `src/lib/taxonomy.ts` (e.g. `lace`, `brocade-damask`); empty = uncategorised. There is no audience level. |
 | colors | String[] |
 | price | Number or null. Null displays "Enquire for Price". Never invented. |
+| priceSort | Per-yard equivalent of the price, used ONLY for price sorting (5 yards / 5, 4 yards / 4, per yard as is). Null for sets and for no price, which always sort last. Never shown. Set by `scripts/backfill-price-sort.ts`, the importer and the publish script. |
 | priceUnit | Price basis: `5yards`, `4yards`, `yard`, `set`, or null (null whenever price is null). Shown next to the price. |
 | currency | `NGN` |
 | images | [{ url, publicId, width, height, originalFilename, originalPath, contentHash }] |

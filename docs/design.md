@@ -27,7 +27,7 @@ Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider
 ## Typography
 - One family: Hanken Grotesk (or Inter Tight), weights 400/500/700/800, via `next/font`.
 - Headings 800 weight, letter-spacing -0.035em, tight line height. Body 16px, 1.55 line height.
-- Sentence case everywhere. No all-caps labels.
+- Sentence case everywhere. No all-caps labels, with one exception: the category above a fabric name on cards is set in small caps.
 - Buttons: fully rounded pill, red fill (primary) or black outline (secondary).
 
 ## Layout
@@ -38,7 +38,7 @@ Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider
 ## Storefront pages
 - **Header:** logo left, nav (Home, Fabrics, Contact), WhatsApp button right; mobile slide-in menu.
 - **Home:** full-width hero with a real fabric photo + headline + "View Fabrics" CTA; Featured fabrics; New arrivals; Browse by category; short brand statement (do not invent claims); WhatsApp CTA band; footer.
-- **Catalogue:** sticky search bar, category chips, grid, "Load more". Cards show image, fabric ID (FB-000123), name, and price **with its basis** ("₦162,000 · for 5 yards") or "Enquire for Price". Only `type: fabric` items appear here. Lazy-load images: only the hero and the first row use `priority`.
+- **Catalogue (category pages, All fabrics, search):** a "Browse" sidebar on desktop (All fabrics + the 13 categories with counts, the active one in red with a red bar); on phones the same list is a horizontal scroller of chips. A toolbar shows the result count on the left and "Sort by" on the right (Default, Newest, Price: low to high, Price: high to low, Name: A-Z; kept in the URL as ?sort=). Then the grid with "Load more". Cards show the image, the category in red **small caps** (the one place small caps are used; skipped for uncategorised fabrics), the real fabric name, and the price **with its basis** ("₦162,000 · for 5 yards") or "Enquire for Price". The fabric ID is only shown on the fabric page. Only `type: fabric` items appear here. Lazy-load images: only the hero and the first row use `priority`.
 - **Fabric page `/f/[fabricId]`:** large image gallery, fabric ID, category, colors, description, price/"Enquire for Price", primary button "Enquire on WhatsApp", Copy link button, related fabrics from the same category.
 - **Customer photos (testimonials):** a separate section for `type: customer_photo` records (not in the catalogue grid, counts or filters). No price, no enquiry button. Route to be decided when built.
 - **Footer:** Instagram and Threads @thefabricmane, WhatsApp link, nav links.
