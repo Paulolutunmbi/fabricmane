@@ -13,7 +13,7 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm font-medium sm:gap-3 sm:text-base">
-          <Link href="/fabrics" className="rounded-full px-3 py-2 transition-colors hover:text-brand">
+          <Link href="/fabrics/all" className="rounded-full px-3 py-2 transition-colors hover:text-brand">
             Fabrics
           </Link>
           <Link href="/#testimonials" className="hidden rounded-full px-3 py-2 transition-colors hover:text-brand sm:block">

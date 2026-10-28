@@ -11,7 +11,7 @@ export function Footer() {
           <SocialLinks className="mt-4" />
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/fabrics" className="transition-colors hover:text-brand">Fabrics</Link>
+          <Link href="/fabrics/all" className="transition-colors hover:text-brand">Fabrics</Link>
           <Link href="/#testimonials" className="transition-colors hover:text-brand">Testimonials</Link>
         </nav>
       </div>

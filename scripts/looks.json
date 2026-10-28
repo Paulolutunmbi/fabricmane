@@ -1,7 +1,7 @@
 {
   "folder": "public/logos/Ai-images",
   "looks": [
-    { "file": "ai-generated-image-cotton.jpg", "fabricId": "FB-000513" },
+    { "file": "ai-generated-image-cotton.jpg", "category": "cotton", "label": "Shop cotton" },
     { "file": "ai-generated-image-lace.jpg", "category": "lace", "label": "Shop lace" },
     { "file": "ai-genrated-image-jacquade.jpg", "category": "jacquard", "label": "Shop jacquard" }
   ]

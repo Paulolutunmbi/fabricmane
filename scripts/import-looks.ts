@@ -80,7 +80,7 @@ async function main(): Promise<void> {
   console.log(`Mapping: ${path.relative(process.cwd(), mapPath)}   Cloudinary folder: ${LOOKS_FOLDER}\n`);
   for (const p of plan) {
     console.log(
-      `${p.order}. ${p.file} (${(p.bytes / 1024).toFixed(0)} KB) -> ${p.fabricId ?? `category ${p.category}`}  caption: "${p.caption}"  link: ${p.link}${p.ctaLabel ? `  button: "${p.ctaLabel}"` : ""}  ${p.existing ? "[already imported, will skip]" : "[new]"}`,
+      `${p.order}. ${p.file} (${(p.bytes / 1024).toFixed(0)} KB) -> ${p.fabricId ?? `category ${p.category}`}  caption: "${p.caption}"  link: ${p.link}${p.ctaLabel ? `  button: "${p.ctaLabel}"` : ""}  ${p.existing ? "[already imported, will UPDATE link/caption/button/order, no upload]" : "[new]"}`,
     );
   }
 
@@ -92,7 +92,16 @@ async function main(): Promise<void> {
 
   configureCloudinary();
   for (const p of plan) {
-    if (p.existing) continue;
+    if (p.existing) {
+      // already imported: refresh what it links to, its caption, button and slide order (no new upload)
+      const set = { caption: p.caption, order: p.order };
+      const target = p.fabricId
+        ? { $set: { ...set, fabricId: p.fabricId }, $unset: { categorySlug: "", ctaLabel: "" } }
+        : { $set: { ...set, categorySlug: p.category, ctaLabel: p.ctaLabel }, $unset: { fabricId: "" } };
+      await Look.updateOne({ contentHash: p.hash }, target);
+      console.log(`Updated look ${p.order}: ${p.file}`);
+      continue;
+    }
     const up = await cloudinary.uploader.upload(p.abs, {
       folder: LOOKS_FOLDER,
       public_id: p.hash.slice(0, 24),

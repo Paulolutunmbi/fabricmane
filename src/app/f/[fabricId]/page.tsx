@@ -58,7 +58,7 @@ async function Detail({ params }: Props) {
       <nav aria-label="Breadcrumb" className="wrap pt-4 text-sm text-muted sm:pt-6">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <li>
-            <Link href="/fabrics" className="transition-colors hover:text-brand">
+            <Link href="/fabrics/all" className="transition-colors hover:text-brand">
               Fabrics
             </Link>
           </li>

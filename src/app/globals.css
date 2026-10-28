@@ -184,4 +184,8 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* the hero carousel keeps a gentle crossfade (opacity only, nothing slides) */
+  .hero-look.hero-look {
+    transition-duration: 1000ms !important;
+  }
 }

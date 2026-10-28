@@ -18,31 +18,22 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
 
 /**
  * Full-width hero: looks cross-fade, each one a link. Auto-advances every 6s, pauses on hover, focus and touch,
- * never auto-advances for prefers-reduced-motion. Arrows, dots and swipe. The brand text/buttons (children) sit
+ * for prefers-reduced-motion it keeps advancing but only cross-fades (no sliding). Arrows, dots and swipe. The brand text/buttons (children) sit
  * on top; they ignore the pointer so a click anywhere else on the slide opens the look.
  */
 export function HeroCarousel({ looks, children }: { looks: LookData[]; children: React.ReactNode }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(true); // assume reduced until checked, so nothing moves before we know
   const touchX = useRef<number | null>(null);
   const count = looks.length;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
 
   useEffect(() => {
-    if (paused || reduced || count < 2) return;
+    if (paused || count < 2) return;
     const t = setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
     return () => clearTimeout(t); // restarts after every manual change, so a click never gets cut short
-  }, [index, paused, reduced, count]);
+  }, [index, paused, count]);
 
   return (
     <section
@@ -83,11 +74,11 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
             aria-hidden={!active}
             tabIndex={active ? 0 : -1}
             draggable={false}
-            className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
+            className={`hero-look absolute inset-0 transition-opacity duration-700${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
           >
             <Image
               src={look.image.url}
-              alt={`AI-generated style preview in ${look.caption}`}
+              alt={look.caption}
               fill
               sizes="100vw"
               loading={i === 0 ? "eager" : "lazy"}
@@ -98,7 +89,6 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
             {/* dark wash so white text is readable on any photo: strong behind the text, lighter in the middle */}
             <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/25 to-black/80 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/40 lg:to-black/10" />
             <span className="wrap absolute inset-x-0 bottom-20 flex flex-col items-start gap-2 lg:bottom-16">
-              <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-semibold tracking-wide text-white/90">AI-generated style preview</span>
               {look.ctaLabel ? (
                 <span className="rounded-full bg-brand px-6 py-2.5 font-bold text-white">{look.ctaLabel}</span>
               ) : (

@@ -177,6 +177,19 @@ export async function getCategoryPreviews(size = 4): Promise<Record<string, Fabr
   return Object.fromEntries(entries);
 }
 
+/** A few random fabrics with no category, for the "More fabrics" section. */
+export async function getUncategorisedPreview(size = 4): Promise<FabricCardData[]> {
+  "use cache";
+  cacheLife("hours");
+  await connectDb();
+  const docs = (await Fabric.aggregate([
+    { $match: { ...PUBLIC_FABRIC, category: { $in: [null, ""] } } },
+    { $sample: { size } },
+    { $project: CARD_PROJECT },
+  ])) as RawFabric[];
+  return cards(docs);
+}
+
 /** Cover photos for the home page hero slideshow. */
 export async function getHeroFabrics(): Promise<FabricCardData[]> {
   "use cache";

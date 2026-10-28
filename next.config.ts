@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     loaderFile: "./src/lib/cloudinary-loader.ts",
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  async redirects() {
+    return [{ source: "/fabrics", destination: "/fabrics/all", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {
