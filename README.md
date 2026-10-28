@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Fabric Mane
 
-## Getting Started
+Website for The Fabric Mane, a Nigerian fabric business. Visitors browse fabric photos by type, search them, and enquire about a fabric on WhatsApp. There is no checkout and no payment.
 
-First, run the development server:
+- **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4, MongoDB Atlas (Mongoose), Cloudinary for images, Groq for the planned admin assistant. Deploys to Vercel.
+- **Docs:** `docs/` holds the requirements (`prd.md`), architecture, design system, rules, task list and project memory. Read `AGENTS.md` and `docs/rules.md` before changing code: this Next.js version differs from older ones, and its guides are in `node_modules/next/dist/docs/`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Setup
+
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in the values (never commit real values):
+
+   | Variable | Used for |
+   |---|---|
+   | `MONGODB_URI` | MongoDB Atlas connection |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or `CLOUDINARY_URL`) | image uploads (import scripts only) |
+   | `WHATSAPP_NUMBER` | enquiry links, international format without `+` |
+   | `NEXT_PUBLIC_SITE_URL` | permanent fabric links inside WhatsApp messages |
+   | `GROQ_API_KEY`, `GROQ_MODEL` | admin assistant (not built yet) |
+   | `FABRIC_IMPORT_ROOT` | local folder of fabric photos for the importer |
+
+3. `npm run dev` and open http://localhost:3000
+
+**Windows:** run every `npm` command from the folder's real, lowercase path (`C:\Users\USER\Coding\fabricmane`). Opening it as `FabricMane` makes the build load React twice and fail.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` / `lint` | normal Next.js workflow |
+| `npm run import:dry` | scan the photo folder and report; uploads nothing |
+| `npm run import -- --limit 10` / `-- --all` | upload new photos to Cloudinary and create records (always dry-run first) |
+| `npm run catalogue:dry` / `catalogue:publish` | publish named records and tag customer photos |
+| `npm run categories:dry` / `categories:apply` | set each fabric's category from its name |
+| `npm run archive:dry -- --name "..." --keep FB-000001` / `archive:apply -- ...` | hide duplicate records (kept in the database, image hash included) |
+
+Every script that writes to the database does a dry run by default and prints exact counts. Run it, check the counts, then apply.
+
+`parse-fabric-names.js` regenerates `fabric-metadata.json` (names and prices read from the photo folder names, keyed by image hash). Run `node parse-fabric-names.js "<photo folder>"` only with the complete photo folder, since the importer and publish scripts read that file.
+
+## How the catalogue works
+
+- Every fabric has a permanent ID (`FB-000123`) and URL (`/f/FB-000123`).
+- **Prices** show their basis ("₦162,000 · for 5 yards"); no price shows "Enquire for Price". If one photo has several prices, the highest is used.
+- **Categories** come from words in the fabric name (`src/lib/taxonomy.ts`): Lace, Velvet, Brocade & Damask, Mesh, Wax, Wool, Organza, Silk, Cashmere, Head-tie, Chiffon, Jacquard, Cotton. Fabrics with no such word stay uncategorised and show under "All fabrics" and in search.
+- **`type`:** `fabric` or `customer_photo`. Customer photos appear only in Testimonials, never in the catalogue, counts or search.
+- **`status`:** only `published` records are public. `needs_review` (for example fabrics without a name) and `archived` (duplicates) are hidden.
+
+## Project layout
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+src/app/          pages: home, /fabrics, /fabrics/[category], /fabrics/all, /f/[fabricId], /search, GET /api/fabrics
+src/components/   Header, Footer, FabricCard, FabricGrid, ScrollRow (carousel/arrows), SocialLinks, ErrorState, ...
+src/lib/          db, models (Fabric, Counter), data queries (fabrics.ts), taxonomy, covers, price, whatsapp
+scripts/          importer and one-off maintenance scripts (+ scripts/lib)
+public/logos/     brand logo, favicons, social images
+assets-local/     local photos and backups (git-ignored)
+```

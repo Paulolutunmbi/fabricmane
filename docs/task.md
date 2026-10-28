@@ -56,8 +56,8 @@ Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
 - STOP: review
 
 ## Phase 5 — Delivery
-- [ ] Repo cleanup: untrack generated reports and `manifest.json`, remove old root scripts (with owner OK), drop unused `mongodb` dependency
+- [x] Repo cleanup: untracked generated reports and `manifest.json`, removed old root scripts, dropped unused `mongodb` dependency
 - [ ] Run acceptance tests from PRD section 13
 - [ ] Security headers, env audit, no secrets in repo
 - [ ] Deploy to Vercel, set env vars, test production
-- [ ] Write README (setup, env vars, importer and publish script usage)
+- [x] Write README (setup, env vars, scripts); update it when the admin and deploy steps are done

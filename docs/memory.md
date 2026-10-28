@@ -43,8 +43,8 @@ Update this file after every task. Keep it short and current.
 - 32 unnamed fabrics need names (admin review queue).
 - `fabric-metadata.json` was generated on the old laptop. The staging copy here lacks 21 photos from three long-path folders, so do NOT regenerate it here without them (it would drop those entries).
 - Planned index `{ type, status, category }` is not created yet.
-- `manifest.json`, `old-import-report.json`, `verify-report.json`, `folders-report.csv`, root `import-fabrics.js` and `verify-images.mjs` are old/generated files still tracked in git (cleanup pending). `manifest.json` IDs do not match the database.
-- `mongodb` dependency is unused (Mongoose is enough).
+- Cleaned up (28 Oct 2026): `manifest.json`, `old-import-report.json`, `verify-report.json` and `folders-report.csv` are no longer tracked (git-ignored, still on disk); root `import-fabrics.js` and `verify-images.mjs` were deleted (replaced by `scripts/import-fabrics.ts`). `manifest.json` IDs never matched the database.
+- Removed the unused `mongodb` dependency (Mongoose brings its own driver). `groq-sdk` stays: it is for the admin assistant (Phase 4).
 - Supplied `head-snippet.html` / `site.webmanifest` use `/favicon/...` and `/social/...` but files live under `/logos/...`.
 - Two source photos were truncated JPEGs; repaired copies are in `assets-local/failed-upload-repair/` (originals untouched).
 
