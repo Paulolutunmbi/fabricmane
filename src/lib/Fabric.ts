@@ -14,14 +14,19 @@ export interface IFabricImage {
   contentHash: string; // sha256 of the original file
 }
 
+/** "customer_photo" records are customer images (e.g. for testimonials), never part of the fabric catalogue. */
+export type FabricType = "fabric" | "customer_photo";
+
 export interface IFabric {
   fabricId: string;
+  type: FabricType;
   name: string;
   description: string;
   category: string; // owner-confirmed category (empty until reviewed)
   suggestedCategory: string; // guessed from the source folder name, never shown publicly
   colors: string[];
   price: number | null; // null => "Enquire for Price"
+  priceUnit: string | null; // basis of the price: "5yards" | "4yards" | "yard" | "set" | ...; null when price is null
   currency: "NGN";
   images: IFabricImage[];
   featured: boolean;
@@ -50,12 +55,14 @@ const ImageSchema = new Schema<IFabricImage>(
 const FabricSchema = new Schema<IFabric>(
   {
     fabricId: { type: String, required: true, unique: true },
+    type: { type: String, enum: ["fabric", "customer_photo"], default: "fabric" },
     name: { type: String, trim: true, default: "" },
     description: { type: String, trim: true, default: "" },
     category: { type: String, trim: true, default: "" },
     suggestedCategory: { type: String, trim: true, default: "" },
     colors: { type: [String], default: [] },
     price: { type: Number, min: 0, default: null },
+    priceUnit: { type: String, default: null },
     currency: { type: String, enum: ["NGN"], default: "NGN" },
     images: { type: [ImageSchema], default: [] },
     featured: { type: Boolean, default: false },

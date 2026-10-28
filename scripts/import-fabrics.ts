@@ -14,20 +14,21 @@
  *
  * Names and prices come from fabric-metadata.json:
  *  - new images are created with their fabric name and price;
- *  - images imported earlier WITHOUT a name get the name and price added, but only while the
- *    record is still untouched (status "needs_review" and empty name). Reviewed records are never changed;
- *  - only prices written for 5 yards are saved. Prices per yard, per 4 yards or per set stay
- *    null ("Enquire for Price") until you decide how to show them;
- *  - images from excluded folders (customer photos) are skipped.
+ *  - images imported earlier get their name, price and price basis refreshed, but only while the
+ *    record is still untouched (status "needs_review"). Records past review are never changed;
+ *  - every price is saved with its basis (priceUnit: "5yards", "4yards", "yard", "set"); no price => both null
+ *    ("Enquire for Price");
+ *  - images from excluded folders (customer photos) are never imported as new records. Ones imported
+ *    earlier are tagged type "customer_photo" so they stay out of the fabric catalogue.
  */
 import path from "node:path";
-import { readFile } from "node:fs/promises";
 import mongoose from "mongoose";
 import { DEFAULT_MAX_BYTES, DEFAULT_ROOT, requireEnv } from "./lib/config";
 import { scanImages, type ScannedFile } from "./lib/scan";
 import { sha256File } from "./lib/hash";
 import { configureCloudinary, uploadImage } from "./lib/cloudinary";
 import { folderOf, suggestCategory } from "./lib/hints";
+import { loadMetadata, priceFrom } from "./lib/metadata";
 import { writeReport, type FileResult, type Report } from "./lib/report";
 import { Fabric } from "../src/lib/Fabric";
 import { nextFabricId } from "../src/lib/Counter";
@@ -40,36 +41,6 @@ interface Args {
   dryRun: boolean;
   all: boolean;
   metadata: string;
-}
-
-interface FabricMeta {
-  status: "ready" | "needs-review";
-  fabric: string | null;
-  price: number | null;
-  priceUnit: string | null;
-}
-
-interface MetadataFile {
-  excludedHashes?: string[];
-  byHash?: Record<string, FabricMeta>;
-}
-
-async function loadMetadata(file: string): Promise<{ excluded: Set<string>; byHash: Record<string, FabricMeta> }> {
-  let raw: string;
-  try {
-    raw = await readFile(file, "utf8");
-  } catch {
-    throw new Error(
-      `Cannot read ${file}. Run  node parse-fabric-names.js "<staging folder>"  first, or pass --metadata <path>.`
-    );
-  }
-  const data = JSON.parse(raw) as MetadataFile;
-  return { excluded: new Set(data.excludedHashes ?? []), byHash: data.byHash ?? {} };
-}
-
-/** Only a price written for 5 yards is saved; other units stay null ("Enquire for Price"). */
-function priceFrom(meta: FabricMeta | undefined): number | null {
-  return meta && meta.price != null && meta.priceUnit === "5yards" ? meta.price : null;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -153,6 +124,13 @@ async function main(): Promise<void> {
 
       const hash = await sha256File(file.absPath);
       if (meta.excluded.has(hash)) {
+        // Customer photos are never imported as new records. If one was imported earlier, tag it so it stays
+        // out of the fabric catalogue (type "customer_photo").
+        const customer = await Fabric.findOne({ "images.contentHash": hash }).select("fabricId type").lean();
+        if (customer && customer.type !== "customer_photo") {
+          if (!args.dryRun) await Fabric.updateOne({ _id: customer._id }, { $set: { type: "customer_photo" } });
+          return push({ relPath: file.relPath, outcome: "duplicate", fabricId: customer.fabricId, detail: args.dryRun ? "would tag as customer_photo" : "tagged as customer_photo" });
+        }
         return push({ relPath: file.relPath, outcome: "not_processed", detail: "excluded folder (customer photos, not a fabric)" });
       }
       if (seenHashes.has(hash)) return push({ relPath: file.relPath, outcome: "duplicate", detail: "same image appears twice in this run" });
@@ -160,20 +138,23 @@ async function main(): Promise<void> {
 
       const info = meta.byHash[hash];
       const name = info?.fabric ?? "";
-      const price = priceFrom(info);
+      const { price, priceUnit } = priceFrom(info);
 
-      const existing = await Fabric.findOne({ "images.contentHash": hash }).select("fabricId name status").lean();
+      const existing = await Fabric.findOne({ "images.contentHash": hash }).select("fabricId name price priceUnit status").lean();
       if (existing) {
         let detail = "already imported";
-        if (name && existing.status === "needs_review" && !existing.name) {
+        // Only untouched records are refreshed; anything past "needs_review" is never changed.
+        const changed = info && existing.status === "needs_review" &&
+          (existing.name !== name || (existing.price ?? null) !== price || (existing.priceUnit ?? null) !== priceUnit);
+        if (changed) {
           if (args.dryRun) {
-            detail += "; would add name/price";
+            detail += `; would update name/price (${price ?? "Enquire for Price"}${priceUnit ? " " + priceUnit : ""})`;
           } else {
             const res = await Fabric.updateOne(
-              { _id: existing._id, status: "needs_review", name: "" },
-              { $set: { name, price } }
+              { _id: existing._id, status: "needs_review" },
+              { $set: { name, price, priceUnit } }
             );
-            if (res.modifiedCount) detail += "; name/price added";
+            if (res.modifiedCount) detail += "; name/price updated";
           }
         }
         return push({ relPath: file.relPath, outcome: "duplicate", fabricId: existing.fabricId, detail });
@@ -200,6 +181,7 @@ async function main(): Promise<void> {
         fabricId,
         name,
         price,
+        priceUnit,
         status: "needs_review",
         suggestedCategory: category,
         sourceFolder: folder,

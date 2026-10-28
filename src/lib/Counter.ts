@@ -19,7 +19,7 @@ export async function nextFabricId(): Promise<string> {
   const doc = await Counter.findOneAndUpdate(
     { _id: "fabricId" },
     { $inc: { seq: 1 } },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   );
   return `FB-${String(doc.seq).padStart(6, "0")}`;
 }

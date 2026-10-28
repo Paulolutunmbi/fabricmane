@@ -206,8 +206,14 @@ for (const it of all) { if (!groups.has(it.hash)) groups.set(it.hash, []); group
 
 const items = [];
 const byHash = {};
+let samePhotoPriceConflicts = 0;
 for (const g of groups.values()) {
-  const keep = g.find((x) => x.fabric) ?? g[0];
+  // Same photo in several folders: if it carries more than one price, the HIGHEST price wins
+  // (with its own unit and name). Different photos that share a name keep their own prices.
+  const priced = g.filter((x) => x.fabric && x.price != null);
+  if (new Set(priced.map((x) => x.price)).size > 1) samePhotoPriceConflicts++;
+  const keep = priced.reduce((best, x) => (best == null || x.price > best.price ? x : best), null)
+    ?? g.find((x) => x.fabric) ?? g[0];
   keep.status = keep.fabric ? "ready" : "needs-review";
   keep.alsoIn = [...new Set(g.filter((x) => x !== keep).map((d) => d.folder).filter((f) => f !== keep.folder))];
   items.push(keep);
@@ -258,6 +264,7 @@ withPrice.forEach((i) => { unitCount[i.priceUnit ?? "unclear"] = (unitCount[i.pr
 console.log(`Images scanned: ${all.length}  |  excluded folders: ${excludedImages}  |  videos skipped: ${videos}`);
 console.log(`Unique: ${ready.length + review.length}  |  Duplicates skipped: ${dups.length}`);
 console.log(`Ready: ${ready.length}  |  Need a name: ${review.length}`);
+console.log(`Photos found with conflicting prices (highest used): ${samePhotoPriceConflicts}`);
 console.log(`Ready with price: ${withPrice.length} ${JSON.stringify(unitCount)}  |  Ready without price: ${ready.length - withPrice.length}`);
 const flagged = [...rows.values()].filter((r) => r.flags.size);
 const interesting = flagged.filter((r) => [...r.flags].some((f) => !["no-price", "starting-price"].includes(f)));

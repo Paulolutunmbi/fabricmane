@@ -9,7 +9,9 @@
     "lint": "eslint",
     "import:dry": "tsx scripts/import-fabrics.ts --dry-run",
     "import:test": "tsx scripts/import-fabrics.ts --limit 10",
-    "import": "tsx scripts/import-fabrics.ts"
+    "import": "tsx scripts/import-fabrics.ts",
+    "catalogue:dry": "tsx scripts/publish-fabrics.ts",
+    "catalogue:publish": "tsx scripts/publish-fabrics.ts --apply"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
