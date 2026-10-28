@@ -6,7 +6,7 @@ Read `prd.md` first. This file defines HOW to build it. Do not add features beyo
 - Next.js (App Router) + React + TypeScript + Tailwind CSS. Use the EXISTING project; do not create a second app.
 - MongoDB Atlas via Mongoose. Cloudinary for images. Groq for AI (`GROQ_MODEL`, default `openai/gpt-oss-120b`, switchable to `openai/gpt-oss-20b`).
 - Deploy: Vercel.
-- NO payments, NO checkout, NO cart, NO availability status, NO units of sale. Enquiries go to WhatsApp only.
+- NO payments, NO checkout, NO cart, NO availability status, NO quantity/ordering by unit (a price may show its basis as text, e.g. "for 5 yards"). Enquiries go to WhatsApp only.
 
 ## Folder structure
 ```
@@ -53,11 +53,13 @@ scripts/
 | Field | Notes |
 |---|---|
 | fabricId | Unique, permanent, e.g. `FB-000123`. Generated from an atomic counter. Never reused, never changed. |
+| type | `fabric` \| `customer_photo`. Default `fabric`. Customer photos never appear in the catalogue, counts or filters. |
 | name | String, can be empty while status is `needs_review` |
 | description | Optional |
 | category | Optional while `needs_review` |
 | colors | String[] |
 | price | Number or null. Null displays "Enquire for Price". Never invented. |
+| priceUnit | Price basis: `5yards`, `4yards`, `yard`, `set`, or null (null whenever price is null). Shown next to the price. |
 | currency | `NGN` |
 | images | [{ url, publicId, width, height, originalFilename, originalPath, contentHash }] |
 | featured, newArrival | Boolean |
@@ -65,10 +67,12 @@ scripts/
 | createdAt, updatedAt | Automatic |
 
 Indexes: `fabricId` (unique), `images.contentHash` (duplicate detection), text index on name/description/category/colors, `status`+`category`.
-Public queries ONLY return `status: published`, and only customer-safe fields.
+Public queries ONLY return `status: published`, and only customer-safe fields. Catalogue queries also filter `type: "fabric"`. Planned index: `{ type, status, category }` (not yet created; current index is `{ status, category }`).
+
+**Actual file locations today:** model `src/lib/Fabric.ts`, counter `src/lib/Counter.ts` (the folder tree above is the target layout). Scripts: `scripts/import-fabrics.ts`, `scripts/publish-fabrics.ts` (dry-run by default, `--apply` to write), `scripts/lib/*` (incl. `metadata.ts`). Names and prices come from `fabric-metadata.json`, made by `parse-fabric-names.js`; the same photo with several prices uses the highest.
 
 ## Counter
-A `counters` collection with `findOneAndUpdate({ $inc: { seq: 1 } })` generates `FB-` + zero-padded 6 digits.
+A `counters` collection with `findOneAndUpdate({ $inc: { seq: 1 } }, { returnDocument: "after", upsert: true })` generates `FB-` + zero-padded 6 digits.
 
 ## Authentication
 - Single owner account. No public registration. Credentials from env (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`) or a seeded user.

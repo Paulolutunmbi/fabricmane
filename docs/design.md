@@ -1,7 +1,13 @@
 # Fabricmane — Design System
 
 ## Brand direction
-Use the REAL logo (`docs/brand/logo-light.jpg`; export a transparent SVG/PNG into `public/` before launch). Page background is pure WHITE. The logo's red is the only accent colour; text is the logo's warm near-black. Typography matches the logo's bold, tight grotesque wordmark. The fabric photographs are the hero.
+Use the REAL logo, already in `public/logos/` (served at `/logos/...`):
+- Header/footer: `/logos/logo/logo-full-500w.png` (transparent; `-250w`, `-1000w`, `-2000w` also exist; `logo-full-white-bg.jpg` is a flat white-background copy).
+- Icon only: `/logos/logo/icon-256.png`, `icon-512.png`, `icon-1024.png`.
+- Favicons and PWA icons: `/logos/favicon/` (`favicon.ico`, 16/32/48/64/96/192/512 PNGs, `apple-touch-icon.png`, `maskable-192/512.png`, `site.webmanifest`).
+- Social share image: `/logos/social/og-image-1200x630.png`; profile image `/logos/social/profile-800.png`.
+- Note: the supplied `head-snippet.html` and `site.webmanifest` reference `/favicon/...` and `/social/...`, but the files live under `/logos/...`. Use the `/logos/` paths (wire them through Next metadata, not by pasting the snippet).
+Page background is pure WHITE. **The logo's red (#E32F2D) is the only accent colour (decided 28 Oct 2026).** No gold, beige or warm-neutral accents. Text is the logo's near-black. Typography matches the logo's bold, tight grotesque wordmark. The fabric photographs are the hero.
 Avoid: gold or beige palettes, serif display fonts, purple, blue gradients, neon, glassmorphism, SaaS-style cards, stock illustrations, emoji in UI.
 Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider band, empty states, favicon). Do not tile it behind content.
 
@@ -11,8 +17,8 @@ Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider
 | --bg | #FFFFFF |
 | --text | #201414 |
 | --muted | #6F6764 |
-| --line | #E8E4E1 |
-| --tile | #F4F2EF (photo placeholder) |
+| --line | #E6E6E6 |
+| --tile | #F4F4F4 (photo placeholder) |
 | --red | #E32F2D (primary accent, buttons, fabric IDs) |
 | --red-dark | #B81F1E (hover) |
 | --danger | #B3261E |
@@ -32,8 +38,9 @@ Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider
 ## Storefront pages
 - **Header:** logo left, nav (Home, Fabrics, Contact), WhatsApp button right; mobile slide-in menu.
 - **Home:** full-width hero with a real fabric photo + headline + "View Fabrics" CTA; Featured fabrics; New arrivals; Browse by category; short brand statement (do not invent claims); WhatsApp CTA band; footer.
-- **Catalogue:** sticky search bar, category chips, grid, "Load more". Cards show image, fabric ID (FB-000123), name if any, price or "Enquire for Price".
+- **Catalogue:** sticky search bar, category chips, grid, "Load more". Cards show image, fabric ID (FB-000123), name, and price **with its basis** ("₦162,000 · for 5 yards") or "Enquire for Price". Only `type: fabric` items appear here. Lazy-load images: only the hero and the first row use `priority`.
 - **Fabric page `/f/[fabricId]`:** large image gallery, fabric ID, category, colors, description, price/"Enquire for Price", primary button "Enquire on WhatsApp", Copy link button, related fabrics from the same category.
+- **Customer photos (testimonials):** a separate section for `type: customer_photo` records (not in the catalogue grid, counts or filters). No price, no enquiry button. Route to be decided when built.
 - **Footer:** Instagram and Threads @thefabricmane, WhatsApp link, nav links.
 
 ## Admin

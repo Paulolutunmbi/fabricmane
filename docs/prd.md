@@ -1,8 +1,8 @@
 # Fabricmane Product Requirements Document (PRD)
 
 **Project:** Fabricmane Website and AI-Assisted Admin  
-**Document status:** Updated requirements for implementation  
-**Target delivery date:** Friday, 16 October 2026  
+**Document status:** Updated requirements for implementation. Revised 28 Oct 2026 (price basis, customer photos, red-only accents)  
+**Target delivery date:** Originally Friday, 16 October 2026. That date has passed; a new date is to be confirmed by the owner.  
 **Primary stack:** Next.js, React, TypeScript, Tailwind CSS, MongoDB Atlas, Mongoose, Cloudinary, Groq  
 **Deployment target:** Vercel for the web application (subject to environment and deployment checks)
 
@@ -36,7 +36,7 @@ The first release will **not** include:
 - Payment gateway or online payments.
 - Customer accounts or customer sign-in.
 - Available/unavailable status controls.
-- Units of sale (such as yards, metres, pieces, or sets).
+- Units of sale as an ordering mechanism: no quantity picker, no per-yard ordering, no stock counts. (A price may still show its **basis** as plain text, e.g. "for 5 yards". See section 5.6.)
 - Stock/quantity management unless explicitly approved in a later revision.
 - AI access to unrestricted database queries or arbitrary server commands.
 - Public upload access for visitors.
@@ -102,7 +102,7 @@ The home page should include:
 - Provide a detail page for every published catalogue item.
 - Each item card should open the item's own page.
 - Show only information that has been provided or verified.
-- Do not display an availability status or unit of sale.
+- Do not display an availability status. A price is shown with its price basis (section 5.6), never as an orderable unit.
 - If search or color filtering is implemented, use only actual recorded metadata; do not claim that image color recognition is guaranteed.
 
 ### 5.4 Fabric detail page and permanent URL
@@ -132,6 +132,22 @@ The item ID must be unique and must not change if the item's title, category, co
 - If the WhatsApp number has not been supplied, provide a clear configuration placeholder and document that it must be set before launch.
 - The customer must be able to open the link on mobile and desktop where WhatsApp is available.
 
+### 5.6 Price display (decided 23 and 28 Oct 2026)
+
+- An item with a price shows it together with its basis: "₦162,000 · for 5 yards", "per yard", "per set", "for 4 yards". The basis comes from `priceUnit`.
+- An item with no price shows **"Enquire for Price"**. Never invent or estimate a price.
+- Mapping: `5yards` => "for 5 yards", `4yards` => "for 4 yards", `yard` => "per yard", `set` => "per set". An unknown value is not shown (fall back to the price alone) and should be reported to the owner.
+- The same photo found with several prices uses the **highest** price. Different photos that share a name keep their own prices.
+- Expired promotions (e.g. "Glazed Quality Wax, N60k, give away price, Feb only") are set to "Enquire for Price".
+- "Price starts at" folders (e.g. Blue Cotton Cashmere, from ₦10,000 per yard) are stored as the plain number and basis; a "from" label is not stored yet.
+
+### 5.7 Customer photos
+
+- Some imported images are customer photos (screenshots/testimonials), not fabrics. They have `type: "customer_photo"`; fabrics have `type: "fabric"`.
+- Customer photos must **never** appear in the fabric catalogue, product counts, category filters, search, featured/new-arrival lists, related fabrics, or the AI assistant's fabric counts. Every catalogue query filters on `type: "fabric"`.
+- They are used in a separate section (e.g. testimonials). They have no WhatsApp enquiry button and no price.
+- Customer photos are never deleted by scripts.
+
 ## 6. Admin dashboard requirements
 
 The dashboard must be protected by admin authentication and include:
@@ -146,7 +162,7 @@ The dashboard must be protected by admin authentication and include:
 - A way to preview the public item page and copy its URL.
 - A way to test the WhatsApp enquiry link.
 
-Do not include available/unavailable toggles, unit-of-sale fields, cart, checkout, or payment settings.
+Do not include available/unavailable toggles, quantity/ordering-by-unit fields, cart, checkout, or payment settings. The price basis label (`priceUnit`) is editable text metadata, not an ordering unit.
 
 Deleting a catalogue record and deleting its Cloudinary image should be handled deliberately. Confirm destructive actions, avoid accidental bulk deletion, and do not leave records in a partially corrupted state. Document whether deletion archives an item or removes it permanently.
 
@@ -293,7 +309,7 @@ A catalogue item should contain fields along these lines (adapt names to the cho
 - `createdAt` and `updatedAt`.
 - `importBatchId` or import audit metadata where useful.
 
-There must be no unit-of-sale field, available/unavailable field, stock/quantity field, checkout/payment fields, or customer-account fields in the first release.
+There must be no available/unavailable field, stock/quantity field, checkout/payment fields, or customer-account fields in the first release. `price` (number or null) and `priceUnit` (price basis label, e.g. `5yards`, `4yards`, `yard`, `set`; null when there is no price) are allowed. `type` is `fabric` or `customer_photo` (section 5.7).
 
 The database should enforce uniqueness for `itemId` and any permanent route key. Public routes should query by stable ID/slug and handle missing or unpublished records safely.
 
@@ -350,7 +366,7 @@ The project is acceptable when:
 3. Public visitors can browse categories and open an individual fabric page.
 4. Each published item has a unique stable ID and a permanent URL.
 5. The WhatsApp button opens the configured business number with the fabric ID and public URL prefilled.
-6. No cart, checkout, payment gateway, availability toggle, or unit-of-sale field appears.
+6. No cart, checkout, payment gateway, availability toggle, or quantity/ordering field appears. Prices show their basis (e.g. "₦162,000 · for 5 yards"); items with no price show "Enquire for Price".
 7. Only the authorized admin can access the dashboard and admin APIs.
 8. The admin can create and edit item metadata.
 9. The importer discovers images in the configured root and all nested subfolders.
