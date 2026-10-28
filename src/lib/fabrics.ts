@@ -1,0 +1,153 @@
+import { cacheLife } from "next/cache";
+import { connectDb } from "./db";
+import { Fabric } from "./Fabric";
+import { CATEGORY_RULES } from "./taxonomy";
+import type { FabricCardData, FabricDetailData, FabricPage, TestimonialData } from "./fabric-types";
+
+/**
+ * Read-only storefront queries. Server-side only. Every query is limited to published records, and
+ * catalogue queries to type "fabric": customer photos never appear in the catalogue, counts or search.
+ */
+export const PAGE_SIZE = 24;
+const FABRIC_ID = /^FB-\d{6}$/;
+const PUBLIC_FABRIC = { type: "fabric", status: "published" } as const;
+
+interface RawFabric {
+  fabricId: string;
+  name?: string;
+  category?: string;
+  price?: number | null;
+  priceUnit?: string | null;
+  description?: string;
+  colors?: string[];
+  images?: { url: string; width?: number; height?: number }[];
+}
+
+const CARD_FIELDS = { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: 1 } } as const;
+
+function toCard(d: RawFabric): FabricCardData | null {
+  const img = d.images?.[0];
+  if (!img) return null;
+  return {
+    fabricId: d.fabricId,
+    name: d.name ?? "",
+    category: d.category ?? "",
+    price: d.price ?? null,
+    priceUnit: d.priceUnit ?? null,
+    image: { url: img.url, width: img.width ?? 800, height: img.height ?? 1000 },
+  };
+}
+
+const cards = (docs: RawFabric[]): FabricCardData[] => docs.map(toCard).filter((c): c is FabricCardData => c !== null);
+
+/** One page of fabrics; `text` switches to a relevance-ranked text search. Fetches one extra row to know if more exist. */
+async function findPage(filter: Record<string, unknown>, page: number, text: boolean): Promise<FabricPage> {
+  await connectDb();
+  const query = Fabric.find(filter).select(text ? { ...CARD_FIELDS, score: { $meta: "textScore" } } : CARD_FIELDS);
+  query.sort(text ? { score: { $meta: "textScore" }, fabricId: 1 } : { fabricId: 1 });
+  const docs = (await query
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE + 1)
+    .lean()) as unknown as RawFabric[];
+  return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
+}
+
+/** Random published fabrics (optionally within a category). */
+async function sampleFabrics(size: number, category?: string, excludeId?: string): Promise<FabricCardData[]> {
+  await connectDb();
+  const match: Record<string, unknown> = { ...PUBLIC_FABRIC };
+  if (category) match.category = category;
+  if (excludeId) match.fabricId = { $ne: excludeId };
+  const docs = (await Fabric.aggregate([
+    { $match: match },
+    { $sample: { size } },
+    { $project: { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: ["$images", 1] } } },
+  ])) as RawFabric[];
+  return cards(docs);
+}
+
+/** Page of a category ("" or undefined = all fabrics). Cached: the same for every visitor. */
+export async function getFabricPage(category: string | null, page: number): Promise<FabricPage> {
+  "use cache";
+  cacheLife("hours");
+  const filter: Record<string, unknown> = { ...PUBLIC_FABRIC };
+  if (category) filter.category = category;
+  return findPage(filter, page, false);
+}
+
+/** Text search over the existing text index (name, description, category, colours, ID). Never cached. */
+export async function searchFabrics(q: string, page: number): Promise<FabricPage> {
+  return findPage({ ...PUBLIC_FABRIC, $text: { $search: q } }, page, true);
+}
+
+/** Different on every request: call `connection()` first and wrap the caller in <Suspense>. */
+export function getDiscoverFabrics(size = 8): Promise<FabricCardData[]> {
+  return sampleFabrics(size);
+}
+
+/** Published fabric counts per category slug, plus the total. Uncategorised fabrics only count in the total. */
+export async function getCategoryCounts(): Promise<{ total: number; bySlug: Record<string, number> }> {
+  "use cache";
+  cacheLife("hours");
+  await connectDb();
+  const rows = (await Fabric.aggregate([
+    { $match: PUBLIC_FABRIC },
+    { $group: { _id: "$category", n: { $sum: 1 } } },
+  ])) as { _id: string; n: number }[];
+  const bySlug: Record<string, number> = {};
+  let total = 0;
+  for (const r of rows) {
+    total += r.n;
+    if (r._id) bySlug[r._id] = r.n;
+  }
+  return { total, bySlug };
+}
+
+/** A few fabrics per category for the Fabrics page sections. */
+export async function getCategoryPreviews(size = 4): Promise<Record<string, FabricCardData[]>> {
+  "use cache";
+  cacheLife("hours");
+  const entries = await Promise.all(CATEGORY_RULES.map(async (r) => [r.slug, await sampleFabrics(size, r.slug)] as const));
+  return Object.fromEntries(entries);
+}
+
+/** Fabrics for the home page hero. */
+export async function getHeroFabrics(size = 3): Promise<FabricCardData[]> {
+  "use cache";
+  cacheLife("hours");
+  return sampleFabrics(size);
+}
+
+export async function getFabric(fabricId: string): Promise<FabricDetailData | null> {
+  "use cache";
+  cacheLife("hours");
+  if (!FABRIC_ID.test(fabricId)) return null;
+  await connectDb();
+  const doc = (await Fabric.findOne({ fabricId, ...PUBLIC_FABRIC })
+    .select({ ...CARD_FIELDS, description: 1, colors: 1 })
+    .lean()) as unknown as RawFabric | null;
+  const card = doc ? toCard(doc) : null;
+  if (!doc || !card) return null;
+  return { ...card, description: doc.description ?? "", colors: doc.colors ?? [] };
+}
+
+export async function getRelatedFabrics(category: string, excludeId: string, size = 4): Promise<FabricCardData[]> {
+  "use cache";
+  cacheLife("hours");
+  return category ? sampleFabrics(size, category, excludeId) : [];
+}
+
+/** Customer photos for the testimonials section. Separate from the catalogue (type "customer_photo"). */
+export async function getTestimonials(): Promise<TestimonialData[]> {
+  "use cache";
+  cacheLife("hours");
+  await connectDb();
+  const docs = (await Fabric.find({ type: "customer_photo", status: "published" })
+    .select({ fabricId: 1, images: { $slice: 1 } })
+    .sort({ fabricId: 1 })
+    .lean()) as unknown as RawFabric[];
+  return docs.flatMap((d) => {
+    const img = d.images?.[0];
+    return img ? [{ fabricId: d.fabricId, image: { url: img.url, width: img.width ?? 760, height: img.height ?? 1140 } }] : [];
+  });
+}

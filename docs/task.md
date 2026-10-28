@@ -2,14 +2,15 @@
 
 Work in order. Tick each box when done and lint + build pass. Stop at each STOP and wait for approval.
 Deadline: Original date Friday, October 16, 2026 has passed. New date to be confirmed. Priority if time runs short: secure catalogue + core CRUD + WhatsApp enquiry > AI extras.
-Last updated: 28 Oct 2026.
+Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
 
 ## Phase 0 — Foundation
 - [x] Inspect existing project and the real image folder; report findings (do not move files)
 - [x] Add dependencies, `.env.example`, update `.gitignore` (assets-local, fabric-import-staging, .env*, import-report.json)
-- [ ] `lib/db.ts` (cached connection), zod schemas, types
+- [x] `lib/db.ts` (cached connection), zod schema for the public query, types
+- [ ] zod schemas for admin writes (Phase 3)
 - [x] Fabric model (with `type`, `priceUnit`), counter
-- [ ] Design tokens in Tailwind config + fonts + base layout (red #E32F2D only; logos in `public/logos/`)
+- [x] Design tokens + font (Hanken Grotesk) + base layout (red #E32F2D only; logos in `public/logos/`)
 - STOP: review
 
 ## Phase 1 — Image import and data
@@ -19,19 +20,21 @@ Last updated: 28 Oct 2026.
 - [x] Save price with basis (`priceUnit`); same photo with several prices => highest
 - [x] Tag the 16 customer photos `type: customer_photo`
 - [x] Publish: 1041 fabrics + 16 customer photos; 32 unnamed fabrics stay `needs_review`
-- [ ] Clean category taxonomy by fabric type (not weekday), fix `hints.ts`, add `category` slug, backfill (dry run first)
+- [x] Category taxonomy: one "Fabrics" section, 13 material categories (no audience level, no "General"); `hints.ts` fixed; `category` slug backfilled on 936 fabrics; 105 fabrics stay uncategorised (published, in All fabrics and search)
 - [ ] Add index `{ type, status, category }` (with owner OK)
 - STOP: owner confirms categories
 
 ## Phase 2 — Storefront
-- [ ] `next.config.ts`: Cloudinary `remotePatterns`; metadata/icons from `/logos/`
-- [ ] Header, footer, WhatsApp link helper
-- [ ] Home page (featured, new arrivals, categories) using only `type: fabric`
-- [ ] Catalogue with search, category filter, pagination; lazy-loaded images; price with basis or "Enquire for Price"
-- [ ] `/f/[fabricId]` page with Enquire on WhatsApp + copy link
-- [ ] Customer photos (testimonials) section, separate from the catalogue
-- [ ] Loading/empty/error states, responsive check
-- [ ] Database reads inside `<Suspense>` or `"use cache"` (cacheComponents); verify with `npm run build`
+- [x] `next.config.ts`: Cloudinary image loader + `remotePatterns`; metadata/icons from `/logos/`
+- [x] Header, footer, WhatsApp link helper
+- [x] Home page (hero, browse by fabric, Discover row, testimonials) using only `type: fabric` for fabrics
+- [x] Fabrics page with category sections, All fabrics, category pages, search, "Load more"; lazy-loaded images; price with basis or "Enquire for Price"
+- [x] `/f/[fabricId]` page with Enquire on WhatsApp + copy link + related fabrics
+- [x] Customer photos (testimonials) section, separate from the catalogue
+- [x] Skeleton loaders, empty and error states, reduced-motion support
+- [ ] Owner review on phone and desktop (browser check)
+- [x] Database reads inside `<Suspense>` or `"use cache"` (cacheComponents); `npm run build` passes (run from the lowercase folder)
+- [ ] Security headers, rate limiting on `/api/fabrics` (Phase 5)
 - STOP: review
 
 ## Phase 3 — Admin

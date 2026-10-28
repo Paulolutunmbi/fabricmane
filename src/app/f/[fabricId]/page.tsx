@@ -1,0 +1,123 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { FabricCard } from "@/components/FabricCard";
+import { GRID_CLASS, GridSkeleton, CardSkeleton } from "@/components/Skeletons";
+import { getFabric, getRelatedFabrics } from "@/lib/fabrics";
+import { formatPrice } from "@/lib/price";
+import { categoryLabel } from "@/lib/taxonomy";
+import { enquiryLink, fabricUrl } from "@/lib/whatsapp";
+
+type Props = { params: Promise<{ fabricId: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { fabricId } = await params;
+  const fabric = await getFabric(fabricId);
+  if (!fabric) return { title: "Fabric not found" };
+  return { title: fabric.name ? `${fabric.name} (${fabric.fabricId})` : fabric.fabricId, openGraph: { images: [fabric.image.url] } };
+}
+
+async function Related({ category, fabricId }: { category: string; fabricId: string }) {
+  const related = await getRelatedFabrics(category, fabricId, 4);
+  if (!related.length) return null;
+  return (
+    <section aria-labelledby="related-heading" className="wrap mt-16">
+      <h2 id="related-heading" className="mb-5 text-2xl sm:text-3xl">
+        More {categoryLabel(category).toLowerCase()}
+      </h2>
+      <div className={GRID_CLASS}>
+        {related.map((f) => (
+          <FabricCard key={f.fabricId} fabric={f} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function Detail({ params }: Props) {
+  const { fabricId } = await params;
+  const fabric = await getFabric(fabricId);
+  if (!fabric) notFound();
+
+  const enquiry = enquiryLink(fabric);
+  return (
+    <>
+      <article className="wrap grid gap-8 pt-6 sm:pt-10 lg:grid-cols-2 lg:gap-14">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
+          <Image src={fabric.image.url} alt={fabric.name || fabric.fabricId} fill sizes="(min-width: 1024px) 560px, 100vw" priority className="object-cover" />
+        </div>
+
+        <div className="lg:pt-4">
+          <p className="text-sm font-bold text-brand">{fabric.fabricId}</p>
+          <h1 className="mt-1 text-3xl sm:text-4xl">{fabric.name || fabric.fabricId}</h1>
+          <p className="mt-3 text-xl font-bold">{formatPrice(fabric.price, fabric.priceUnit)}</p>
+
+          <dl className="mt-6 space-y-2 text-sm">
+            {fabric.category && (
+              <div className="flex gap-3">
+                <dt className="w-20 text-muted">Type</dt>
+                <dd>
+                  <Link href={`/fabrics/${fabric.category}`} className="font-medium underline-offset-4 transition-colors hover:text-brand hover:underline">
+                    {categoryLabel(fabric.category)}
+                  </Link>
+                </dd>
+              </div>
+            )}
+            {fabric.colors.length > 0 && (
+              <div className="flex gap-3">
+                <dt className="w-20 text-muted">Colours</dt>
+                <dd>{fabric.colors.join(", ")}</dd>
+              </div>
+            )}
+          </dl>
+
+          {fabric.description && <p className="mt-6 max-w-prose text-muted">{fabric.description}</p>}
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            {enquiry && (
+              <a
+                href={enquiry}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark"
+              >
+                Enquire on WhatsApp
+              </a>
+            )}
+            <CopyLinkButton url={fabricUrl(fabric.fabricId)} />
+          </div>
+        </div>
+      </article>
+
+      <Suspense
+        fallback={
+          <div className="wrap mt-16">
+            <GridSkeleton count={4} />
+          </div>
+        }
+      >
+        <Related category={fabric.category} fabricId={fabric.fabricId} />
+      </Suspense>
+    </>
+  );
+}
+
+export default function FabricPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <div className="wrap grid gap-8 pt-6 sm:pt-10 lg:grid-cols-2 lg:gap-14" role="status" aria-label="Loading fabric">
+          <div className="aspect-[4/5] animate-pulse rounded-[14px] bg-tile" />
+          <div className="max-w-sm">
+            <CardSkeleton />
+          </div>
+        </div>
+      }
+    >
+      <Detail params={params} />
+    </Suspense>
+  );
+}

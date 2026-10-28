@@ -9,6 +9,7 @@ Update this file after every task. Keep it short and current.
 - **Prices (28 Oct 2026):** show the price with its basis ("₦162,000 · for 5 yards", "per yard", "per set", "for 4 yards") from `priceUnit`; no price => "Enquire for Price". Same photo with several prices => highest. Different photos sharing a name keep their own prices. Expired promo (Glazed Quality Wax) => Enquire for Price.
 - **Colours (28 Oct 2026):** logo red #E32F2D on white is the only accent. No gold, beige or warm-neutral accents.
 - **Logos:** in `public/logos/` (logo, favicon, social). See `design.md` for paths.
+- **Categories (28 Oct 2026):** one top-level section called "Fabrics" (never "General"); no Men/Ladies tabs and no audience field. 13 material categories: Lace, Velvet, Brocade & Damask, Mesh, Wax, Wool, Organza, Silk, Cashmere, Head-tie, Chiffon, Jacquard, Cotton. Rules live in `src/lib/taxonomy.ts` (first match wins). `category` holds the slug. Men's fabrics keep their full names inside their material category and are found by searching "men". Fabrics with no category word (105) stay uncategorised but published. Do not add Appliqué, Embroidered & Beaded or Italian Stock.
 - **Customer photos:** 16 records (FB-000194..000210 except FB-000197) have `type: "customer_photo"`. Published, but never part of the catalogue, counts or filters. Used for a separate testimonials section. Never delete them.
 - Every fabric has a permanent ID (`FB-000123`) and URL `/f/FB-000123`.
 - Imported images start as `needs_review`. Unnamed ones stay in review.
@@ -27,11 +28,16 @@ Update this file after every task. Keep it short and current.
 - Done: importer; full import (1087 records) plus 2 repaired uploads (FB-001088, FB-001089); price basis saved for every price; customer photos tagged; catalogue published.
 - Database now: 1089 records. Published fabrics 1041, published customer photos 16, `needs_review` 32 (fabrics with no name, from `drive-download-*/Fri_`, `Wed_`, etc. folders).
 - All image URLs are on res.cloudinary.com. No duplicate IDs or content hashes. Counter = 1089.
-- Not started: storefront (`src/app/page.tsx` is still the stock page), admin, AI assistant, `lib/db.ts`, zod schemas, design tokens/fonts, `next.config.ts` Cloudinary host, deploy.
-- Current phase: 2 (storefront), after foundation items in Phase 0.
+- Categories backfilled: 936 fabrics have a `category` slug (Lace 440, Velvet 84, Brocade & Damask 71, Mesh 70, Wax 60, Wool 56, Organza 42, Silk 33, Cashmere 25, Head-tie 19, Chiffon 16, Jacquard 11, Cotton 9); 105 uncategorised.
+- Storefront built (28 Oct 2026): `/`, `/fabrics`, `/fabrics/all`, `/fabrics/[category]`, `/f/[fabricId]`, `/search`, `GET /api/fabrics` (Load more). Testimonials use the 16 customer photos. Waiting for owner review.
+- Not started: admin, AI assistant, deploy, security headers/rate limiting.
+- Current phase: 2 (storefront review), then 3 (admin) only after the owner approves.
 
 ## Known issues
-- `scripts/lib/hints.ts` `suggestCategory` returns junk (weekday + price folder names, "Fri", "Edited"). No real `category` yet: needs the approved list and a backfill.
+- Storefront soft 404: an unknown category or invalid fabric ID shows the not-found page (noindex) but returns HTTP 200 (`dynamicParams` is not allowed with Cache Components).
+- `NEXT_PUBLIC_SITE_URL` is `http://localhost:3000` locally; WhatsApp links show it until the real domain is set.
+- Run `next build`/`dev`/`start` from the lowercase folder `C:\Users\USER\Coding\fabricmane` (path casing otherwise breaks React; see Claude memory).
+- Security: `next` 16.4.0 has critical advisories; upgrade to 16.4.3 (in progress, separate commit).
 - 32 unnamed fabrics need names (admin review queue).
 - `fabric-metadata.json` was generated on the old laptop. The staging copy here lacks 21 photos from three long-path folders, so do NOT regenerate it here without them (it would drop those entries).
 - Planned index `{ type, status, category }` is not created yet.

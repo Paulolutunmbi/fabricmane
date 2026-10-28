@@ -56,7 +56,7 @@ scripts/
 | type | `fabric` \| `customer_photo`. Default `fabric`. Customer photos never appear in the catalogue, counts or filters. |
 | name | String, can be empty while status is `needs_review` |
 | description | Optional |
-| category | Optional while `needs_review` |
+| category | Category slug from `src/lib/taxonomy.ts` (e.g. `lace`, `brocade-damask`); empty = uncategorised. There is no audience level. |
 | colors | String[] |
 | price | Number or null. Null displays "Enquire for Price". Never invented. |
 | priceUnit | Price basis: `5yards`, `4yards`, `yard`, `set`, or null (null whenever price is null). Shown next to the price. |

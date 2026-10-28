@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Cloudinary resizes and compresses images itself (see src/lib/cloudinary-loader.ts),
+    // so Next does not re-process them.
+    loader: "custom",
+    loaderFile: "./src/lib/cloudinary-loader.ts",
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

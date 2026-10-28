@@ -11,7 +11,9 @@
     "import:test": "tsx scripts/import-fabrics.ts --limit 10",
     "import": "tsx scripts/import-fabrics.ts",
     "catalogue:dry": "tsx scripts/publish-fabrics.ts",
-    "catalogue:publish": "tsx scripts/publish-fabrics.ts --apply"
+    "catalogue:publish": "tsx scripts/publish-fabrics.ts --apply",
+    "categories:dry": "tsx scripts/backfill-categories.ts",
+    "categories:apply": "tsx scripts/backfill-categories.ts --apply"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
