@@ -20,6 +20,15 @@ export interface FabricDetailData extends FabricCardData {
   colors: string[];
 }
 
+/** One slide of the home hero carousel (an AI-generated style preview). */
+export interface LookData {
+  id: string;
+  image: FabricImageData;
+  caption: string;
+  href: string; // /f/FB-xxxxxx or /fabrics/<category>
+  ctaLabel: string | null; // button text for category looks
+}
+
 export interface FabricPage {
   items: FabricCardData[];
   hasMore: boolean;

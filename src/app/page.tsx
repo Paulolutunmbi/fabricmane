@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroCarousel } from "@/components/HeroCarousel";
 import { DiscoverSection } from "@/components/Discover";
 import { ErrorState } from "@/components/ErrorState";
 import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
 import { attempt } from "@/lib/attempt";
-import { getCategoryCounts, getCategoryCovers, getHeroFabrics } from "@/lib/fabrics";
+import { getCategoryCounts, getCategoryCovers, getHeroFabrics, getLooks } from "@/lib/fabrics";
 import { CATEGORY_RULES } from "@/lib/taxonomy";
 import { contactLink } from "@/lib/whatsapp";
 
@@ -69,39 +70,67 @@ async function BrowseByCategory() {
   );
 }
 
+/** Brand text, tagline and buttons. `onImage` = white text over the carousel (pointer-transparent except the buttons). */
+function HeroIntro({ onImage = false }: { onImage?: boolean }) {
+  const whatsapp = contactLink();
+  return (
+    <div className={onImage ? "wrap pointer-events-none pt-8 sm:pt-14 lg:pt-20" : undefined}>
+      <h1
+        aria-label="The Fabric Mane"
+        className={`text-[2.9rem] sm:text-7xl ${onImage ? "text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]" : ""}`}
+      >
+        {BRAND_WORDS.map((w, i) => (
+          <span key={w} aria-hidden className="brand-word mr-[0.24em]" style={{ "--w": i } as React.CSSProperties}>
+            {w}
+          </span>
+        ))}
+      </h1>
+      <span aria-hidden className="brand-line mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
+      <p className={`mt-6 max-w-md text-lg ${onImage ? "text-white/90" : "text-muted"}`}>
+        Lace, velvet, brocade, wool, silk and more. Find a fabric you like and enquire about it on WhatsApp.
+      </p>
+      <div className={`mt-7 flex flex-wrap gap-3 ${onImage ? "pointer-events-auto" : ""}`}>
+        <Link href="/fabrics" className="rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
+          View fabrics
+        </Link>
+        {whatsapp && (
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`rounded-full border-[1.5px] px-7 py-3 font-bold transition-colors hover:border-brand hover:text-brand ${onImage ? "border-white text-white" : "border-ink"}`}
+          >
+            Enquire on WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+async function Hero() {
+  const looks = await attempt(() => getLooks());
+  if (looks?.length) {
+    return (
+      <HeroCarousel looks={looks}>
+        <HeroIntro onImage />
+      </HeroCarousel>
+    );
+  }
+  // No looks yet (or the database is down): the original intro beside the fabric slideshow
+  return (
+    <section className="wrap grid items-center gap-8 pt-8 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <HeroIntro />
+      <HeroSlideshow />
+    </section>
+  );
+}
+
 export default function Home() {
   const whatsapp = contactLink();
   return (
     <>
-      <section className="wrap grid items-center gap-8 pt-8 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-        <div>
-          <h1 aria-label="The Fabric Mane" className="text-[2.9rem] sm:text-7xl">
-            {BRAND_WORDS.map((w, i) => (
-              <span key={w} aria-hidden className="brand-word mr-[0.24em]" style={{ "--w": i } as React.CSSProperties}>
-                {w}
-              </span>
-            ))}
-          </h1>
-          <span aria-hidden className="brand-line mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
-          <p className="mt-6 max-w-md text-lg text-muted">Lace, velvet, brocade, wool, silk and more. Find a fabric you like and enquire about it on WhatsApp.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/fabrics" className="rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
-              View fabrics
-            </Link>
-            {whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border-[1.5px] border-ink px-7 py-3 font-bold transition-colors hover:border-brand hover:text-brand"
-              >
-                Enquire on WhatsApp
-              </a>
-            )}
-          </div>
-        </div>
-        <HeroSlideshow />
-      </section>
+      <Hero />
 
       <section aria-labelledby="browse-heading" className="wrap mt-16">
         <h2 id="browse-heading" className="mb-5 text-2xl sm:text-3xl">

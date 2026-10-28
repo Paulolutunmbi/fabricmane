@@ -2,10 +2,11 @@ import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
+import { Look } from "./Look";
 import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
 import { CATEGORY_RULES } from "./taxonomy";
 import type { SortKey } from "./sort";
-import type { FabricCardData, FabricDetailData, FabricPage, TestimonialData } from "./fabric-types";
+import type { FabricCardData, FabricDetailData, FabricPage, LookData, TestimonialData } from "./fabric-types";
 
 /**
  * Read-only storefront queries. Server-side only. Every query is limited to published records, and
@@ -182,6 +183,21 @@ export async function getHeroFabrics(): Promise<FabricCardData[]> {
   cacheLife("hours");
   const covers = await loadCovers();
   return HERO_CATEGORIES.map((slug) => covers[slug]).filter((c): c is FabricCardData => Boolean(c));
+}
+
+/** Published "Looks" for the home hero carousel, in slide order. */
+export async function getLooks(): Promise<LookData[]> {
+  "use cache";
+  cacheLife("hours");
+  await connectDb();
+  const docs = await Look.find({ published: true }).sort({ order: 1 }).lean();
+  return docs.map((d) => ({
+    id: String(d._id),
+    image: { url: d.imageUrl, width: d.width, height: d.height },
+    caption: d.caption,
+    href: d.fabricId ? `/f/${d.fabricId}` : `/fabrics/${d.categorySlug}`,
+    ctaLabel: d.fabricId ? null : (d.ctaLabel ?? null),
+  }));
 }
 
 export async function getFabric(fabricId: string): Promise<FabricDetailData | null> {

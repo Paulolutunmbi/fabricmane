@@ -16,6 +16,8 @@
     "categories:apply": "tsx scripts/backfill-categories.ts --apply",
     "pricesort:dry": "tsx scripts/backfill-price-sort.ts",
     "pricesort:apply": "tsx scripts/backfill-price-sort.ts --apply",
+    "looks:dry": "tsx scripts/import-looks.ts",
+    "looks:apply": "tsx scripts/import-looks.ts --apply",
     "archive:dry": "tsx scripts/archive-fabrics.ts",
     "archive:apply": "tsx scripts/archive-fabrics.ts --apply"
   },
