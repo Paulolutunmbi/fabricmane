@@ -1,6 +1,8 @@
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
+import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
 import { CATEGORY_RULES } from "./taxonomy";
 import type { FabricCardData, FabricDetailData, FabricPage, TestimonialData } from "./fabric-types";
 
@@ -77,6 +79,7 @@ export async function getFabricPage(category: string | null, page: number): Prom
 
 /** Text search over the existing text index (name, description, category, colours, ID). Never cached. */
 export async function searchFabrics(q: string, page: number): Promise<FabricPage> {
+  await connection(); // request time only: the query touches the clock, which cannot be prerendered
   return findPage({ ...PUBLIC_FABRIC, $text: { $search: q } }, page, true);
 }
 
@@ -103,19 +106,49 @@ export async function getCategoryCounts(): Promise<{ total: number; bySlug: Reco
   return { total, bySlug };
 }
 
-/** A few fabrics per category for the Fabrics page sections. */
+/** The chosen cover fabric of each category; a random fabric of that category if the cover is no longer published. */
+async function loadCovers(): Promise<Record<string, FabricCardData>> {
+  await connectDb();
+  const docs = (await Fabric.find({ fabricId: { $in: Object.values(CATEGORY_COVERS) }, ...PUBLIC_FABRIC })
+    .select(CARD_FIELDS)
+    .lean()) as unknown as RawFabric[];
+  const byId = new Map(cards(docs).map((c) => [c.fabricId, c]));
+  const covers: Record<string, FabricCardData> = {};
+  for (const r of CATEGORY_RULES) {
+    const cover = byId.get(CATEGORY_COVERS[r.slug]) ?? (await sampleFabrics(1, r.slug))[0];
+    if (cover) covers[r.slug] = cover;
+  }
+  return covers;
+}
+
+/** Cover photo per category for the home page "Browse by fabric" tiles. */
+export async function getCategoryCovers(): Promise<Record<string, FabricCardData>> {
+  "use cache";
+  cacheLife("hours");
+  return loadCovers();
+}
+
+/** A few fabrics per category for the Fabrics page sections: the cover first, then random ones. */
 export async function getCategoryPreviews(size = 4): Promise<Record<string, FabricCardData[]>> {
   "use cache";
   cacheLife("hours");
-  const entries = await Promise.all(CATEGORY_RULES.map(async (r) => [r.slug, await sampleFabrics(size, r.slug)] as const));
+  const covers = await loadCovers();
+  const entries = await Promise.all(
+    CATEGORY_RULES.map(async (r) => {
+      const cover = covers[r.slug];
+      const rest = await sampleFabrics(cover ? size - 1 : size, r.slug, cover?.fabricId);
+      return [r.slug, cover ? [cover, ...rest] : rest] as const;
+    }),
+  );
   return Object.fromEntries(entries);
 }
 
-/** Fabrics for the home page hero. */
-export async function getHeroFabrics(size = 3): Promise<FabricCardData[]> {
+/** Cover photos for the home page hero slideshow. */
+export async function getHeroFabrics(): Promise<FabricCardData[]> {
   "use cache";
   cacheLife("hours");
-  return sampleFabrics(size);
+  const covers = await loadCovers();
+  return HERO_CATEGORIES.map((slug) => covers[slug]).filter((c): c is FabricCardData => Boolean(c));
 }
 
 export async function getFabric(fabricId: string): Promise<FabricDetailData | null> {

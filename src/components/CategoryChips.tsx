@@ -1,16 +1,21 @@
 import Link from "next/link";
+import { attempt } from "@/lib/attempt";
 import { getCategoryCounts } from "@/lib/fabrics";
+import { ScrollRow } from "./ScrollRow";
 import { CATEGORY_RULES } from "@/lib/taxonomy";
 
 /** Category filter bar: "All fabrics" then each category with its count. `active` = slug, or "all". */
 export async function CategoryChips({ active }: { active: string }) {
-  const { total, bySlug } = await getCategoryCounts();
+  const counts = await attempt(() => getCategoryCounts());
+  if (!counts) return null; // the chips are a shortcut; the page still works without them
+  const { total, bySlug } = counts;
   const items = [
     { href: "/fabrics/all", key: "all", label: "All fabrics", count: total },
     ...CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => ({ href: `/fabrics/${r.slug}`, key: r.slug, label: r.label, count: bySlug[r.slug] })),
   ];
   return (
-    <nav aria-label="Fabric categories" className="snap-row pb-1">
+    <nav aria-label="Fabric categories">
+      <ScrollRow label="Fabric categories">
       {items.map((c) => (
         <Link
           key={c.key}
@@ -23,6 +28,7 @@ export async function CategoryChips({ active }: { active: string }) {
           {c.label} <span className={c.key === active ? "text-white/70" : "text-muted"}>{c.count}</span>
         </Link>
       ))}
+      </ScrollRow>
     </nav>
   );
 }

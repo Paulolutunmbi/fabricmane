@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={hanken.variable}>
+    <html lang="en" className={hanken.variable} data-scroll-behavior="smooth">
       <body className="flex min-h-screen flex-col bg-white text-ink">
         <a
           href="#main"

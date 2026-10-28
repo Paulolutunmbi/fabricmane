@@ -6,8 +6,8 @@ import { formatPrice } from "@/lib/price";
 /** Sizes match the grid: 2 columns on phones, 3 on tablets, 4 on desktop. */
 export const CARD_SIZES = "(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw";
 
-/** Works in Server and Client Components (no server-only imports). `priority` only for the first row. */
-export function FabricCard({ fabric, priority = false, sizes = CARD_SIZES }: { fabric: FabricCardData; priority?: boolean; sizes?: string }) {
+/** Works in Server and Client Components (no server-only imports). `eager` only for the first row (above the fold). */
+export function FabricCard({ fabric, eager = false, sizes = CARD_SIZES }: { fabric: FabricCardData; eager?: boolean; sizes?: string }) {
   const name = fabric.name || fabric.fabricId;
   return (
     <Link href={`/f/${fabric.fabricId}`} className="group block">
@@ -17,7 +17,7 @@ export function FabricCard({ fabric, priority = false, sizes = CARD_SIZES }: { f
           alt={name}
           fill
           sizes={sizes}
-          priority={priority}
+          loading={eager ? "eager" : "lazy"}
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
       </div>

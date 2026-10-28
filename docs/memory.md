@@ -30,6 +30,8 @@ Update this file after every task. Keep it short and current.
 - All image URLs are on res.cloudinary.com. No duplicate IDs or content hashes. Counter = 1089.
 - Categories backfilled: 936 fabrics have a `category` slug (Lace 440, Velvet 84, Brocade & Damask 71, Mesh 70, Wax 60, Wool 56, Organza 42, Silk 33, Cashmere 25, Head-tie 19, Chiffon 16, Jacquard 11, Cotton 9); 105 uncategorised.
 - Storefront built (28 Oct 2026): `/`, `/fabrics`, `/fabrics/all`, `/fabrics/[category]`, `/f/[fabricId]`, `/search`, `GET /api/fabrics` (Load more). Testimonials use the 16 customer photos. Waiting for owner review.
+- Storefront polish (28 Oct 2026): shared `ScrollRow` (arrows that hide at the ends, fading edges, swipe; autoplay only for the testimonials carousel, paused on hover/touch/focus and off for reduced motion); Instagram, Threads and WhatsApp icon links in the footer and the home contact band; animated brand heading and hero crossfade (CSS only); category cover photos chosen by hand in `src/lib/covers.ts` (IDs only; data still comes from MongoDB; falls back to a random fabric of the category if a cover is unpublished). `devIndicators` is off.
+- New `archived` status for duplicates. Blue Cotton Cashmere: keep FB-000592 and FB-000600; the other 10 published records (FB-000593 to 599, 601, 602, 001088) wait for the owner's OK before `npm run archive:apply`.
 - Not started: admin, AI assistant, deploy, security headers/rate limiting.
 - Current phase: 2 (storefront review), then 3 (admin) only after the owner approves.
 

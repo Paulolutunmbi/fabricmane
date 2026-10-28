@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryChips } from "@/components/CategoryChips";
 import { DiscoverSection } from "@/components/Discover";
+import { ErrorState } from "@/components/ErrorState";
 import { FabricCard } from "@/components/FabricCard";
 import { GRID_CLASS } from "@/components/Skeletons";
+import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getCategoryPreviews } from "@/lib/fabrics";
 import { CATEGORY_RULES, SECTION_LABEL } from "@/lib/taxonomy";
 
 export const metadata: Metadata = { title: SECTION_LABEL, description: "Browse every fabric by type: lace, velvet, brocade, wool, silk and more." };
 
 async function CategorySections() {
-  const [{ bySlug }, previews] = await Promise.all([getCategoryCounts(), getCategoryPreviews(4)]);
+  const data = await attempt(() => Promise.all([getCategoryCounts(), getCategoryPreviews(4)]));
+  if (!data) return <ErrorState title="We could not load the fabrics just now" />;
+  const [{ bySlug }, previews] = data;
   return (
     <div className="space-y-14">
       {CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => (

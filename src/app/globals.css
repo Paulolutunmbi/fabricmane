@@ -96,6 +96,77 @@ h3 {
   flex: none;
 }
 
+/* Home page brand intro: words rise and fade in one by one, then a thin red line draws underneath. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.brand-word {
+  display: inline-block;
+  animation: word-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--w) * 150ms + 100ms);
+}
+@keyframes line-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.brand-line {
+  transform-origin: left;
+  animation: line-draw 900ms ease-out both;
+  animation-delay: 750ms;
+}
+
+/* Hero photos: four slides of 6s each fade into one another (24s loop). Only opacity animates. The first
+   slide starts one second in, so the first photo is fully visible straight away. */
+@keyframes hero-fade {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 1;
+  }
+  29% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hero-slide {
+  opacity: 0;
+  animation: hero-fade 24s linear infinite;
+  animation-delay: calc(var(--i) * 6s - 1s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-word,
+  .brand-line {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .hero-slide {
+    animation: none !important;
+    opacity: 0;
+  }
+  .hero-slide:first-child {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

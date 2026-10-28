@@ -13,12 +13,12 @@ interface Props {
   category?: string;
   /** Search text; takes the place of the category when set. */
   q?: string;
-  /** Cards in the first row get `priority`; everything else lazy-loads. */
-  priorityCount?: number;
+  /** Cards in the first row load eagerly (above the fold); everything else lazy-loads. */
+  eagerCount?: number;
 }
 
 /** Grid with a "Load more" button. Images are lazy-loaded by next/image; only the first row is eager. */
-export function FabricGrid({ initial, hasMore, category, q, priorityCount = 0 }: Props) {
+export function FabricGrid({ initial, hasMore, category, q, eagerCount = 0 }: Props) {
   const [items, setItems] = useState(initial);
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(hasMore);
@@ -51,7 +51,7 @@ export function FabricGrid({ initial, hasMore, category, q, priorityCount = 0 }:
       <div className={GRID_CLASS}>
         {items.map((fabric, i) => (
           <div key={fabric.fabricId} className={i >= initial.length ? "card-enter" : undefined}>
-            <FabricCard fabric={fabric} priority={i < priorityCount} />
+            <FabricCard fabric={fabric} eager={i < eagerCount} />
           </div>
         ))}
         {loading && Array.from({ length: 4 }, (_, i) => <CardSkeleton key={`s${i}`} />)}

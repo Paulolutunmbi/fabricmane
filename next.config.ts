@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false, // hides the Next logo badge in dev (it never shows in production)
   cacheComponents: true,
   partialPrefetching: true,
   images: {

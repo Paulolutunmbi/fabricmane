@@ -9,7 +9,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-sm">
       <div className="wrap flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <Link href="/" aria-label="The Fabric Mane, home" className="shrink-0">
-          <Image src="/logos/logo/logo-full-250w.png" alt="The Fabric Mane" width={250} height={155} priority className="h-11 w-auto sm:h-12" />
+          <Image src="/logos/logo/logo-full-250w.png" alt="The Fabric Mane" width={250} height={155} loading="eager" className="h-11 w-auto sm:h-12" />
         </Link>
 
         <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm font-medium sm:gap-3 sm:text-base">

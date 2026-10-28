@@ -63,7 +63,7 @@ scripts/
 | currency | `NGN` |
 | images | [{ url, publicId, width, height, originalFilename, originalPath, contentHash }] |
 | featured, newArrival | Boolean |
-| status | `needs_review` \| `draft` \| `published` |
+| status | `needs_review` \| `draft` \| `published` \| `archived`. Archived = hidden from the site, search and counts but kept with its image hash, so a re-import does not recreate it (`scripts/archive-fabrics.ts`, dry run by default). |
 | createdAt, updatedAt | Automatic |
 
 Indexes: `fabricId` (unique), `images.contentHash` (duplicate detection), text index on name/description/category/colors, `status`+`category`.

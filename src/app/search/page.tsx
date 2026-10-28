@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ErrorState } from "@/components/ErrorState";
 import { FabricGrid } from "@/components/FabricGrid";
 import { SearchForm } from "@/components/SearchForm";
 import { GridSkeleton } from "@/components/Skeletons";
+import { attempt } from "@/lib/attempt";
 import { searchFabrics } from "@/lib/fabrics";
 import { searchText } from "@/lib/validation";
 
@@ -24,7 +26,17 @@ async function Results({ searchParams }: Props) {
     );
   }
 
-  const first = await searchFabrics(q, 1);
+  const first = await attempt(() => searchFabrics(q, 1));
+  if (!first) {
+    return (
+      <>
+        <SearchForm className="max-w-xl" defaultValue={q} />
+        <div className="mt-8">
+          <ErrorState title="Search is not available just now" />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <SearchForm className="max-w-xl" defaultValue={q} />
@@ -33,7 +45,7 @@ async function Results({ searchParams }: Props) {
       </p>
       {first.items.length > 0 && (
         <div className="mt-6">
-          <FabricGrid key={q} initial={first.items} hasMore={first.hasMore} q={q} priorityCount={4} />
+          <FabricGrid key={q} initial={first.items} hasMore={first.hasMore} q={q} eagerCount={4} />
         </div>
       )}
     </>

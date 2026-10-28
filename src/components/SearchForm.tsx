@@ -12,7 +12,7 @@ export function SearchForm({ className = "", defaultValue = "" }: { className?: 
           type="search"
           defaultValue={defaultValue}
           maxLength={80}
-          placeholder="Search fabrics, e.g. lace, velvet, men"
+          placeholder="Search, e.g. lace or men"
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent px-4 py-2 text-base outline-none placeholder:text-muted"
         />

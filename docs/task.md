@@ -32,6 +32,8 @@ Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
 - [x] `/f/[fabricId]` page with Enquire on WhatsApp + copy link + related fabrics
 - [x] Customer photos (testimonials) section, separate from the catalogue
 - [x] Skeleton loaders, empty and error states, reduced-motion support
+- [x] Testimonials carousel, social icons, brand animation, category cover photos, scroll arrows (28 Oct 2026)
+- [ ] Archive the 10 duplicate Blue Cotton Cashmere records (after owner OK)
 - [ ] Owner review on phone and desktop (browser check)
 - [x] Database reads inside `<Suspense>` or `"use cache"` (cacheComponents); `npm run build` passes (run from the lowercase folder)
 - [ ] Security headers, rate limiting on `/api/fabrics` (Phase 5)

@@ -13,7 +13,9 @@
     "catalogue:dry": "tsx scripts/publish-fabrics.ts",
     "catalogue:publish": "tsx scripts/publish-fabrics.ts --apply",
     "categories:dry": "tsx scripts/backfill-categories.ts",
-    "categories:apply": "tsx scripts/backfill-categories.ts --apply"
+    "categories:apply": "tsx scripts/backfill-categories.ts --apply",
+    "archive:dry": "tsx scripts/archive-fabrics.ts",
+    "archive:apply": "tsx scripts/archive-fabrics.ts --apply"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",

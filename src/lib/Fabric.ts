@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Model } from "mongoose";
 
-export type FabricStatus = "needs_review" | "draft" | "published";
+/** "archived" = hidden from the site, search and counts but kept (with its image hash, so a re-import will not recreate it). */
+export type FabricStatus = "needs_review" | "draft" | "published" | "archived";
 
 export interface IFabricImage {
   url: string;
@@ -69,7 +70,7 @@ const FabricSchema = new Schema<IFabric>(
     newArrival: { type: Boolean, default: false },
     status: {
       type: String,
-      enum: ["needs_review", "draft", "published"],
+      enum: ["needs_review", "draft", "published", "archived"],
       default: "needs_review",
     },
     sourceFolder: { type: String, default: "" },
