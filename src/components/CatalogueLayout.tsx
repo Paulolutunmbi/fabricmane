@@ -31,7 +31,7 @@ export function CatalogueLayout({ title, intro, active, sort, countLabel, childr
 
       <div className="mt-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
         <aside className="hidden lg:block">
-          <div className="sticky top-28">
+          <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain pr-2">
             <BrowseSidebar active={active} sort={sort} />
           </div>
         </aside>
