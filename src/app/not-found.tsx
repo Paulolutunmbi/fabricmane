@@ -1,13 +1,16 @@
-import Link from "next/link";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { NotFoundBody } from "@/components/NotFoundBody";
 
-export default function NotFound() {
+/** Global 404 (unknown URLs, and /admin on the public domain): the storefront chrome around the usual message. */
+export default function GlobalNotFound() {
   return (
-    <div className="wrap py-24 text-center">
-      <h1 className="text-4xl sm:text-5xl">We could not find that page</h1>
-      <p className="mx-auto mt-3 max-w-md text-muted">The fabric may have been removed, or the link may be wrong.</p>
-      <Link href="/fabrics/all" className="mt-8 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
-        Browse fabrics
-      </Link>
-    </div>
+    <>
+      <Header />
+      <main className="flex-1">
+        <NotFoundBody />
+      </main>
+      <Footer />
+    </>
   );
 }

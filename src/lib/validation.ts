@@ -15,4 +15,5 @@ export const fabricsQuery = z.object({
   category: z.string().refine(isCategorySlug, "unknown category").optional(),
   q: searchText.optional(),
   sort: z.enum(SORT_KEYS).default("default"),
+  randomSeed: z.coerce.number().int().min(0).max(2147483646).optional(),
 });

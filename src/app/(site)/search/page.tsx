@@ -23,7 +23,7 @@ async function Results({ searchParams }: Props) {
 
   if (!q) {
     return (
-      <div className="wrap pt-8 sm:pt-12">
+      <div className="wrap pt-8 sm:pt-14">
         <h1 className="mb-6 text-4xl sm:text-5xl">Search</h1>
         <SearchForm className="max-w-xl" />
         <p className="mt-10 text-muted">Type a fabric type or name, for example lace, velvet or men.</p>

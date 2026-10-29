@@ -4,7 +4,7 @@ import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
 import { Look } from "./Look";
 import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
-import { CATEGORY_RULES } from "./taxonomy";
+import { CATEGORY_RULES, categoryLabel, categoryOf } from "./taxonomy";
 import type { SortKey } from "./sort";
 import type { FabricCardData, FabricDetailData, FabricPage, LookData, TestimonialData } from "./fabric-types";
 
@@ -85,6 +85,34 @@ async function findPage(filter: Record<string, unknown>, page: number, text: boo
   return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
 }
 
+/** A seeded random page keeps the order stable while the user loads more results. */
+async function findRandomPage(filter: Record<string, unknown>, page: number, seed: number): Promise<FabricPage> {
+  await connectDb();
+  const docs = (await Fabric.aggregate([
+    { $match: filter },
+    {
+      $addFields: {
+        randomKey: {
+          $mod: [
+            {
+              $add: [
+                { $multiply: [{ $convert: { input: { $substrBytes: ["$fabricId", 3, 6] }, to: "double", onError: 0, onNull: 0 } }, 1103515245] },
+                seed,
+              ],
+            },
+            2147483647,
+          ],
+        },
+      },
+    },
+    { $sort: { randomKey: 1, fabricId: 1 } },
+    { $skip: (page - 1) * PAGE_SIZE },
+    { $limit: PAGE_SIZE + 1 },
+    { $project: CARD_PROJECT },
+  ])) as RawFabric[];
+  return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
+}
+
 /** Random published fabrics (optionally within a category). */
 async function sampleFabrics(size: number, category?: string, excludeId?: string): Promise<FabricCardData[]> {
   await connectDb();
@@ -102,6 +130,12 @@ export async function getFabricPage(category: string | null, page: number, sort:
   const filter: Record<string, unknown> = { ...PUBLIC_FABRIC };
   if (category) filter.category = category;
   return findPage(filter, page, false, sort);
+}
+
+/** Randomized all-fabrics pages. The seed is shared by the page and its load-more requests. */
+export async function getRandomFabricPage(page: number, seed: number): Promise<FabricPage> {
+  await connection();
+  return findRandomPage({ ...PUBLIC_FABRIC }, page, seed);
 }
 
 /** Text search over the existing text index (name, description, category, colours, ID). Never cached. */
@@ -204,13 +238,19 @@ export async function getLooks(): Promise<LookData[]> {
   cacheLife("hours");
   await connectDb();
   const docs = await Look.find({ published: true }).sort({ order: 1 }).lean();
-  return docs.map((d) => ({
-    id: String(d._id),
-    image: { url: d.imageUrl, width: d.width, height: d.height },
-    caption: d.caption,
-    href: d.fabricId ? `/f/${d.fabricId}` : `/fabrics/${d.categorySlug}`,
-    ctaLabel: d.fabricId ? null : (d.ctaLabel ?? null),
-  }));
+  const homeCategorySlugs = new Set(["cotton", "lace", "jacquard"]);
+  return docs.map((d) => {
+    const detectedCategory = categoryOf(d.caption);
+    const categorySlug = d.categorySlug ?? (detectedCategory && homeCategorySlugs.has(detectedCategory) ? detectedCategory : undefined);
+    const isHomeCategory = categorySlug !== undefined && homeCategorySlugs.has(categorySlug);
+    return {
+      id: String(d._id),
+      image: { url: d.imageUrl, width: d.width, height: d.height },
+      caption: d.caption,
+      href: isHomeCategory ? `/fabrics/${categorySlug}` : d.fabricId ? `/f/${d.fabricId}` : `/fabrics/${d.categorySlug}`,
+      ctaLabel: isHomeCategory ? `Shop ${categoryLabel(categorySlug)}` : d.ctaLabel ?? null,
+    };
+  });
 }
 
 export async function getFabric(fabricId: string): Promise<FabricDetailData | null> {

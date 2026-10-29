@@ -3,7 +3,7 @@ import { GridSkeleton, SIDEBAR_GRID_CLASS } from "./Skeletons";
 /** Placeholder while a category / All fabrics / search page loads its list. Same shape as CatalogueLayout. */
 export function CatalogueSkeleton() {
   return (
-    <div className="wrap pt-8 sm:pt-12" role="status" aria-label="Loading fabrics">
+    <div className="wrap pt-8 sm:pt-14" role="status" aria-label="Loading fabrics">
       <div className="h-11 w-48 animate-pulse rounded bg-tile sm:h-14" />
       <div className="mt-3 h-4 w-32 animate-pulse rounded bg-tile" />
       <div className="mt-6 flex gap-3 overflow-hidden lg:hidden">

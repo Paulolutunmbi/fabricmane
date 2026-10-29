@@ -12,7 +12,7 @@ import { contactLink } from "@/lib/whatsapp";
 
 const BRAND_WORDS = ["The", "Fabric", "Mane"];
 
-/** Fabric photos that fade into each other, one every 6 seconds. CSS only; the first photo is the LCP image. */
+/** Fabric photos that fade into each other, one every 3 seconds. CSS only; the first photo is the LCP image. */
 async function HeroSlideshow() {
   const fabrics = await attempt(() => getHeroFabrics());
   if (!fabrics?.length) return null; // decorative: the page works without it
@@ -90,9 +90,11 @@ function HeroIntro({ onImage = false }: { onImage?: boolean }) {
         Lace, velvet, brocade, wool, silk and more. Find a fabric you like and enquire about it on WhatsApp.
       </p>
       <div className={`mt-7 flex flex-wrap gap-3 ${onImage ? "pointer-events-auto" : ""}`}>
-        <Link href="/fabrics/all" className="rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
-          View fabrics
-        </Link>
+        {!onImage && (
+          <Link href="/fabrics/all" className="rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
+            View fabrics
+          </Link>
+        )}
         {whatsapp && (
           <a
             href={whatsapp}

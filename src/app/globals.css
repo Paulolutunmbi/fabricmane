@@ -46,7 +46,7 @@ h3 {
 }
 @media (min-width: 640px) {
   .wrap {
-    padding-inline: 24px;
+    padding-inline: 16px;
   }
 }
 
@@ -132,7 +132,7 @@ h3 {
   animation-delay: 750ms;
 }
 
-/* Hero photos: four slides of 6s each fade into one another (24s loop). Only opacity animates. The first
+/* Hero photos: four slides of 3s each fade into one another (12s loop). Only opacity animates. The first
    slide starts one second in, so the first photo is fully visible straight away. */
 @keyframes hero-fade {
   0% {
@@ -153,8 +153,8 @@ h3 {
 }
 .hero-slide {
   opacity: 0;
-  animation: hero-fade 24s linear infinite;
-  animation-delay: calc(var(--i) * 6s - 1s);
+  animation: hero-fade 12s linear infinite;
+  animation-delay: calc(var(--i) * 3s - 1s);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LookData } from "@/lib/fabric-types";
 
-const INTERVAL_MS = 6000;
+const INTERVAL_MS = 3000;
 const SWIPE_PX = 40;
 
 function Arrow({ dir }: { dir: "left" | "right" }) {
@@ -17,7 +17,7 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
 }
 
 /**
- * Full-width hero: looks cross-fade, each one a link. Auto-advances every 6s, pauses on hover, focus and touch,
+ * Full-width hero: looks cross-fade, each one a link. Auto-advances every 3s, pauses on hover, focus and touch,
  * for prefers-reduced-motion it keeps advancing but only cross-fades (no sliding). Arrows, dots and swipe. The brand text/buttons (children) sit
  * on top; they ignore the pointer so a click anywhere else on the slide opens the look.
  */
@@ -74,7 +74,7 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
             aria-hidden={!active}
             tabIndex={active ? 0 : -1}
             draggable={false}
-            className={`hero-look absolute inset-0 transition-opacity duration-700${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
+            className={`hero-look absolute inset-0 transition-opacity duration-1000 ease-in-out${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
           >
             <Image
               src={look.image.url}
@@ -89,17 +89,21 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
             {/* dark wash so white text is readable on any photo: strong behind the text, lighter in the middle */}
             <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/25 to-black/80 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/40 lg:to-black/10" />
             <span className="wrap absolute inset-x-0 bottom-20 flex flex-col items-start gap-2 lg:bottom-16">
-              {look.ctaLabel ? (
-                <span className="rounded-full bg-brand px-6 py-2.5 font-bold text-white">{look.ctaLabel}</span>
-              ) : (
-                <span className="max-w-[85%] rounded-full bg-white px-5 py-2.5 text-sm font-bold text-ink">{look.caption} →</span>
-              )}
+              {!look.ctaLabel && <span className="max-w-[85%] rounded-full bg-white px-5 py-2.5 text-sm font-bold text-ink">{look.caption} →</span>}
             </span>
           </Link>
         );
       })}
 
       <div className="pointer-events-none absolute inset-0 z-[2]">{children}</div>
+      <div className="wrap absolute inset-x-0 bottom-20 z-[3] lg:bottom-16">
+        <Link
+          href={looks[index].href}
+          className="inline-block rounded-full bg-brand px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
+        >
+          {looks[index].ctaLabel ?? `Shop ${looks[index].caption}`}
+        </Link>
+      </div>
 
       {count > 1 && (
         <div className="wrap absolute inset-x-0 bottom-3 z-[3] flex items-center justify-between">

@@ -16,6 +16,8 @@ interface Props {
   q?: string;
   /** Sort order of this list; "Load more" asks the server for the next page in the same order. */
   sort?: SortKey;
+  /** Seed for the randomized all-fabrics default order. */
+  randomSeed?: number;
   /** Grid classes (the sidebar layout uses fewer columns). */
   gridClass?: string;
   /** Cards in the first row load eagerly (above the fold); everything else lazy-loads. */
@@ -23,7 +25,16 @@ interface Props {
 }
 
 /** Grid with a "Load more" button. Images are lazy-loaded by next/image; only the first row is eager. */
-export function FabricGrid({ initial, hasMore, category, q, sort = "default", gridClass = GRID_CLASS, eagerCount = 0 }: Props) {
+export function FabricGrid({
+  initial,
+  hasMore,
+  category,
+  q,
+  sort = "default",
+  randomSeed,
+  gridClass = GRID_CLASS,
+  eagerCount = 0,
+}: Props) {
   const [items, setItems] = useState(initial);
   const [page, setPage] = useState(1);
   const [more, setMore] = useState(hasMore);
@@ -36,6 +47,7 @@ export function FabricGrid({ initial, hasMore, category, q, sort = "default", gr
     try {
       const params = new URLSearchParams({ page: String(page + 1) });
       if (sort !== "default") params.set("sort", sort);
+      if (randomSeed !== undefined) params.set("randomSeed", String(randomSeed));
       if (q) params.set("q", q);
       else if (category) params.set("category", category);
       const res = await fetch(`/api/fabrics?${params}`);

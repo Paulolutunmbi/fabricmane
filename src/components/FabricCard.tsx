@@ -23,9 +23,9 @@ export function FabricCard({ fabric, eager = false, sizes = CARD_SIZES }: { fabr
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
       </div>
-      <div className="mt-3 space-y-1">
-        {category && <p className="small-caps text-[14px] font-bold text-brand">{category}</p>}
-        <h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-normal transition-colors group-hover:text-brand">{name}</h3>
+      <div className="mt-4 space-y-1">
+        {category && <p className="small-caps text-[13px] font-bold text-brand">{category}</p>}
+        <h3 className="line-clamp-2 text-[14px] font-bold leading-tight tracking-normal transition-colors group-hover:text-brand">{name}</h3>
         <p className="text-sm text-muted">{formatPrice(fabric.price, fabric.priceUnit)}</p>
       </div>
     </Link>

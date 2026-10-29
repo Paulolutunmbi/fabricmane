@@ -21,7 +21,7 @@ interface Props {
  */
 export function CatalogueLayout({ title, intro, active, sort, countLabel, children }: Props) {
   return (
-    <div className="wrap pt-8 sm:pt-12">
+    <div className="wrap pt-8 sm:pt-14">
       <h1 className="text-4xl sm:text-5xl">{title}</h1>
       {intro && <div className="mt-2 text-muted">{intro}</div>}
 
