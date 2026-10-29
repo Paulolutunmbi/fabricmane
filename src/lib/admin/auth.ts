@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import { DEFAULT_ADMIN_HOST, SESSION_COOKIE, adminBase } from "./paths";
+import { SESSION_COOKIE, adminBase } from "./paths";
 
 /**
  * Admin sign-in. The username and password exist ONLY as environment variables (.env.local locally, Vercel env vars in
@@ -88,5 +88,5 @@ export async function guardAdminApi(request: Request): Promise<Response | null> 
 /** "" on the admin host, "/admin" on localhost: the prefix for admin page links and redirects. */
 export async function currentAdminBase(): Promise<string> {
   const host = ((await headers()).get("host") ?? "").split(":")[0];
-  return adminBase(host, process.env.ADMIN_HOST ?? DEFAULT_ADMIN_HOST);
+  return adminBase(host);
 }

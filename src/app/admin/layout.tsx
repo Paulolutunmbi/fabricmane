@@ -20,10 +20,12 @@ export const viewport: Viewport = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  // allowPath is a server env var passed to the client component so it can register the SW on any host.
+  const allowPath = process.env.ADMIN_ALLOW_PATH === "true";
   return (
     <div className="admin-root min-h-dvh bg-white text-ink">
       {children}
-      <ServiceWorkerRegister />
+      <ServiceWorkerRegister allowPath={allowPath} />
     </div>
   );
 }

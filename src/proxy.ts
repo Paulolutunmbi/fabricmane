@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_ADMIN_HOST, isAdminHostname, isLocalHostname } from "@/lib/admin/paths";
+import { isAdminHostname, isLocalHostname } from "@/lib/admin/paths";
 
 /**
  * Host routing for the admin app (one deployment, two hostnames):
- *  - admin host: every page path is rewritten into /admin (so "/" is the chat and "/login" the login),
- *    API calls to /api/admin/* pass through, and every response is marked noindex.
+ *  - admin host (ADMIN_HOSTS, ADMIN_HOST, or the default admin.fabricmane.com): every page path is rewritten into
+ *    /admin (so "/" is the chat and "/login" the login), API calls to /api/admin/* pass through, and every response
+ *    is marked noindex.
+ *  - ADMIN_ALLOW_PATH=true: /admin and /api/admin/* also work on any host (useful on Vercel preview URLs before the
+ *    admin subdomain is set up). Without this flag they are 404 on non-admin hosts, as before.
  *  - public host (fabricmane.com, www): /admin and /api/admin/* answer 404, so the admin only exists on the subdomain.
  *  - localhost: /admin works as is, for local testing.
  * Only routing happens here. The session is checked server-side in every admin page and API route.
@@ -14,8 +17,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminPath =
     pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/api/admin" || pathname.startsWith("/api/admin/");
+  const allowPath = process.env.ADMIN_ALLOW_PATH === "true";
 
-  if (isAdminHostname(hostname, process.env.ADMIN_HOST ?? DEFAULT_ADMIN_HOST)) {
+  if (isAdminHostname(hostname)) {
     const url = request.nextUrl.clone();
     const passThrough = isAdminPath || pathname.startsWith("/api/");
     if (!passThrough) url.pathname = pathname === "/" ? "/admin" : `/admin${pathname}`;
@@ -24,7 +28,7 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  if (isAdminPath && !isLocalHostname(hostname)) {
+  if (isAdminPath && !isLocalHostname(hostname) && !allowPath) {
     return NextResponse.rewrite(new URL("/not-found-admin-hidden", request.url), { status: 404 });
   }
   return NextResponse.next();

@@ -5,9 +5,9 @@ import mongoose from "mongoose";
  * the server reuse ONE connection instead of opening a new one each time. Server-side only.
  *
  * Fail fast: if the database is unreachable (for example an IP allowlist problem) a page fails within about
- * 5 seconds and shows its error state, instead of hanging for 30 seconds. After a failed attempt, further
+ * 10 seconds and shows its error state, instead of hanging indefinitely. After a failed attempt, further
  * attempts in the next 3 seconds fail immediately (so every section of one page fails together instead of each
- * waiting its own 5 seconds); after that the database is tried again, so a recovery is picked up on its own
+ * waiting its own 10 seconds); after that the database is tried again, so a recovery is picked up on its own
  * and a "Try again" click works almost straight away.
  *
  * `next build` is the exception: it uses 30 seconds, so one slow handshake does not fail a whole build.
@@ -16,7 +16,7 @@ import mongoose from "mongoose";
  */
 const COOLDOWN_MS = 3000;
 const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
-const TIMEOUT_MS = IS_BUILD ? 30_000 : 5000;
+const TIMEOUT_MS = IS_BUILD ? 30_000 : 10_000;
 
 const globalForMongoose = globalThis as unknown as {
   mongooseConn?: Promise<typeof mongoose>;

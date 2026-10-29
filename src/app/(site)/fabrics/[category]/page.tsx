@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogueLayout } from "@/components/CatalogueLayout";
@@ -11,6 +11,7 @@ import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getFabricPage } from "@/lib/fabrics";
 import { parseSort } from "@/lib/sort";
 import { readCategories } from "@/lib/categories";
+import { CATEGORY_RULES } from "@/lib/taxonomy";
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -18,7 +19,12 @@ type Props = {
 };
 
 export async function generateStaticParams() {
-  return (await readCategories()).map((r) => ({ category: r.slug }));
+  try {
+    return (await readCategories()).map((r) => ({ category: r.slug }));
+  } catch (err) {
+    console.warn("[generateStaticParams] DB unavailable, using built-in taxonomy:", (err as Error).message);
+    return CATEGORY_RULES.map((r) => ({ category: r.slug }));
+  }
 }
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {

@@ -17,9 +17,14 @@ export interface CategoryItem {
 }
 
 export async function readCategories(): Promise<CategoryItem[]> {
-  await connectDb();
-  const docs = await Category.find().sort({ order: 1, label: 1 }).lean();
-  return docs.length ? docs.map((d) => ({ slug: d.slug, label: d.label })) : CATEGORY_RULES.map((r) => ({ slug: r.slug, label: r.label }));
+  try {
+    await connectDb();
+    const docs = await Category.find().sort({ order: 1, label: 1 }).lean();
+    return docs.length ? docs.map((d) => ({ slug: d.slug, label: d.label })) : CATEGORY_RULES.map((r) => ({ slug: r.slug, label: r.label }));
+  } catch (err) {
+    console.warn("[categories] DB unavailable, falling back to built-in taxonomy:", (err as Error).message);
+    return CATEGORY_RULES.map((r) => ({ slug: r.slug, label: r.label }));
+  }
 }
 
 /** slug -> display name. */
