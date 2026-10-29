@@ -2,16 +2,15 @@ import Link from "next/link";
 import { attempt } from "@/lib/attempt";
 import { getCategoryCounts } from "@/lib/fabrics";
 import { withSort, type SortKey } from "@/lib/sort";
-import { CATEGORY_RULES } from "@/lib/taxonomy";
 
 /** Desktop "Browse" list: All fabrics and the 13 categories with counts; the active one is highlighted in red. */
 export async function BrowseSidebar({ active, sort = "default" }: { active: string; sort?: SortKey }) {
   const counts = await attempt(() => getCategoryCounts());
   if (!counts) return null; // a shortcut only; the page works without it
-  const { total, bySlug } = counts;
+  const { total, bySlug, categories } = counts;
   const items = [
     { key: "all", href: "/fabrics/all", label: "All fabrics", count: total },
-    ...CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => ({ key: r.slug, href: `/fabrics/${r.slug}`, label: r.label, count: bySlug[r.slug] })),
+    ...categories.filter((r) => bySlug[r.slug]).map((r) => ({ key: r.slug, href: `/fabrics/${r.slug}`, label: r.label, count: bySlug[r.slug] })),
   ];
   return (
     <nav aria-label="Browse fabrics">

@@ -4,7 +4,8 @@ import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
 import { Look } from "./Look";
 import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
-import { CATEGORY_RULES, categoryLabel, categoryOf } from "./taxonomy";
+import { readCategories, readCategoryLabels, type CategoryItem } from "./categories";
+import { categoryOf } from "./taxonomy";
 import type { SortKey } from "./sort";
 import type { FabricCardData, FabricDetailData, FabricPage, LookData, TestimonialData } from "./fabric-types";
 
@@ -30,20 +31,24 @@ interface RawFabric {
 const CARD_FIELDS = { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: 1 } } as const;
 const CARD_PROJECT = { fabricId: 1, name: 1, category: 1, price: 1, priceUnit: 1, images: { $slice: ["$images", 1] } } as const;
 
-function toCard(d: RawFabric): FabricCardData | null {
+function toCard(d: RawFabric, labels: Record<string, string>): FabricCardData | null {
   const img = d.images?.[0];
   if (!img) return null;
   return {
     fabricId: d.fabricId,
     name: d.name ?? "",
     category: d.category ?? "",
+    categoryLabel: d.category ? (labels[d.category] ?? d.category) : "",
     price: d.price ?? null,
     priceUnit: d.priceUnit ?? null,
     image: { url: img.url, width: img.width ?? 800, height: img.height ?? 1000 },
   };
 }
 
-const cards = (docs: RawFabric[]): FabricCardData[] => docs.map(toCard).filter((c): c is FabricCardData => c !== null);
+const cards = async (docs: RawFabric[]): Promise<FabricCardData[]> => {
+  const labels = await readCategoryLabels();
+  return docs.map((d) => toCard(d, labels)).filter((c): c is FabricCardData => c !== null);
+};
 
 /**
  * One page of fabrics, sorted on the server. `text` = relevance-ranked text search (the default order for search).
@@ -82,7 +87,7 @@ async function findPage(filter: Record<string, unknown>, page: number, text: boo
     query.sort(sort === "newest" ? { fabricId: -1 } : ranked ? { score: { $meta: "textScore" }, fabricId: 1 } : { fabricId: 1 });
     docs = (await query.skip(skip).limit(PAGE_SIZE + 1).lean()) as unknown as RawFabric[];
   }
-  return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
+  return { items: await cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
 }
 
 /** A seeded random page keeps the order stable while the user loads more results. */
@@ -110,7 +115,7 @@ async function findRandomPage(filter: Record<string, unknown>, page: number, see
     { $limit: PAGE_SIZE + 1 },
     { $project: CARD_PROJECT },
   ])) as RawFabric[];
-  return { items: cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
+  return { items: await cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
 }
 
 /** Random published fabrics (optionally within a category). */
@@ -120,7 +125,7 @@ async function sampleFabrics(size: number, category?: string, excludeId?: string
   if (category) match.category = category;
   if (excludeId) match.fabricId = { $ne: excludeId };
   const docs = (await Fabric.aggregate([{ $match: match }, { $sample: { size } }, { $project: CARD_PROJECT }])) as RawFabric[];
-  return cards(docs);
+  return await cards(docs);
 }
 
 /** Page of a category (null = all fabrics) in the chosen order. Cached per category, page and sort. */
@@ -158,7 +163,7 @@ export function getDiscoverFabrics(size = 8): Promise<FabricCardData[]> {
 }
 
 /** Published fabric counts per category slug, plus the total. Uncategorised fabrics only count in the total. */
-export async function getCategoryCounts(): Promise<{ total: number; bySlug: Record<string, number> }> {
+export async function getCategoryCounts(): Promise<{ total: number; bySlug: Record<string, number>; categories: CategoryItem[] }> {
   "use cache";
   cacheLife("hours");
   cacheTag("fabrics");
@@ -173,7 +178,7 @@ export async function getCategoryCounts(): Promise<{ total: number; bySlug: Reco
     total += r.n;
     if (r._id) bySlug[r._id] = r.n;
   }
-  return { total, bySlug };
+  return { total, bySlug, categories: await readCategories() };
 }
 
 /** The chosen cover fabric of each category; a random fabric of that category if the cover is no longer published. */
@@ -182,9 +187,9 @@ async function loadCovers(): Promise<Record<string, FabricCardData>> {
   const docs = (await Fabric.find({ fabricId: { $in: Object.values(CATEGORY_COVERS) }, ...PUBLIC_FABRIC })
     .select(CARD_FIELDS)
     .lean()) as unknown as RawFabric[];
-  const byId = new Map(cards(docs).map((c) => [c.fabricId, c]));
+  const byId = new Map((await cards(docs)).map((c) => [c.fabricId, c]));
   const covers: Record<string, FabricCardData> = {};
-  for (const r of CATEGORY_RULES) {
+  for (const r of await readCategories()) {
     const cover = byId.get(CATEGORY_COVERS[r.slug]) ?? (await sampleFabrics(1, r.slug))[0];
     if (cover) covers[r.slug] = cover;
   }
@@ -206,7 +211,7 @@ export async function getCategoryPreviews(size = 4): Promise<Record<string, Fabr
   cacheTag("fabrics");
   const covers = await loadCovers();
   const entries = await Promise.all(
-    CATEGORY_RULES.map(async (r) => {
+    (await readCategories()).map(async (r) => {
       const cover = covers[r.slug];
       const rest = await sampleFabrics(cover ? size - 1 : size, r.slug, cover?.fabricId);
       return [r.slug, cover ? [cover, ...rest] : rest] as const;
@@ -226,7 +231,7 @@ export async function getUncategorisedPreview(size = 4): Promise<FabricCardData[
     { $sample: { size } },
     { $project: CARD_PROJECT },
   ])) as RawFabric[];
-  return cards(docs);
+  return await cards(docs);
 }
 
 /** Cover photos for the home page hero slideshow. */
@@ -245,6 +250,7 @@ export async function getLooks(): Promise<LookData[]> {
   cacheTag("fabrics");
   await connectDb();
   const docs = await Look.find({ published: true }).sort({ order: 1 }).lean();
+  const labels = await readCategoryLabels();
   const homeCategorySlugs = new Set(["cotton", "lace", "jacquard"]);
   return docs.map((d) => {
     const detectedCategory = categoryOf(d.caption);
@@ -255,7 +261,7 @@ export async function getLooks(): Promise<LookData[]> {
       image: { url: d.imageUrl, width: d.width, height: d.height },
       caption: d.caption,
       href: isHomeCategory ? `/fabrics/${categorySlug}` : d.fabricId ? `/f/${d.fabricId}` : `/fabrics/${d.categorySlug}`,
-      ctaLabel: isHomeCategory ? `Shop ${categoryLabel(categorySlug)}` : d.ctaLabel ?? null,
+      ctaLabel: isHomeCategory ? `Shop ${labels[categorySlug] ?? categorySlug}` : d.ctaLabel ?? null,
     };
   });
 }
@@ -269,7 +275,7 @@ export async function getFabric(fabricId: string): Promise<FabricDetailData | nu
   const doc = (await Fabric.findOne({ fabricId, ...PUBLIC_FABRIC })
     .select({ ...CARD_FIELDS, description: 1, colors: 1 })
     .lean()) as unknown as RawFabric | null;
-  const card = doc ? toCard(doc) : null;
+  const card = doc ? toCard(doc, await readCategoryLabels()) : null;
   if (!doc || !card) return null;
   return { ...card, description: doc.description ?? "", colors: doc.colors ?? [] };
 }

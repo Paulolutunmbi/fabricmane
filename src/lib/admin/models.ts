@@ -11,7 +11,7 @@ export const LoginAttempt = model(
 );
 
 /** How undo restores a change: fabric documents by fabricId, site content by key, look documents by id. */
-export type LogKind = "fabric" | "siteContent" | "look";
+export type LogKind = "fabric" | "siteContent" | "look" | "category";
 
 /** One entry per change made by the assistant. Powers "Recent changes" and undo. */
 export interface IAdminLog {

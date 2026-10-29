@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { SORT_KEYS } from "./sort";
-import { isCategorySlug } from "./taxonomy";
 
 /** Query string of GET /api/fabrics and the search page. Every external input is validated here. */
 export const searchText = z
@@ -12,7 +11,7 @@ export const searchText = z
 
 export const fabricsQuery = z.object({
   page: z.coerce.number().int().min(1).max(500).default(1),
-  category: z.string().refine(isCategorySlug, "unknown category").optional(),
+  category: z.string().regex(/^[a-z0-9-]{1,60}$/).optional(), // checked against the live category list by the caller
   q: searchText.optional(),
   sort: z.enum(SORT_KEYS).default("default"),
   randomSeed: z.coerce.number().int().min(0).max(2147483646).optional(),

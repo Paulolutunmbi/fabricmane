@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getFabricPage, getRandomFabricPage, searchFabrics } from "@/lib/fabrics";
+import { isCategorySlug } from "@/lib/categories";
 import { fabricsQuery } from "@/lib/validation";
 
 /** "Load more" endpoint: ?page=2&category=lace  or  ?page=2&q=velvet. Public, read-only, published fabrics only. */
@@ -10,6 +11,7 @@ export async function GET(request: NextRequest) {
 
   const { page, category, q, sort, randomSeed } = parsed.data;
   try {
+    if (category && !(await isCategorySlug(category))) return Response.json({ error: "Invalid request" }, { status: 400 });
     const result =
       !q && !category && sort === "default" && randomSeed !== undefined
         ? await getRandomFabricPage(page, randomSeed)

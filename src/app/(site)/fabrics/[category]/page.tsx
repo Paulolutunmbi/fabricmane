@@ -10,31 +10,34 @@ import { SIDEBAR_GRID_CLASS } from "@/components/Skeletons";
 import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getFabricPage } from "@/lib/fabrics";
 import { parseSort } from "@/lib/sort";
-import { CATEGORY_RULES, categoryLabel, isCategorySlug } from "@/lib/taxonomy";
+import { readCategories } from "@/lib/categories";
 
 type Props = {
   params: Promise<{ category: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export function generateStaticParams() {
-  return CATEGORY_RULES.map((r) => ({ category: r.slug }));
+export async function generateStaticParams() {
+  return (await readCategories()).map((r) => ({ category: r.slug }));
 }
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { category } = await params;
-  return isCategorySlug(category) ? { title: categoryLabel(category) } : { title: "Not found" };
+  const counts = await attempt(() => getCategoryCounts());
+  const label = counts?.categories.find((c) => c.slug === category)?.label;
+  return label ? { title: label } : { title: "Not found" };
 }
 
 /** Everything that depends on `params` and `?sort=` lives in here, inside <Suspense>, so the page shell stays static. */
 async function CategoryContent({ params, searchParams }: Props) {
   const { category } = await params;
-  if (!isCategorySlug(category)) notFound();
   const sort = parseSort((await searchParams).sort);
 
-  const label = categoryLabel(category);
   const data = await attempt(() => Promise.all([getFabricPage(category, 1, sort), getCategoryCounts()]));
   const [first, counts] = data ?? [];
+  const found = counts?.categories.find((c) => c.slug === category)?.label;
+  if (counts && !found) notFound();
+  const label = found ?? category;
   const total = counts?.bySlug[category] ?? first?.items.length ?? 0;
 
   return (

@@ -4,7 +4,6 @@ import { FabricCard } from "@/components/FabricCard";
 import { GRID_CLASS } from "@/components/Skeletons";
 import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getCategoryPreviews, getUncategorisedPreview } from "@/lib/fabrics";
-import { CATEGORY_RULES } from "@/lib/taxonomy";
 
 const linkClass = "shrink-0 text-sm font-bold text-brand transition-colors hover:text-brand-dark";
 
@@ -12,11 +11,11 @@ const linkClass = "shrink-0 text-sm font-bold text-brand transition-colors hover
 export async function CategorySections() {
   const data = await attempt(() => Promise.all([getCategoryCounts(), getCategoryPreviews(4), getUncategorisedPreview(4)]));
   if (!data) return <ErrorState title="We could not load the fabrics just now" />;
-  const [{ total, bySlug }, previews, more] = data;
+  const [{ total, bySlug, categories }, previews, more] = data;
   const moreCount = total - Object.values(bySlug).reduce((a, b) => a + b, 0);
   return (
     <div className="space-y-14">
-      {CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => (
+      {categories.filter((r) => bySlug[r.slug]).map((r) => (
         <section key={r.slug} aria-labelledby={`cat-${r.slug}`}>
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id={`cat-${r.slug}`} className="text-2xl sm:text-3xl">

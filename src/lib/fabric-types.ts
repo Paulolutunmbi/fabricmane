@@ -10,6 +10,7 @@ export interface FabricCardData {
   fabricId: string;
   name: string;
   category: string; // slug, "" when uncategorised
+  categoryLabel: string; // display name of the category, "" when uncategorised
   price: number | null;
   priceUnit: string | null;
   image: FabricImageData;

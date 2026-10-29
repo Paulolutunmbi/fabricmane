@@ -10,7 +10,6 @@ import { GRID_CLASS, GridSkeleton, CardSkeleton } from "@/components/Skeletons";
 import { attempt } from "@/lib/attempt";
 import { getFabric, getRelatedFabrics } from "@/lib/fabrics";
 import { formatPrice } from "@/lib/price";
-import { categoryLabel } from "@/lib/taxonomy";
 import { enquiryLink, fabricUrl } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ fabricId: string }> };
@@ -23,13 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: fabric.name ? `${fabric.name} (${fabric.fabricId})` : fabric.fabricId, openGraph: { images: [fabric.image.url] } };
 }
 
-async function Related({ category, fabricId }: { category: string; fabricId: string }) {
+async function Related({ category, categoryLabel, fabricId }: { category: string; categoryLabel: string; fabricId: string }) {
   const related = await attempt(() => getRelatedFabrics(category, fabricId, 4));
   if (!related?.length) return null; // optional section
   return (
     <section aria-labelledby="related-heading" className="wrap mt-16">
       <h2 id="related-heading" className="mb-5 text-2xl sm:text-3xl">
-        More {categoryLabel(category).toLowerCase()}
+        More {categoryLabel.toLowerCase()}
       </h2>
       <div className={GRID_CLASS}>
         {related.map((f) => (
@@ -66,7 +65,7 @@ async function Detail({ params }: Props) {
             <li className="flex items-center gap-2">
               <span aria-hidden>/</span>
               <Link href={`/fabrics/${fabric.category}`} className="transition-colors hover:text-brand">
-                {categoryLabel(fabric.category)}
+                {fabric.categoryLabel}
               </Link>
             </li>
           )}
@@ -92,7 +91,7 @@ async function Detail({ params }: Props) {
                 <dt className="w-20 text-muted">Type</dt>
                 <dd>
                   <Link href={`/fabrics/${fabric.category}`} className="font-medium underline-offset-4 transition-colors hover:text-brand hover:underline">
-                    {categoryLabel(fabric.category)}
+                    {fabric.categoryLabel}
                   </Link>
                 </dd>
               </div>
@@ -130,7 +129,7 @@ async function Detail({ params }: Props) {
           </div>
         }
       >
-        <Related category={fabric.category} fabricId={fabric.fabricId} />
+        <Related category={fabric.category} categoryLabel={fabric.categoryLabel} fabricId={fabric.fabricId} />
       </Suspense>
     </>
   );

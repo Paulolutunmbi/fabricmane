@@ -7,7 +7,6 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
 import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getCategoryCovers, getHeroFabrics, getLooks } from "@/lib/fabrics";
-import { CATEGORY_RULES } from "@/lib/taxonomy";
 import { contactLink } from "@/lib/whatsapp";
 
 const BRAND_WORDS = ["The", "Fabric", "Mane"];
@@ -39,10 +38,10 @@ async function HeroSlideshow() {
 async function BrowseByCategory() {
   const data = await attempt(() => Promise.all([getCategoryCounts(), getCategoryCovers()]));
   if (!data) return <ErrorState compact title="We could not load the fabric types just now" />;
-  const [{ bySlug }, covers] = data;
+  const [{ bySlug, categories }, covers] = data;
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-      {CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => {
+      {categories.filter((r) => bySlug[r.slug]).map((r) => {
         const cover = covers[r.slug];
         return (
           <li key={r.slug}>

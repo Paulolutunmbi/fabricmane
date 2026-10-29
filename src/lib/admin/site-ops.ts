@@ -3,6 +3,7 @@ import { Fabric } from "../Fabric";
 import { Look } from "../Look";
 import { AdminLog, SiteContent } from "./models";
 import { resolveCategory } from "./categories";
+import { undoCategory } from "./category-ops";
 import { revalidateStorefront, FABRIC_ID } from "./fabric-ops";
 
 /** Site content and home-hero "looks": small edits that apply immediately and are undoable. */
@@ -122,6 +123,8 @@ export async function undoNonFabric(kind: string, before: unknown): Promise<void
     const b = before as { key: string; value: string | null };
     if (b.value === null) await SiteContent.deleteOne({ key: b.key });
     else await SiteContent.updateOne({ key: b.key }, { $set: { value: b.value } }, { upsert: true });
+  } else if (kind === "category") {
+    await undoCategory(before);
   } else if (kind === "look") {
     const b = before as { id: string; fields: Record<string, unknown> };
     const $set: Record<string, unknown> = {};

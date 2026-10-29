@@ -3,16 +3,15 @@ import { attempt } from "@/lib/attempt";
 import { getCategoryCounts } from "@/lib/fabrics";
 import { withSort, type SortKey } from "@/lib/sort";
 import { ScrollRow } from "./ScrollRow";
-import { CATEGORY_RULES } from "@/lib/taxonomy";
 
 /** Category filter bar: "All fabrics" then each category with its count. `active` = slug, or "all". */
 export async function CategoryChips({ active, sort = "default" }: { active: string; sort?: SortKey }) {
   const counts = await attempt(() => getCategoryCounts());
   if (!counts) return null; // the chips are a shortcut; the page still works without them
-  const { total, bySlug } = counts;
+  const { total, bySlug, categories } = counts;
   const items = [
     { href: withSort("/fabrics/all", sort), key: "all", label: "All fabrics", count: total },
-    ...CATEGORY_RULES.filter((r) => bySlug[r.slug]).map((r) => ({ href: withSort(`/fabrics/${r.slug}`, sort), key: r.slug, label: r.label, count: bySlug[r.slug] })),
+    ...categories.filter((r) => bySlug[r.slug]).map((r) => ({ href: withSort(`/fabrics/${r.slug}`, sort), key: r.slug, label: r.label, count: bySlug[r.slug] })),
   ];
   return (
     <nav aria-label="Fabric categories">

@@ -28,6 +28,7 @@ import {
   type Proposal,
   type Target,
 } from "./fabric-ops";
+import { createCategory, proposeDeleteCategory, renameCategory } from "./category-ops";
 import { AdminLog } from "./models";
 import { SITE_KEYS, getAllSiteContent, listLooks, setSiteContent, updateLook } from "./site-ops";
 
@@ -389,6 +390,46 @@ export const TOOLS: ToolDef[] = [
     run: async () => {
       const r = await listCategories();
       return { ok: true, message: `${r.categories.length} categories`, data: { categories: r.categories.map((c) => ({ name: c.label, count: c.count })), uncategorised: r.uncategorised } };
+    },
+  }),
+
+  tool({
+    name: "create_category",
+    description:
+      "Create a new category (a material or fabric type) for the Fabrics section. It appears on the site once it has fabrics in it. Its web address is generated from the name and never changes afterwards.",
+    schema: z.object({ name: z.string().min(1).max(40) }),
+    run: async ({ name }) => {
+      const c = await createCategory(name);
+      return {
+        ok: true,
+        message: `Done: category "${c.label}" created. It will show on the site once it has fabrics; move some in with move_fabrics_to_category.`,
+        card: { title: "Category created", lines: [c.label] },
+      };
+    },
+  }),
+
+  tool({
+    name: "rename_category",
+    description: "Rename a category. Only the display name changes: its web address (and every existing link) stays the same. Applies immediately.",
+    schema: z.object({ category: z.string().max(60), newName: z.string().min(1).max(40) }),
+    run: async ({ category, newName }) => {
+      const r = await renameCategory(category, newName);
+      return {
+        ok: true,
+        message: `Done: "${r.from}" is now called "${r.to}" (link /fabrics/${r.slug} unchanged).`,
+        card: { title: "Category renamed", before: r.from, after: r.to },
+      };
+    },
+  }),
+
+  tool({
+    name: "delete_category",
+    description:
+      "Delete an EMPTY category. Refused while any fabric (even hidden) is still in it or a home slide links to it: move them first. Shows a preview and needs the owner's confirmation.",
+    schema: z.object({ category: z.string().max(60) }),
+    run: async ({ category }) => {
+      const proposal = await proposeDeleteCategory(category);
+      return { ok: true, message: "PREVIEW ONLY, NOTHING DELETED YET. The owner sees Confirm and Cancel buttons. Do not say it is done; ask her to confirm.", proposal };
     },
   }),
 

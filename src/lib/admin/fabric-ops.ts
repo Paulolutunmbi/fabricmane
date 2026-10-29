@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { connectDb } from "../db";
 import { Fabric, type IFabric } from "../Fabric";
@@ -30,6 +30,7 @@ export type FabricDoc = Pick<IFabric, "fabricId" | "name" | "category" | "price"
 export function revalidateStorefront(): void {
   revalidateTag("fabrics", { expire: 0 });
   revalidateTag("site-content", { expire: 0 });
+  revalidatePath("/", "layout"); // also purge the prerendered pages themselves, so the very next visit is already fresh
 }
 
 // ---------- selecting ----------
@@ -274,8 +275,13 @@ export async function confirmPending(id: string): Promise<{ ok: boolean; message
     { returnDocument: "before" },
   ).lean();
   if (!claimed) return { ok: false, message: "That proposal has already been used or has expired. Please ask again." };
-  const { targets } = claimed.args as { targets: Target[] };
   try {
+    if (claimed.tool === "delete_category") {
+      const { executeDeleteCategory } = await import("./category-ops");
+      await executeDeleteCategory((claimed.args as { slug: string }).slug, claimed.summary);
+      return { ok: true, message: `Done: ${claimed.summary}.`, count: 1 };
+    }
+    const { targets } = claimed.args as { targets: Target[] };
     const { count } = await applyTargets(claimed.tool, claimed.summary, targets);
     return { ok: true, message: `Done: ${claimed.summary}.`, count };
   } catch (err) {
@@ -319,7 +325,11 @@ export async function undoLog(id: string): Promise<{ ok: boolean; message: strin
     await Fabric.bulkWrite(ops);
   } else {
     const { undoNonFabric } = await import("./site-ops");
-    await undoNonFabric(latest.kind, latest.before);
+    try {
+      await undoNonFabric(latest.kind, latest.before);
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : "That could not be undone." };
+    }
   }
   latest.undone = true;
   await latest.save();
