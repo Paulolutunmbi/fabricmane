@@ -13,13 +13,15 @@ Website for The Fabric Mane, a Nigerian fabric business. Visitors browse fabric 
    | Variable | Used for |
    |---|---|
    | `MONGODB_URI` | MongoDB Atlas connection |
-   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or `CLOUDINARY_URL`) | image uploads (import scripts only) |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or `CLOUDINARY_URL`) | image uploads (import scripts and the admin) |
    | `WHATSAPP_NUMBER` | enquiry links, international format without `+` |
    | `NEXT_PUBLIC_SITE_URL` | permanent fabric links inside WhatsApp messages |
-   | `GROQ_API_KEY`, `GROQ_MODEL` | admin assistant (not built yet) |
+   | `GROQ_API_KEY`, `GROQ_MODEL` | the admin assistant (server-side only) |
+   | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | admin sign-in. All three required (secret 32+ characters); the admin refuses to work without them. Never committed. |
+   | `ADMIN_HOST` (optional) | admin hostname, default `admin.fabricmane.com` |
    | `FABRIC_IMPORT_ROOT` | local folder of fabric photos for the importer |
 
-3. `npm run dev` and open http://localhost:3000
+3. `npm run dev` and open http://localhost:3000. The admin is at http://localhost:3000/admin (or http://admin.localhost:3000 to test the real subdomain behaviour and the installable app).
 
 **Windows:** run every `npm` command from the folder's real, lowercase path (`C:\Users\USER\Coding\fabricmane`). Opening it as `FabricMane` makes the build load React twice and fail.
 

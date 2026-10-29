@@ -34,6 +34,7 @@ export interface IFabric {
   featured: boolean;
   newArrival: boolean; // NOT "isNew": that name is reserved by Mongoose
   status: FabricStatus;
+  deletedAt?: Date | null; // set by the admin assistant when a fabric is removed (soft delete: it is also archived, never hard-deleted)
   sourceFolder: string;
   createdAt: Date;
   updatedAt: Date;
@@ -76,6 +77,7 @@ const FabricSchema = new Schema<IFabric>(
       default: "needs_review",
     },
     sourceFolder: { type: String, default: "" },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

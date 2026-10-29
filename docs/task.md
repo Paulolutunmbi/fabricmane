@@ -39,20 +39,17 @@ Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
 - [ ] Security headers, rate limiting on `/api/fabrics` (Phase 5)
 - STOP: review
 
-## Phase 3 — Admin
-- [ ] Owner login/logout, middleware, seed script
-- [ ] Overview, fabrics list/search, create/edit/delete (with confirm)
-- [ ] Image upload (signed), replace, remove
-- [ ] Publish/unpublish, featured, new arrival
-- [ ] Needs Review screen (the 32 unnamed fabrics) with bulk name/category/color assignment
-- STOP: review
-
-## Phase 4 — AI assistant
-- [ ] Groq provider wrapper (model from env)
-- [ ] Read tools: search, get, list categories, count (fabrics only)
-- [ ] Write tools via pending actions + confirm endpoint with revalidation
-- [ ] Chat UI with preview cards
-- [ ] Rate limiting, error handling, test ambiguity and invalid requests
+## Phase 3 and 4 — Admin and AI assistant (built as ONE chat-based admin, 29 Oct 2026)
+- [x] Login from env only (ADMIN_USERNAME/PASSWORD/SESSION_SECRET), constant-time compare, signed 30-day cookie, DB-backed rate limit (5 failures / 15 min / IP)
+- [x] admin.fabricmane.com via `src/proxy.ts` (rewrite to /admin; /admin and /api/admin/* are 404 on the public host; noindex); /admin works on localhost
+- [x] Installable PWA (admin only): manifest, hand-written service worker (app shell only, never API or pages), offline page, Install button, iOS hint
+- [x] Groq tool-calling assistant: search/get/create/update/bulk_update/move/delete (soft)/images/site content/home slides/undo, all zod-validated
+- [x] Two-step confirm in code (stored proposal, confirm only via the button or typed "yes", never a model tool); audit log (AdminLog) and undo of the newest change
+- [x] Chat UI: streaming, photo upload (button, drag-drop, paste), preview cards, Recent changes, quick actions, mobile-first
+- [x] Storefront reads announcement and social links from the database (siteContent); cache tags so edits show immediately
+- [ ] Dynamic categories (create / rename / delete-when-empty, slugs permanent): separate step
+- [ ] Seed the 13 categories into the Category collection (`scripts/seed-categories.ts`, dry run first, needs owner OK)
+- [ ] Vercel: env vars, add admin.fabricmane.com, DNS record
 - STOP: review
 
 ## Phase 5 — Delivery

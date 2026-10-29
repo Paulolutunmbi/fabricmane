@@ -189,3 +189,11 @@ h3 {
     transition-duration: 1000ms !important;
   }
 }
+
+/* admin chat: hide the scrollbar of horizontally scrolling chip rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

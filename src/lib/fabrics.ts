@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { connectDb } from "./db";
 import { Fabric } from "./Fabric";
@@ -127,6 +127,7 @@ async function sampleFabrics(size: number, category?: string, excludeId?: string
 export async function getFabricPage(category: string | null, page: number, sort: SortKey = "default"): Promise<FabricPage> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   const filter: Record<string, unknown> = { ...PUBLIC_FABRIC };
   if (category) filter.category = category;
   return findPage(filter, page, false, sort);
@@ -160,6 +161,7 @@ export function getDiscoverFabrics(size = 8): Promise<FabricCardData[]> {
 export async function getCategoryCounts(): Promise<{ total: number; bySlug: Record<string, number> }> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   await connectDb();
   const rows = (await Fabric.aggregate([
     { $match: PUBLIC_FABRIC },
@@ -193,6 +195,7 @@ async function loadCovers(): Promise<Record<string, FabricCardData>> {
 export async function getCategoryCovers(): Promise<Record<string, FabricCardData>> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   return loadCovers();
 }
 
@@ -200,6 +203,7 @@ export async function getCategoryCovers(): Promise<Record<string, FabricCardData
 export async function getCategoryPreviews(size = 4): Promise<Record<string, FabricCardData[]>> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   const covers = await loadCovers();
   const entries = await Promise.all(
     CATEGORY_RULES.map(async (r) => {
@@ -215,6 +219,7 @@ export async function getCategoryPreviews(size = 4): Promise<Record<string, Fabr
 export async function getUncategorisedPreview(size = 4): Promise<FabricCardData[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   await connectDb();
   const docs = (await Fabric.aggregate([
     { $match: { ...PUBLIC_FABRIC, category: { $in: [null, ""] } } },
@@ -228,6 +233,7 @@ export async function getUncategorisedPreview(size = 4): Promise<FabricCardData[
 export async function getHeroFabrics(): Promise<FabricCardData[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   const covers = await loadCovers();
   return HERO_CATEGORIES.map((slug) => covers[slug]).filter((c): c is FabricCardData => Boolean(c));
 }
@@ -236,6 +242,7 @@ export async function getHeroFabrics(): Promise<FabricCardData[]> {
 export async function getLooks(): Promise<LookData[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   await connectDb();
   const docs = await Look.find({ published: true }).sort({ order: 1 }).lean();
   const homeCategorySlugs = new Set(["cotton", "lace", "jacquard"]);
@@ -256,6 +263,7 @@ export async function getLooks(): Promise<LookData[]> {
 export async function getFabric(fabricId: string): Promise<FabricDetailData | null> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   if (!FABRIC_ID.test(fabricId)) return null;
   await connectDb();
   const doc = (await Fabric.findOne({ fabricId, ...PUBLIC_FABRIC })
@@ -269,6 +277,7 @@ export async function getFabric(fabricId: string): Promise<FabricDetailData | nu
 export async function getRelatedFabrics(category: string, excludeId: string, size = 4): Promise<FabricCardData[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   return category ? sampleFabrics(size, category, excludeId) : [];
 }
 
@@ -276,6 +285,7 @@ export async function getRelatedFabrics(category: string, excludeId: string, siz
 export async function getTestimonials(): Promise<TestimonialData[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("fabrics");
   await connectDb();
   const docs = (await Fabric.find({ type: "customer_photo", status: "published" })
     .select({ fabricId: 1, images: { $slice: 1 } })

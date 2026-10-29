@@ -13,7 +13,7 @@ Update this file after every task. Keep it short and current.
 - **Customer photos:** 16 records (FB-000194..000210 except FB-000197) have `type: "customer_photo"`. Published, but never part of the catalogue, counts or filters. Used for a separate testimonials section. Never delete them.
 - Every fabric has a permanent ID (`FB-000123`) and URL `/f/FB-000123`.
 - Imported images start as `needs_review`. Unnamed ones stay in review.
-- Single owner account. AI writes require owner confirmation.
+- Single owner account (env credentials only). AI bulk/destructive writes require owner confirmation in code.
 - Local originals stay in `assets-local/` and are never pushed to GitHub.
 - Any further import or bulk database write: dry run first, show exact filter and counts, wait for the owner's OK.
 
@@ -32,7 +32,8 @@ Update this file after every task. Keep it short and current.
 - Storefront built (28 Oct 2026): `/`, `/fabrics`, `/fabrics/all`, `/fabrics/[category]`, `/f/[fabricId]`, `/search`, `GET /api/fabrics` (Load more). Testimonials use the 16 customer photos. Waiting for owner review.
 - Storefront polish (28 Oct 2026): shared `ScrollRow` (arrows that hide at the ends, fading edges, swipe; autoplay only for the testimonials carousel, paused on hover/touch/focus and off for reduced motion); Instagram, Threads and WhatsApp icon links in the footer and the home contact band; animated brand heading and hero crossfade (CSS only); category cover photos chosen by hand in `src/lib/covers.ts` (IDs only; data still comes from MongoDB; falls back to a random fabric of the category if a cover is unpublished). `devIndicators` is off.
 - New `archived` status for duplicates. Blue Cotton Cashmere: keep FB-000592 and FB-000600; the other 10 published records (FB-000593 to 599, 601, 602, 001088) wait for the owner's OK before `npm run archive:apply`.
-- Not started: admin, AI assistant, deploy, security headers/rate limiting.
+- Admin built (29 Oct 2026): chat-based admin at admin.fabricmane.com (localhost: /admin). Code in `src/lib/admin/*`, `src/app/admin`, `src/app/api/admin/*`, `src/proxy.ts` (Next 16 name for middleware), prompt in `src/lib/admin-assistant-prompt.ts`. The model never sees photos (text only) and cannot confirm its own proposals: Confirm button or typed "yes" calls `/api/admin/proposals/[id]/confirm`. Storefront pages live in the `(site)` route group (own layout); `/admin` has its own layout. Cache tags: `fabrics`, `site-content`. Tested against a scratch database (`fabricmane_admin_scratch`, dropped afterwards), never the live one.
+- Not started: deploy, security headers on the storefront, dynamic categories (next step, own commit; slugs never change, deleting a category with fabrics is blocked).
 - Current phase: 2 (storefront review), then 3 (admin) only after the owner approves.
 
 ## Known issues

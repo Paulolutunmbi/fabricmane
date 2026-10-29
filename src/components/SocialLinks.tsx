@@ -1,3 +1,4 @@
+import { getSocialLinks } from "@/lib/site-content";
 import { contactLink, SOCIAL } from "@/lib/whatsapp";
 
 // Brand glyphs as inline SVG (24x24 viewBox), drawn in the current text colour.
@@ -21,13 +22,14 @@ const linkClass =
  * Instagram, Threads and WhatsApp icon links. The WhatsApp number comes from WHATSAPP_NUMBER (never hard-coded);
  * its icon is left out if that is not configured. All open in a new tab.
  */
-export function SocialLinks({ className = "" }: { className?: string }) {
+export async function SocialLinks({ className = "" }: { className?: string }) {
   const whatsapp = contactLink();
+  const links = await getSocialLinks();
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
   return (
     <ul className={`flex items-center gap-3 ${className}`}>
       <li>
-        <a href={SOCIAL.instagram} aria-label={`Instagram ${SOCIAL.handle} (opens in a new tab)`} className={linkClass} {...external}>
+        <a href={links.instagram} aria-label={`Instagram ${SOCIAL.handle} (opens in a new tab)`} className={linkClass} {...external}>
           <Icon filled={false}>
             <rect x="3" y="3" width="18" height="18" rx="5.2" />
             <circle cx="12" cy="12" r="4.1" />
@@ -36,7 +38,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
         </a>
       </li>
       <li>
-        <a href={SOCIAL.threads} aria-label={`Threads ${SOCIAL.handle} (opens in a new tab)`} className={linkClass} {...external}>
+        <a href={links.threads} aria-label={`Threads ${SOCIAL.handle} (opens in a new tab)`} className={linkClass} {...external}>
           <Icon>
             <path d={THREADS_PATH} />
           </Icon>
