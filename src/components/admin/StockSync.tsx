@@ -148,7 +148,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
 
               <section className="border-b border-line py-4">
                 <h3 className="text-base">Run now</h3>
-                <p className="mt-1 text-sm text-muted">The sync also runs by itself every morning at 6:00 (Lagos).</p>
+                <p className="mt-1 text-sm text-muted">The sync also runs by itself every Tuesday at 7:00 (Lagos).</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" disabled={!!busy || !status.runConfigured} onClick={() => post("run")} className={`${btnPrimary} flex-1`}>{busy === "run" ? "Starting..." : "Sync now"}</button>
                   <button type="button" disabled={!!busy || !status.runConfigured} onClick={() => post("test")} className={btnOutline}>{busy === "test" ? "Starting..." : "Test run"}</button>

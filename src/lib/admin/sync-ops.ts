@@ -9,7 +9,7 @@ import { revalidateStorefront } from "./fabric-ops";
 
 /** Server logic behind the admin "Stock sync" panel. Every function here runs only after guardAdminApi() passed. */
 
-export const BATCH_KEY = /^\d{4}-W\d{1,2}-[a-z]{3}(-\d+)?$/;
+export const BATCH_KEY = /^\d{4}-W\d{1,2}(-[a-z]{3})?(-\d+)?$/; // "2026-W49", "2026-W49-2" (older day batches "2026-W49-tue" also match)
 const HOLD_KEY = /^\d{4}-W\d{1,2}(-[a-z]{3})?$/;
 
 export interface SyncStatus {

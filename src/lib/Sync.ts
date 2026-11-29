@@ -42,7 +42,7 @@ const SettingsSchema = new Schema<ISyncSettings>(
 export type BatchStatus = "staged" | "live" | "archived" | "purged";
 
 export interface ISyncBatch {
-  key: string; // e.g. "2026-W52-mon" (a second sync the same day gets "-2")
+  key: string; // one per week, e.g. "2026-W49" (photos added later the same week get "2026-W49-2")
   year: number;
   week: number;
   day: string;

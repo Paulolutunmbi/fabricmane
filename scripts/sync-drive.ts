@@ -2,15 +2,16 @@
  * Google Drive -> Cloudinary -> MongoDB sync.
  *
  *   npm run sync:dry     # reads Drive, reports what WOULD happen, writes and uploads nothing
- *   npm run sync         # real run (what the GitHub Action does every morning)
+ *   npm run sync         # real run (what the GitHub Action does every Tuesday)
  *
- * Env: MONGODB_URI, CLOUDINARY_*, GOOGLE_SERVICE_ACCOUNT_JSON, DRIVE_ROOT_FOLDER_ID,
+ * Env: MONGODB_URI, CLOUDINARY_URL, GOOGLE_SERVICE_ACCOUNT_JSON, DRIVE_ROOT_FOLDER_ID,
  *      NEXT_PUBLIC_SITE_URL + REVALIDATE_SECRET (to refresh the live site after publishing).
  * Optional: DRY_RUN=1 (same as --dry-run), SYNC_DATE=YYYY-MM-DD or --date YYYY-MM-DD (pretend it is that day),
  *           SYNC_TRIGGER (schedule | workflow_dispatch).
  *
- * Drive layout:  ROOT / Week 52 / Monday / [Section] / Product name_N119000-5yards / photos
- * Today (Lagos time) decides which week and day folder is read. Names, prices and price bases are parsed with the
+ * Drive layout:  ROOT / Week 49 / Monday / [Section] / Product name_N119000-5yards / photos
+ * Today's date (Lagos time) decides which WEEK folder is read (ISO week numbers: Dec 1 2026 = Week 49). The whole week folder
+ * is read, every day folder inside it, so stock can be spread over Monday to Sunday. Names, prices and price bases are parsed with the
  * same rules as the original import (scripts/lib/folderName.ts). Videos are never uploaded.
  *
  * Safety rules (same spirit as the importer):
@@ -31,7 +32,7 @@ import { publishBatch } from "./lib/batches";
 import { Fabric } from "../src/lib/Fabric";
 import { nextFabricId } from "../src/lib/Counter";
 import { pricePerYard } from "../src/lib/price";
-import { SyncBatch, SyncLog, loadSyncSettings } from "../src/lib/Sync";
+import { SyncBatch, SyncLog, loadSyncSettings, lagosToday, isoWeek, DAY_NAMES } from "../src/lib/Sync";
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
@@ -40,24 +41,8 @@ const flag = (name: string) => {
 };
 const DRY = argv.includes("--dry-run") || process.env.DRY_RUN === "1";
 const TRIGGER = process.env.SYNC_TRIGGER || "manual";
-const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
-// ---------- dates (Africa/Lagos) ----------
-function today(): Date {
-  const override = flag("--date") ?? process.env.SYNC_DATE;
-  if (override) return new Date(`${override}T00:00:00Z`);
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  return new Date(Date.UTC(get("year"), get("month") - 1, get("day")));
-}
-
-function isoWeek(d0: Date): { year: number; week: number } {
-  const d = new Date(d0);
-  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-  const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
-  return { year: d.getUTCFullYear(), week: Math.ceil(((d.getTime() - yearStart) / 86400000 + 1) / 7) };
-}
-
+const DAY_FOLDER = /^(mon(day)?|tue(s|sday)?|wed(nesday)?|thu(r|rs|rsday)?|fri(day)?|sat(urday)?|sun(day)?)$/i;
 const sha256 = (buf: Buffer) => createHash("sha256").update(buf).digest("hex");
 
 async function refreshSite(): Promise<void> {
@@ -84,24 +69,22 @@ async function main(): Promise<void> {
 
   try {
     const settings = await loadSyncSettings();
-    const date = today();
+    const date = lagosToday(flag("--date") ?? process.env.SYNC_DATE);
     const { year, week } = isoWeek(date);
-    const dayName = DAYS[date.getUTCDay()];
+    const dayName = DAY_NAMES[date.getUTCDay()];
     const weekKey = `${year}-W${week}`;
     const dayKey = `${weekKey}-${dayName.slice(0, 3)}`;
-    console.log(`Lagos date ${date.toISOString().slice(0, 10)} = ${dayKey}`);
+    console.log(`Lagos date ${date.toISOString().slice(0, 10)} (${dayName}) = ${weekKey}`);
 
     if (settings.holdWeeks.includes(weekKey) || settings.holdDays.includes(dayKey)) return await log("held", dayKey, "Hold is on for this week/day");
 
-    // ---- find today's folder in Drive ----
+    // ---- find this week's folder in Drive ----
     const weekFolder = (await listChildren(env.DRIVE_ROOT_FOLDER_ID)).find(
       (f) => f.mimeType === FOLDER_MIME && Number(/^week\s*0?(\d+)\b/i.exec(f.name)?.[1]) === week,
     );
-    if (!weekFolder) return await log("kept_previous", dayKey, `No "Week ${week}" folder in Drive`);
-    const dayFolder = (await listChildren(weekFolder.id)).find((f) => f.mimeType === FOLDER_MIME && f.name.toLowerCase().startsWith(dayName.slice(0, 3)));
-    if (!dayFolder) return await log("kept_previous", dayKey, `No ${dayName} folder in "${weekFolder.name}"`);
+    if (!weekFolder) return await log("kept_previous", weekKey, `No "Week ${week}" folder in Drive`);
 
-    const scan = await collectImages(dayFolder.id);
+    const scan = await collectImages(weekFolder.id);
     counts.found = scan.images.length;
     counts.videosSkipped = scan.skippedVideos;
     counts.otherSkipped = scan.skippedOther.length;
@@ -109,24 +92,24 @@ async function main(): Promise<void> {
 
     // ---- is it worth replacing what is on the site? ----
     const lastBatch = await SyncBatch.findOne({ status: { $in: ["live", "staged"] } }).sort({ createdAt: -1 }).lean();
-    if (scan.images.length === 0) return await log("kept_previous", dayKey, `${dayName} folder has no images`);
-    if (scan.images.length < settings.minImages) return await log("kept_previous", dayKey, `Only ${scan.images.length} image(s), minimum is ${settings.minImages}`);
+    if (scan.images.length === 0) return await log("kept_previous", weekKey, `"${weekFolder.name}" has no images yet`);
+    if (scan.images.length < settings.minImages) return await log("kept_previous", weekKey, `Only ${scan.images.length} image(s), minimum is ${settings.minImages}`);
     if (lastBatch && settings.minRatio > 0 && scan.images.length < lastBatch.imageCount * settings.minRatio) {
-      return await log("kept_previous", dayKey, `${scan.images.length} image(s) is under ${Math.round(settings.minRatio * 100)}% of the last batch (${lastBatch.imageCount})`);
+      return await log("kept_previous", weekKey, `${scan.images.length} image(s) is under ${Math.round(settings.minRatio * 100)}% of the last batch (${lastBatch.imageCount})`);
     }
     const fingerprint = createHash("sha1")
       .update(scan.images.map((f) => `${f.pathNames.join("/")}/${f.id}:${f.md5Checksum}`).sort().join("\n"))
       .digest("hex");
-    if (lastBatch?.fingerprint === fingerprint) return await log("unchanged", dayKey, "Same Drive files as the last batch");
+    if (lastBatch?.fingerprint === fingerprint) return await log("unchanged", weekKey, "Same Drive files as the last batch");
 
-    // a second sync on the same day gets its own batch ("-2")
-    const sameDay = await SyncBatch.countDocuments({ key: new RegExp(`^${dayKey}(-\\d+)?$`) });
-    const batchKey = sameDay ? `${dayKey}-${sameDay + 1}` : dayKey;
+    // one batch per week; photos added later in the same week get their own batch ("-2")
+    const sameWeek = await SyncBatch.countDocuments({ key: new RegExp(`^${weekKey}(-\\d+)?$`) });
+    const batchKey = sameWeek ? `${weekKey}-${sameWeek + 1}` : weekKey;
 
     // ---- process every photo ----
     const batchFabricIds = new Set<string>();
     const seen = new Set<string>();
-    const rootPath = `${weekFolder.name}/${dayFolder.name}`;
+    const rootPath = weekFolder.name;
 
     async function processFile(img: DriveImage): Promise<void> {
       const where = [...img.pathNames, img.name].join("/");
@@ -148,7 +131,9 @@ async function main(): Promise<void> {
         }
         seen.add(hash);
 
-        const info = describePath(img.pathNames);
+        // The day folder ("Monday") only says WHEN it was posted. It is never part of a name or category.
+        const rel = DAY_FOLDER.test(img.pathNames[0] ?? "") ? img.pathNames.slice(1) : img.pathNames;
+        const info = describePath(rel);
         // A name AND a clear price (no "156 or 156k?" doubt) are needed to go live; anything else waits in review.
         const unclearPrice = info.flags.some((f) => f === "price-check" || f === "yard-count-missing");
         const named = info.name !== "" && !unclearPrice;
@@ -173,7 +158,7 @@ async function main(): Promise<void> {
         };
         const fields = {
           name: info.name, price: info.price, priceUnit: info.priceUnit, priceSort: pricePerYard(info.price, info.priceUnit),
-          category: info.category, suggestedCategory: info.suggestedCategory, sourceFolder: `${rootPath}/${info.folder}`,
+          category: info.category, suggestedCategory: info.suggestedCategory, sourceFolder: [rootPath, ...img.pathNames].join("/"),
           status: named ? ("draft" as const) : ("needs_review" as const), newArrival: false,
           batchKey, driveFileId: img.id, driveMd5: img.md5Checksum ?? "",
         };

@@ -2,7 +2,7 @@ name: Sync Drive stock
 
 on:
   schedule:
-    - cron: "0 5 * * *" # 05:00 UTC = 06:00 Lagos
+  - cron: "0 6 * * 2" # every Tuesday, 06:00 UTC = 07:00 Lagos
   workflow_dispatch:
     inputs:
       dry_run:
