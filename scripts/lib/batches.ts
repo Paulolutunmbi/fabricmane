@@ -3,7 +3,7 @@ import { Fabric } from "../../src/lib/Fabric";
 import { SyncBatch } from "../../src/lib/Sync";
 
 /**
- * Batch lifecycle, shared by the sync script and (later) the admin page's Publish button.
+ * Batch lifecycle, shared by the sync script and the admin page's Publish / Discard buttons.
  * Callers must have connected Mongoose and configured Cloudinary. Callers refresh the storefront cache afterwards.
  */
 
@@ -29,30 +29,40 @@ export async function publishBatch(key: string, keep: number): Promise<{ publish
 }
 
 /**
- * Keeps the newest `keep` live/archived batches (and the newest staged one). Every older batch is decommissioned:
- *  - its fabrics become "archived" (hidden everywhere, but kept with their image hash so nothing is recreated by accident);
- *  - their images are deleted from Cloudinary to save space;
- *  - if the same photo shows up in Drive again later, the sync restocks that record instead of creating a new one.
+ * Retires batches: their fabrics become "archived" (hidden everywhere, but kept with their image hash so nothing is
+ * recreated by accident), their images are deleted from Cloudinary, and a photo that shows up in Drive again later
+ * restocks the same record instead of creating a new one.
  */
-export async function pruneBatches(keep: number): Promise<{ purged: number }> {
-  const active = await SyncBatch.find({ status: { $in: ["live", "archived"] } }).sort({ publishedAt: -1 });
-  const staged = await SyncBatch.find({ status: "staged" }).sort({ createdAt: -1 });
-  const drop = [...active.slice(keep), ...staged.slice(1)];
-  if (drop.length === 0) return { purged: 0 };
-
-  const dropKeys = drop.map((b) => b.key);
-  const fabrics = await Fabric.find({ batchKey: { $in: dropKeys } }).select("fabricId images.publicId").lean();
+async function purgeBatches(keys: string[]): Promise<{ fabrics: number; images: number }> {
+  const fabrics = await Fabric.find({ batchKey: { $in: keys } }).select("fabricId images.publicId").lean();
   const publicIds = [...new Set(fabrics.flatMap((f) => f.images.map((i) => i.publicId)))];
-
   for (let i = 0; i < publicIds.length; i += 100) {
     await cloudinary.api.delete_resources(publicIds.slice(i, i + 100), { resource_type: "image", invalidate: true });
   }
   const now = new Date();
   await Fabric.updateMany(
-    { batchKey: { $in: dropKeys } },
+    { batchKey: { $in: keys } },
     { $set: { status: "archived", newArrival: false, decommissionedAt: now, imagesPurgedAt: now } },
   );
-  await SyncBatch.updateMany({ key: { $in: dropKeys } }, { $set: { status: "purged", purgedAt: now } });
-  console.log(`Decommissioned ${drop.length} batch(es): ${fabrics.length} fabric(s) archived, ${publicIds.length} image(s) deleted from Cloudinary.`);
+  await SyncBatch.updateMany({ key: { $in: keys } }, { $set: { status: "purged", purgedAt: now } });
+  return { fabrics: fabrics.length, images: publicIds.length };
+}
+
+/** Keeps the newest `keep` live/archived batches (and the newest staged one); retires every older one. */
+export async function pruneBatches(keep: number): Promise<{ purged: number }> {
+  const active = await SyncBatch.find({ status: { $in: ["live", "archived"] } }).sort({ publishedAt: -1 });
+  const staged = await SyncBatch.find({ status: "staged" }).sort({ createdAt: -1 });
+  const drop = [...active.slice(keep), ...staged.slice(1)];
+  if (drop.length === 0) return { purged: 0 };
+  const r = await purgeBatches(drop.map((b) => b.key));
+  console.log(`Decommissioned ${drop.length} batch(es): ${r.fabrics} fabric(s) archived, ${r.images} image(s) deleted from Cloudinary.`);
   return { purged: drop.length };
+}
+
+/** The owner rejected a staged batch: nothing goes live, its fabrics are archived and its images deleted. */
+export async function discardBatch(key: string): Promise<{ fabrics: number; images: number }> {
+  const batch = await SyncBatch.findOne({ key }).lean();
+  if (!batch) throw new Error(`No sync batch "${key}"`);
+  if (batch.status !== "staged") throw new Error(`Batch "${key}" is ${batch.status}, only a staged batch can be discarded`);
+  return purgeBatches([key]);
 }
