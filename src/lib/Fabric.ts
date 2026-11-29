@@ -36,6 +36,12 @@ export interface IFabric {
   status: FabricStatus;
   deletedAt?: Date | null; // set by the admin assistant when a fabric is removed (soft delete: it is also archived, never hard-deleted)
   sourceFolder: string;
+  // Set only for fabrics brought in by the Google Drive sync (scripts/sync-drive.ts):
+  driveFileId?: string; // Drive file ID the photo came from
+  driveMd5?: string; // Drive's checksum, to skip unchanged files without downloading them
+  batchKey?: string | null; // the sync batch it belongs to, e.g. "2026-W52-mon"
+  decommissionedAt?: Date | null; // set when the batch was retired (the record is archived and its image deleted)
+  imagesPurgedAt?: Date | null; // set when the Cloudinary image was deleted
   createdAt: Date;
   updatedAt: Date;
 }
@@ -78,6 +84,11 @@ const FabricSchema = new Schema<IFabric>(
     },
     sourceFolder: { type: String, default: "" },
     deletedAt: { type: Date, default: null },
+    driveFileId: { type: String },
+    driveMd5: { type: String },
+    batchKey: { type: String, default: null },
+    decommissionedAt: { type: Date, default: null },
+    imagesPurgedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

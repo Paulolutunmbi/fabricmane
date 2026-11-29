@@ -1,0 +1,43 @@
+name: Sync Drive stock
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # 05:00 UTC = 06:00 Lagos
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (read Drive and report, write nothing)"
+        type: boolean
+        default: true
+      sync_date:
+        description: "Pretend it is this date (YYYY-MM-DD). Leave empty for today."
+        required: false
+
+concurrency:
+  group: drive-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/sync-drive.ts
+        env:
+          SYNC_TRIGGER: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          SYNC_DATE: ${{ inputs.sync_date }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_ROOT_FOLDER_ID: ${{ secrets.DRIVE_ROOT_FOLDER_ID }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
