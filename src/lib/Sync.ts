@@ -100,3 +100,29 @@ export async function loadSyncSettings(): Promise<Omit<ISyncSettings, "_id">> {
   const doc = await SyncSettings.findById("main").lean();
   return { ...DEFAULT_SYNC_SETTINGS, ...(doc ?? {}) };
 }
+
+// ---------- shared date helpers (Africa/Lagos), used by the sync script and the admin panel ----------
+export const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
+
+/** Today's date in Lagos as a UTC-midnight Date. `override` is "YYYY-MM-DD" (for testing). */
+export function lagosToday(override?: string): Date {
+  if (override) return new Date(`${override}T00:00:00Z`);
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return new Date(Date.UTC(get("year"), get("month") - 1, get("day")));
+}
+
+export function isoWeek(d0: Date): { year: number; week: number } {
+  const d = new Date(d0);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return { year: d.getUTCFullYear(), week: Math.ceil(((d.getTime() - yearStart) / 86400000 + 1) / 7) };
+}
+
+/** "2026-W52" and "2026-W52-mon" style keys for a date (used by the Hold lists). */
+export function syncKeys(date: Date): { weekKey: string; dayKey: string; dayName: string } {
+  const { year, week } = isoWeek(date);
+  const dayName = DAY_NAMES[date.getUTCDay()];
+  const weekKey = `${year}-W${week}`;
+  return { weekKey, dayKey: `${weekKey}-${dayName.slice(0, 3)}`, dayName };
+}

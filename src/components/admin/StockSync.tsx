@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { SyncStatus } from "@/lib/admin/sync-ops";
+
+const OUTCOME: Record<string, string> = {
+  held: "Held (skipped)",
+  kept_previous: "Kept previous stock",
+  unchanged: "Nothing changed",
+  nothing_new: "Nothing new",
+  staged: "Waiting for approval",
+  published: "Published",
+  discarded: "Discarded",
+  partial: "Partly failed",
+  run_requested: "Sync started",
+  test_requested: "Test started",
+};
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+const btnPrimary = "h-11 rounded-full bg-brand px-5 text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-50";
+const btnOutline = "h-11 rounded-full border-[1.5px] border-ink px-5 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-50";
+
+function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${on ? "bg-brand" : "bg-line"}`}>
+      <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-7" : "left-1"}`} />
+    </button>
+  );
+}
+
+/** Slide-over for the Google Drive stock sync: run it, hold weeks/days, approve or discard new stock, change the rules. */
+export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (message: string) => void }) {
+  const [status, setStatus] = useState<SyncStatus | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [notice, setNotice] = useState("");
+  const [draft, setDraft] = useState({ minImages: "5", minRatio: "30", keepBatches: "3" });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/admin/sync", { cache: "no-store" })
+      .then((res) => res.json().then((data: SyncStatus & { error?: string }) => ({ res, data })))
+      .then(({ res, data }) => {
+        if (!alive) return;
+        if (!res.ok) throw new Error(data.error);
+        setStatus(data);
+        setDraft({ minImages: String(data.settings.minImages), minRatio: String(Math.round(data.settings.minRatio * 100)), keepBatches: String(data.settings.keepBatches) });
+        setError("");
+      })
+      .catch(() => alive && setError("Could not load the stock sync status."));
+    return () => {
+      alive = false;
+    };
+  }, [tick]);
+
+  async function call(label: string, url: string, init: RequestInit, refresh = true) {
+    setBusy(label);
+    setNotice("");
+    try {
+      const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
+      const data = (await res.json()) as { message?: string; error?: string };
+      setNotice(data.message ?? data.error ?? (res.ok ? "Done." : "That did not work."));
+      if (res.ok && label === "publish") onNote(data.message ?? "Published.");
+      if (refresh) setTick((t) => t + 1);
+    } catch {
+      setNotice("That did not work. Please try again.");
+    }
+    setBusy("");
+  }
+
+  const patch = (label: string, body: object) => call(label, "/api/admin/sync", { method: "PATCH", body: JSON.stringify(body) });
+  const post = (action: string, key?: string) => call(action, `/api/admin/sync/${action}`, { method: "POST", body: JSON.stringify({ key }) });
+
+  const s = status?.settings;
+  const holdRow = (kind: "week" | "day", key: string, label: string) => {
+    const on = (kind === "week" ? s?.holdWeeks : s?.holdDays)?.includes(key) ?? false;
+    return (
+      <div className="flex items-center justify-between gap-3 py-2">
+        <div>
+          <p className="text-sm font-medium">{label}</p>
+          <p className="text-xs text-muted">{key} · {on ? "No fetching" : "Fetching as normal"}</p>
+        </div>
+        <Switch on={on} label={`Hold ${label}`} disabled={!!busy} onChange={(v) => patch("hold", { hold: { kind, key, on: v } })} />
+      </div>
+    );
+  };
+
+  function saveRules() {
+    const minImages = Number(draft.minImages);
+    const keepBatches = Number(draft.keepBatches);
+    const minRatio = Number(draft.minRatio) / 100;
+    if (![minImages, keepBatches, minRatio].every(Number.isFinite)) return setNotice("Please use numbers only.");
+    patch("rules", { minImages, keepBatches, minRatio });
+  }
+
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={onClose}>
+      <aside role="dialog" aria-label="Stock sync" onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-md flex-col bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 className="text-xl">Stock sync</h2>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => setTick((t) => t + 1)} className="h-11 rounded-full px-3 text-sm font-bold text-muted hover:text-brand">Refresh</button>
+            <button type="button" onClick={onClose} className="h-11 rounded-full px-4 text-sm font-bold hover:text-brand">Close</button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 pb-6">
+          {error && <p className="py-4 text-sm font-medium text-brand-dark">{error}</p>}
+          {!status && !error && <p className="py-4 text-sm text-muted">Loading...</p>}
+          {notice && <p role="status" className="mt-3 rounded-xl bg-tile px-3 py-2 text-sm font-medium">{notice}</p>}
+
+          {status && s && (
+            <>
+              <section className="border-b border-line py-4">
+                <h3 className="text-base">Waiting for your approval</h3>
+                {!status.staged ? (
+                  <p className="mt-1 text-sm text-muted">Nothing is waiting. New stock from Drive shows up here when &ldquo;Ask me first&rdquo; is on.</p>
+                ) : (
+                  <div className="mt-2">
+                    <p className="text-sm">
+                      <strong>{status.staged.ready}</strong> fabric(s) ready to go live from <strong>{status.staged.key}</strong>
+                      {status.staged.needsReview > 0 && <>, and <strong>{status.staged.needsReview}</strong> with no name or an unclear price that stay hidden for review</>}.
+                    </p>
+                    <ul className="mt-3 grid grid-cols-3 gap-2">
+                      {status.staged.previews.map((p) => (
+                        <li key={p.fabricId} className="overflow-hidden rounded-xl border border-line">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {p.image ? <img src={p.image} alt={p.name} className="aspect-[4/5] w-full object-cover" /> : <div className="aspect-[4/5] bg-tile" />}
+                          <p className="truncate px-1.5 pt-1 text-xs font-medium">{p.name}</p>
+                          <p className="truncate px-1.5 pb-1 text-[11px] text-muted">{p.price}{p.status === "needs_review" ? " · review" : ""}</p>
+                        </li>
+                      ))}
+                    </ul>
+                    {status.staged.fabrics > status.staged.previews.length && <p className="mt-1 text-xs text-muted">Showing {status.staged.previews.length} of {status.staged.fabrics}.</p>}
+                    {status.staged.willRemove > 0 && (
+                      <p className="mt-3 text-sm font-medium text-brand-dark">
+                        Publishing removes {status.staged.willRemove} older batch(es) from the site and deletes their photos from Cloudinary.
+                      </p>
+                    )}
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" disabled={!!busy} onClick={() => post("publish", status.staged?.key)} className={`${btnPrimary} flex-1`}>{busy === "publish" ? "Publishing..." : "Publish"}</button>
+                      <button type="button" disabled={!!busy} onClick={() => confirm("Discard this batch? Its photos will be deleted from Cloudinary.") && post("discard", status.staged?.key)} className={btnOutline}>{busy === "discard" ? "Discarding..." : "Discard"}</button>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section className="border-b border-line py-4">
+                <h3 className="text-base">Run now</h3>
+                <p className="mt-1 text-sm text-muted">The sync also runs by itself every morning at 6:00 (Lagos).</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" disabled={!!busy || !status.runConfigured} onClick={() => post("run")} className={`${btnPrimary} flex-1`}>{busy === "run" ? "Starting..." : "Sync now"}</button>
+                  <button type="button" disabled={!!busy || !status.runConfigured} onClick={() => post("test")} className={btnOutline}>{busy === "test" ? "Starting..." : "Test run"}</button>
+                </div>
+                {!status.runConfigured && <p className="mt-2 text-xs text-muted">Needs GH_SYNC_TOKEN and GH_SYNC_REPO in Vercel before these buttons work.</p>}
+              </section>
+
+              <section className="border-b border-line py-4">
+                <h3 className="text-base">Skip fetching (hold)</h3>
+                <p className="text-sm text-muted">Use this when the Drive folder will be empty. The site keeps its current stock.</p>
+                {holdRow("day", status.now.dayKey, `Today (${status.now.dayName})`)}
+                {holdRow("week", status.now.weekKey, "This week")}
+                {holdRow("week", status.now.nextWeekKey, "Next week")}
+                {[...s.holdWeeks, ...s.holdDays].filter((k) => ![status.now.dayKey, status.now.weekKey, status.now.nextWeekKey].includes(k)).length > 0 && (
+                  <p className="mt-1 text-xs text-muted">Also on hold: {[...s.holdWeeks, ...s.holdDays].filter((k) => ![status.now.dayKey, status.now.weekKey, status.now.nextWeekKey].includes(k)).join(", ")}</p>
+                )}
+              </section>
+
+              <section className="border-b border-line py-4">
+                <h3 className="text-base">Rules</h3>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <div>
+                    <p className="text-sm font-medium">Ask me before new stock goes live</p>
+                    <p className="text-xs text-muted">{s.requireApproval ? "On: you press Publish" : "Off: goes live automatically"}</p>
+                  </div>
+                  <Switch on={s.requireApproval} label="Ask me before new stock goes live" disabled={!!busy} onChange={(v) => patch("approval", { requireApproval: v })} />
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {([["minImages", "Min. photos"], ["minRatio", "Min. % of last"], ["keepBatches", "Batches kept"]] as const).map(([k, label]) => (
+                    <label key={k} className="text-xs text-muted">
+                      {label}
+                      <input inputMode="numeric" value={draft[k]} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value.replace(/[^\d]/g, "") }))} className="mt-1 h-11 w-full rounded-xl border-[1.5px] border-line px-3 text-base text-ink" />
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted">If a day has fewer photos than these limits, the site keeps its previous stock. Older batches beyond the number kept are removed from the site and Cloudinary.</p>
+                <button type="button" disabled={!!busy} onClick={saveRules} className={`${btnOutline} mt-3`}>{busy === "rules" ? "Saving..." : "Save rules"}</button>
+              </section>
+
+              <section className="py-4">
+                <h3 className="text-base">Recent runs</h3>
+                {status.logs.length === 0 && <p className="mt-1 text-sm text-muted">No runs yet.</p>}
+                <ul className="mt-1 divide-y divide-line">
+                  {status.logs.map((l, i) => (
+                    <li key={i} className="py-2">
+                      <p className="text-sm font-medium">{OUTCOME[l.outcome] ?? l.outcome}{l.key ? ` · ${l.key}` : ""}</p>
+                      <p className="text-xs text-muted">{when(l.at)} · {l.trigger}{l.reason ? ` · ${l.reason}` : ""}</p>
+                    </li>
+                  ))}
+                </ul>
+                {status.batches.length > 0 && (
+                  <>
+                    <h3 className="mt-4 text-base">Batches</h3>
+                    <ul className="mt-1 divide-y divide-line">
+                      {status.batches.map((b) => (
+                        <li key={b.key} className="flex justify-between gap-2 py-2 text-sm"><span className="font-medium">{b.key}</span><span className="text-muted">{b.fabrics} fabrics · {b.status}</span></li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

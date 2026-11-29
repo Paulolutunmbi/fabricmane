@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { InstallButton } from "./InstallButton";
 import { RecentChanges } from "./RecentChanges";
+import { StockSync } from "./StockSync";
 
 interface Att {
   ref: string;
@@ -119,6 +120,7 @@ export function ChatApp({ base }: { base: string }) {
   const [uploading, setUploading] = useState(0);
   const [streaming, setStreaming] = useState(false);
   const [showChanges, setShowChanges] = useState(false);
+  const [showSync, setShowSync] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
   const idRef = useRef(1);
@@ -291,6 +293,9 @@ export function ChatApp({ base }: { base: string }) {
         </div>
         <div className="flex items-center gap-1">
           <InstallButton />
+          <button type="button" onClick={() => setShowSync(true)} className="h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold transition-colors hover:text-brand sm:px-3">
+            Stock
+          </button>
           <button type="button" onClick={() => setShowChanges(true)} className="h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold transition-colors hover:text-brand sm:px-3">
             Changes
           </button>
@@ -449,6 +454,7 @@ export function ChatApp({ base }: { base: string }) {
           <p className="rounded-2xl border-2 border-dashed border-brand px-8 py-6 text-xl font-bold">Drop your photo here</p>
         </div>
       )}
+      {showSync && <StockSync onClose={() => setShowSync(false)} onNote={addAssistantNote} />}
       {showChanges && <RecentChanges onClose={() => setShowChanges(false)} onUndone={(m) => { addAssistantNote(m); setShowChanges(false); }} />}
     </div>
   );
