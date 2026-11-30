@@ -87,3 +87,21 @@ export async function downloadFile(fileId: string): Promise<Buffer> {
   const res = await driveFetch(`${API}/files/${fileId}?alt=media&supportsAllDrives=true`);
   return Buffer.from(await res.arrayBuffer());
 }
+
+/** Name and type of one file/folder (used by scripts/check-drive.ts to confirm the root folder ID points where you think). */
+export async function getFileInfo(fileId: string): Promise<{ id: string; name: string; mimeType: string }> {
+  const params = new URLSearchParams({ fields: "id,name,mimeType", supportsAllDrives: "true" });
+  return (await (await driveFetch(`${API}/files/${fileId}?${params}`)).json()) as { id: string; name: string; mimeType: string };
+}
+
+/** Everything that has been shared directly with the service account (so you can see what it can really reach). */
+export async function listSharedWithMe(): Promise<DriveFile[]> {
+  const params = new URLSearchParams({
+    q: "sharedWithMe=true and trashed=false",
+    fields: "files(id,name,mimeType)",
+    pageSize: "100",
+    supportsAllDrives: "true",
+    includeItemsFromAllDrives: "true",
+  });
+  return ((await (await driveFetch(`${API}/files?${params}`)).json()) as { files: DriveFile[] }).files;
+}
