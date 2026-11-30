@@ -2,7 +2,7 @@ name: Sync Drive stock
 
 on:
   schedule:
-  - cron: "0 6 * * 2" # every Tuesday, 06:00 UTC = 07:00 Lagos
+    - cron: "0 6 * * 2" # every Tuesday, 06:00 UTC = 07:00 Lagos (GitHub can run a few minutes late)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -11,6 +11,9 @@ on:
         default: true
       sync_date:
         description: "Pretend it is this date (YYYY-MM-DD). Leave empty for today."
+        required: false
+      week:
+        description: "Read this Drive week number (e.g. 49) whatever today's date is. Leave empty for the current week."
         required: false
 
 concurrency:
@@ -33,6 +36,7 @@ jobs:
           SYNC_TRIGGER: ${{ github.event_name }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           SYNC_DATE: ${{ inputs.sync_date }}
+          SYNC_WEEK: ${{ inputs.week }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}

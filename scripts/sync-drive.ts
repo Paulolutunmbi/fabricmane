@@ -7,6 +7,7 @@
  * Env: MONGODB_URI, CLOUDINARY_URL, GOOGLE_SERVICE_ACCOUNT_JSON, DRIVE_ROOT_FOLDER_ID,
  *      NEXT_PUBLIC_SITE_URL + REVALIDATE_SECRET (to refresh the live site after publishing).
  * Optional: DRY_RUN=1 (same as --dry-run), SYNC_DATE=YYYY-MM-DD or --date YYYY-MM-DD (pretend it is that day),
+ *           SYNC_WEEK=49 or --week 49 (read the "Week 49" folder whatever today's date is),
  *           SYNC_TRIGGER (schedule | workflow_dispatch).
  *
  * Drive layout:  ROOT / Week 49 / Monday / [Section] / Product name_N119000-5yards / photos
@@ -15,7 +16,7 @@
  * same rules as the original import (scripts/lib/folderName.ts). Videos are never uploaded.
  *
  * Safety rules (same spirit as the importer):
- *  - Held week/day, missing folder, empty folder, too few images => the site keeps what it has.
+ *  - Held week, missing folder, empty folder, too few images => the site keeps what it has.
  *  - New fabrics start as "draft" (or "needs_review" with no name). With requireApproval ON they wait for the owner;
  *    with it OFF they are published straight away. Nothing already on the site is renamed, repriced or removed
  *    except by the batch decommissioning described in scripts/lib/batches.ts.
@@ -41,6 +42,7 @@ const flag = (name: string) => {
 };
 const DRY = argv.includes("--dry-run") || process.env.DRY_RUN === "1";
 const TRIGGER = process.env.SYNC_TRIGGER || "manual";
+const WEEK_OVERRIDE = Number(flag("--week") ?? process.env.SYNC_WEEK);
 
 const DAY_FOLDER = /^(mon(day)?|tue(s|sday)?|wed(nesday)?|thu(r|rs|rsday)?|fri(day)?|sat(urday)?|sun(day)?)$/i;
 const sha256 = (buf: Buffer) => createHash("sha256").update(buf).digest("hex");
@@ -70,19 +72,30 @@ async function main(): Promise<void> {
   try {
     const settings = await loadSyncSettings();
     const date = lagosToday(flag("--date") ?? process.env.SYNC_DATE);
-    const { year, week } = isoWeek(date);
+    const { year, week: isoWeekNumber } = isoWeek(date);
     const dayName = DAY_NAMES[date.getUTCDay()];
+    // Today's ISO week picks the folder, unless --week N / SYNC_WEEK says otherwise.
+    const week = Number.isInteger(WEEK_OVERRIDE) && WEEK_OVERRIDE > 0 ? WEEK_OVERRIDE : isoWeekNumber;
     const weekKey = `${year}-W${week}`;
-    const dayKey = `${weekKey}-${dayName.slice(0, 3)}`;
-    console.log(`Lagos date ${date.toISOString().slice(0, 10)} (${dayName}) = ${weekKey}`);
+    console.log(`Lagos date ${date.toISOString().slice(0, 10)} (${dayName}): reading "Week ${week}" = ${weekKey}`);
 
-    if (settings.holdWeeks.includes(weekKey) || settings.holdDays.includes(dayKey)) return await log("held", dayKey, "Hold is on for this week/day");
+    if (settings.holdWeeks.includes(weekKey)) return await log("held", weekKey, `Week ${week} is on hold`);
 
     // ---- find this week's folder in Drive ----
     const weekFolder = (await listChildren(env.DRIVE_ROOT_FOLDER_ID)).find(
       (f) => f.mimeType === FOLDER_MIME && Number(/^week\s*0?(\d+)\b/i.exec(f.name)?.[1]) === week,
     );
     if (!weekFolder) return await log("kept_previous", weekKey, `No "Week ${week}" folder in Drive`);
+
+    // The week number comes from the folder TITLE ("Week 49"), so batches are named after what the owner sees in Drive.
+    const folderWeek = Number(/^week\s*0?(\d+)\b/i.exec(weekFolder.name)?.[1]);
+    const batchWeekKey = `${year}-W${folderWeek}`;
+
+    // A batch of an OLDER week still waiting for approval must be dealt with first (Publish or Discard in the admin).
+    const pending = await SyncBatch.findOne({ status: "staged" }).sort({ createdAt: -1 });
+    if (pending && pending.weekKey !== batchWeekKey) {
+      return await log("kept_previous", batchWeekKey, `Batch ${pending.key} is still waiting for approval. Publish or discard it first.`);
+    }
 
     const scan = await collectImages(weekFolder.id);
     counts.found = scan.images.length;
@@ -102,9 +115,10 @@ async function main(): Promise<void> {
       .digest("hex");
     if (lastBatch?.fingerprint === fingerprint) return await log("unchanged", weekKey, "Same Drive files as the last batch");
 
-    // one batch per week; photos added later in the same week get their own batch ("-2")
-    const sameWeek = await SyncBatch.countDocuments({ key: new RegExp(`^${weekKey}(-\\d+)?$`) });
-    const batchKey = sameWeek ? `${weekKey}-${sameWeek + 1}` : weekKey;
+    // Every push in the same week belongs to that week: "2026-W49.1", then "2026-W49.2"...
+    // A push that is still waiting for approval simply receives the new photos (no second batch).
+    const version = pending ? pending.version : (await SyncBatch.countDocuments({ weekKey: batchWeekKey })) + 1;
+    const batchKey = pending ? pending.key : `${batchWeekKey}.${version}`;
 
     // ---- process every photo ----
     const batchFabricIds = new Set<string>();
@@ -196,10 +210,17 @@ async function main(): Promise<void> {
     }
     if (batchFabricIds.size === 0) return await log("nothing_new", batchKey, "Every photo was already on the site");
 
-    await SyncBatch.create({
-      key: batchKey, year, week, day: dayName, fingerprint, status: "staged",
-      fabricIds: [...batchFabricIds], imageCount: scan.images.length,
-    });
+    if (pending) {
+      pending.fabricIds = [...new Set([...pending.fabricIds, ...batchFabricIds])];
+      pending.imageCount = scan.images.length;
+      pending.fingerprint = fingerprint;
+      await pending.save();
+    } else {
+      await SyncBatch.create({
+        key: batchKey, weekKey: batchWeekKey, version, year, week: folderWeek, day: dayName, fingerprint, status: "staged",
+        fabricIds: [...batchFabricIds], imageCount: scan.images.length,
+      });
+    }
 
     if (settings.requireApproval) {
       await log("staged", batchKey, `${batchFabricIds.size} fabric(s) waiting for approval`);

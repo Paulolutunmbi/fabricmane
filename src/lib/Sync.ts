@@ -12,9 +12,9 @@ export interface ISyncSettings {
   requireApproval: boolean; // true = new fabrics wait as "draft" until the owner confirms; false = go live straight away
   minImages: number; // fewer images than this in the day folder => keep what is on the site
   minRatio: number; // fewer than this share of the last batch's images => keep what is on the site (0 = off)
-  keepBatches: number; // how many batches stay on the site; older ones are decommissioned and removed from Cloudinary
+  keepBatches: number; // how many WEEKS of synced stock stay on the site; older weeks are decommissioned and removed from Cloudinary
   holdWeeks: string[]; // e.g. "2026-W52": no fetching at all that week
-  holdDays: string[]; // e.g. "2026-W52-sat"
+  holdDays: string[]; // no longer used by the admin page (holds are per week); kept so old data still loads
 }
 
 export const DEFAULT_SYNC_SETTINGS: Omit<ISyncSettings, "_id"> = {
@@ -42,7 +42,9 @@ const SettingsSchema = new Schema<ISyncSettings>(
 export type BatchStatus = "staged" | "live" | "archived" | "purged";
 
 export interface ISyncBatch {
-  key: string; // one per week, e.g. "2026-W49" (photos added later the same week get "2026-W49-2")
+  key: string; // week + version, e.g. "2026-W49.1", then "2026-W49.2" for photos pushed later the same week
+  weekKey: string; // the week it belongs to, taken from the Drive folder title ("Week 49" => "2026-W49")
+  version: number; // 1, 2, 3... pushes within that week
   year: number;
   week: number;
   day: string;
@@ -58,6 +60,8 @@ export interface ISyncBatch {
 const BatchSchema = new Schema<ISyncBatch>(
   {
     key: { type: String, required: true, unique: true },
+    weekKey: { type: String, required: true },
+    version: { type: Number, default: 1 },
     year: { type: Number, required: true },
     week: { type: Number, required: true },
     day: { type: String, required: true },

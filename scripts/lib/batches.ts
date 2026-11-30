@@ -17,8 +17,10 @@ export async function publishBatch(key: string, keep: number): Promise<{ publish
     { fabricId: { $in: batch.fabricIds }, status: "draft" },
     { $set: { status: "published", newArrival: true } },
   );
-  // Only the previous sync batches stop being "new". Older records (no batchKey) are never touched.
-  await Fabric.updateMany({ newArrival: true, batchKey: { $nin: [null, key] } }, { $set: { newArrival: false } });
+  // Only fabrics from OTHER weeks stop being "new" (earlier pushes of the same week stay new). Older records
+  // (no batchKey) are never touched.
+  const sameWeek = new RegExp(`^${batch.weekKey}\\.`); // weekKey is like 2026-W49: no special characters
+  await Fabric.updateMany({ newArrival: true, batchKey: { $ne: null, $not: sameWeek } }, { $set: { newArrival: false } });
   await SyncBatch.updateMany({ status: "live", key: { $ne: key } }, { $set: { status: "archived" } });
   batch.status = "live";
   batch.publishedAt = new Date();
@@ -48,11 +50,16 @@ async function purgeBatches(keys: string[]): Promise<{ fabrics: number; images: 
   return { fabrics: fabrics.length, images: publicIds.length };
 }
 
-/** Keeps the newest `keep` live/archived batches (and the newest staged one); retires every older one. */
+/**
+ * Keeps the newest `keep` WEEKS of live/archived stock (every push of a kept week stays); retires every older week.
+ * A batch still waiting for approval is never touched here: only the owner can discard it.
+ */
 export async function pruneBatches(keep: number): Promise<{ purged: number }> {
   const active = await SyncBatch.find({ status: { $in: ["live", "archived"] } }).sort({ publishedAt: -1 });
-  const staged = await SyncBatch.find({ status: "staged" }).sort({ createdAt: -1 });
-  const drop = [...active.slice(keep), ...staged.slice(1)];
+  const weeks: string[] = [];
+  for (const b of active) if (!weeks.includes(b.weekKey)) weeks.push(b.weekKey);
+  const keepWeeks = new Set(weeks.slice(0, keep));
+  const drop = active.filter((b) => !keepWeeks.has(b.weekKey));
   if (drop.length === 0) return { purged: 0 };
   const r = await purgeBatches(drop.map((b) => b.key));
   console.log(`Decommissioned ${drop.length} batch(es): ${r.fabrics} fabric(s) archived, ${r.images} image(s) deleted from Cloudinary.`);

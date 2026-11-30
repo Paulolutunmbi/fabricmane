@@ -2,19 +2,21 @@ import { z } from "zod";
 import { connectDb } from "../db";
 import { Fabric } from "../Fabric";
 import { formatPrice } from "../price";
-import { SyncBatch, SyncLog, SyncSettings, loadSyncSettings, lagosToday, syncKeys } from "../Sync";
+import { SyncBatch, SyncLog, SyncSettings, loadSyncSettings, lagosToday, isoWeek } from "../Sync";
 import { configureCloudinary } from "../../../scripts/lib/cloudinary";
 import { discardBatch, publishBatch } from "../../../scripts/lib/batches";
+import { FOLDER_MIME, listChildren } from "../../../scripts/lib/drive";
 import { revalidateStorefront } from "./fabric-ops";
 
 /** Server logic behind the admin "Stock sync" panel. Every function here runs only after guardAdminApi() passed. */
 
-export const BATCH_KEY = /^\d{4}-W\d{1,2}(-[a-z]{3})?(-\d+)?$/; // "2026-W49", "2026-W49-2" (older day batches "2026-W49-tue" also match)
-const HOLD_KEY = /^\d{4}-W\d{1,2}(-[a-z]{3})?$/;
+export const BATCH_KEY = /^\d{4}-W\d{1,2}(\.\d+)?$/; // "2026-W49.1" (a plain "2026-W49" also matches)
+const HOLD_KEY = /^\d{4}-W\d{1,2}$/; // "2026-W49"
 
 export interface SyncStatus {
-  settings: { requireApproval: boolean; minImages: number; minRatio: number; keepBatches: number; holdWeeks: string[]; holdDays: string[] };
-  now: { weekKey: string; dayKey: string; dayName: string; nextWeekKey: string };
+  settings: { requireApproval: boolean; minImages: number; minRatio: number; keepBatches: number; holdWeeks: string[] };
+  weeks: { key: string; label: string; held: boolean }[]; // upcoming "Week N" folders found in Drive (from their titles)
+  weeksNote: string; // why the list is empty, if it is
   staged: null | {
     key: string;
     createdAt: string;
@@ -29,20 +31,38 @@ export interface SyncStatus {
   runConfigured: boolean;
 }
 
+/** The week numbers come from the Drive folder TITLES ("Week 49"), never from the calendar. Past weeks are not listed. */
+async function driveWeeks(): Promise<{ weeks: { key: string; label: string }[]; note: string }> {
+  const root = process.env.DRIVE_ROOT_FOLDER_ID;
+  if (!root || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    return { weeks: [], note: "Add GOOGLE_SERVICE_ACCOUNT_JSON and DRIVE_ROOT_FOLDER_ID in Vercel to list your Drive weeks here." };
+  }
+  try {
+    const { year, week: current } = isoWeek(lagosToday());
+    const numbers = new Set<number>();
+    for (const f of await listChildren(root)) {
+      const n = Number(/^week\s*0?(\d+)\b/i.exec(f.name)?.[1]);
+      if (f.mimeType === FOLDER_MIME && n > 0) numbers.add(n);
+    }
+    const weeks = [...numbers].filter((n) => n >= current).sort((a, b) => a - b).map((n) => ({ key: `${year}-W${n}`, label: `Week ${n}` }));
+    return { weeks, note: weeks.length ? "" : "No upcoming Week folders found in Drive." };
+  } catch {
+    return { weeks: [], note: "Could not read the Drive folders right now." };
+  }
+}
+
 const thumb = (url: string) => (url.includes("/upload/") ? url.replace("/upload/", "/upload/c_fill,w_240,h_300,q_auto,f_auto/") : url);
 
 export async function getSyncStatus(): Promise<SyncStatus> {
   await connectDb();
   const settings = await loadSyncSettings();
-  const today = lagosToday();
-  const now = syncKeys(today);
-  const nextWeekKey = syncKeys(new Date(today.getTime() + 7 * 86_400_000)).weekKey;
 
-  const [stagedDoc, activeCount, batchDocs, logDocs] = await Promise.all([
+  const [stagedDoc, activeDocs, batchDocs, logDocs, drive] = await Promise.all([
     SyncBatch.findOne({ status: "staged" }).sort({ createdAt: -1 }).lean(),
-    SyncBatch.countDocuments({ status: { $in: ["live", "archived"] } }),
+    SyncBatch.find({ status: { $in: ["live", "archived"] } }).select("weekKey").lean(),
     SyncBatch.find({ status: { $ne: "purged" } }).sort({ createdAt: -1 }).limit(6).lean(),
     SyncLog.find().sort({ at: -1 }).limit(8).lean(),
+    driveWeeks(),
   ]);
 
   let staged: SyncStatus["staged"] = null;
@@ -54,7 +74,8 @@ export async function getSyncStatus(): Promise<SyncStatus> {
       fabrics: fabrics.length,
       ready: fabrics.filter((f) => f.status === "draft").length,
       needsReview: fabrics.filter((f) => f.status === "needs_review").length,
-      willRemove: Math.max(0, activeCount + 1 - settings.keepBatches),
+      // weeks kept after publishing = the weeks already live/archived, plus this one if it is a new week
+      willRemove: Math.max(0, new Set([...activeDocs.map((b) => b.weekKey), stagedDoc.weekKey]).size - settings.keepBatches),
       previews: fabrics.slice(0, 12).map((f) => ({
         fabricId: f.fabricId,
         name: f.name || "(no name yet)",
@@ -66,8 +87,9 @@ export async function getSyncStatus(): Promise<SyncStatus> {
   }
 
   return {
-    settings: { requireApproval: settings.requireApproval, minImages: settings.minImages, minRatio: settings.minRatio, keepBatches: settings.keepBatches, holdWeeks: settings.holdWeeks, holdDays: settings.holdDays },
-    now: { ...now, nextWeekKey },
+    settings: { requireApproval: settings.requireApproval, minImages: settings.minImages, minRatio: settings.minRatio, keepBatches: settings.keepBatches, holdWeeks: settings.holdWeeks },
+    weeks: drive.weeks.map((w) => ({ ...w, held: settings.holdWeeks.includes(w.key) })),
+    weeksNote: drive.note,
     staged,
     batches: batchDocs.map((b) => ({ key: b.key, status: b.status, fabrics: b.fabricIds.length, at: (b.publishedAt ?? b.createdAt).toISOString() })),
     logs: logDocs.map((l) => ({ at: l.at.toISOString(), trigger: l.trigger, outcome: l.outcome, key: l.key, reason: l.reason })),
@@ -81,7 +103,7 @@ const patchSchema = z
     minImages: z.number().int().min(1).max(200).optional(),
     minRatio: z.number().min(0).max(1).optional(),
     keepBatches: z.number().int().min(1).max(10).optional(),
-    hold: z.object({ kind: z.enum(["week", "day"]), key: z.string().regex(HOLD_KEY), on: z.boolean() }).optional(),
+    hold: z.object({ key: z.string().regex(HOLD_KEY), on: z.boolean() }).optional(),
   })
   .strict();
 
@@ -95,14 +117,13 @@ export async function updateSyncSettings(body: unknown): Promise<{ ok: boolean; 
   const update: Record<string, Record<string, unknown>> = {};
   if (Object.keys(fields).length) update.$set = fields;
   if (hold) {
-    const field = hold.kind === "week" ? "holdWeeks" : "holdDays";
-    update[hold.on ? "$addToSet" : "$pull"] = { [field]: hold.key };
+    update[hold.on ? "$addToSet" : "$pull"] = { holdWeeks: hold.key };
   }
   if (Object.keys(update).length) await SyncSettings.updateOne({ _id: "main" }, update);
   return { ok: true, message: "Saved." };
 }
 
-/** Starts the GitHub Action (the same one that runs every morning). */
+/** Starts the GitHub Action (the same one that runs every Tuesday morning). */
 export async function dispatchSync(dryRun: boolean): Promise<{ ok: boolean; message: string }> {
   const token = process.env.GH_SYNC_TOKEN;
   const repo = process.env.GH_SYNC_REPO;

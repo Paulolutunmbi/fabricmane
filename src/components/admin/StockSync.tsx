@@ -28,7 +28,7 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
   );
 }
 
-/** Slide-over for the Google Drive stock sync: run it, hold weeks/days, approve or discard new stock, change the rules. */
+/** Slide-over for the Google Drive stock sync: run it, hold weeks, approve or discard new stock, change the rules. */
 export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (message: string) => void }) {
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [error, setError] = useState("");
@@ -61,7 +61,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
       const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
       const data = (await res.json()) as { message?: string; error?: string };
       setNotice(data.message ?? data.error ?? (res.ok ? "Done." : "That did not work."));
-      if (res.ok && label === "publish") onNote(data.message ?? "Published.");
+      if (res.ok && label.startsWith("publish")) onNote(data.message ?? "Published.");
       if (refresh) setTick((t) => t + 1);
     } catch {
       setNotice("That did not work. Please try again.");
@@ -73,18 +73,15 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
   const post = (action: string, key?: string) => call(action, `/api/admin/sync/${action}`, { method: "POST", body: JSON.stringify({ key }) });
 
   const s = status?.settings;
-  const holdRow = (kind: "week" | "day", key: string, label: string) => {
-    const on = (kind === "week" ? s?.holdWeeks : s?.holdDays)?.includes(key) ?? false;
-    return (
-      <div className="flex items-center justify-between gap-3 py-2">
-        <div>
-          <p className="text-sm font-medium">{label}</p>
-          <p className="text-xs text-muted">{key} · {on ? "No fetching" : "Fetching as normal"}</p>
-        </div>
-        <Switch on={on} label={`Hold ${label}`} disabled={!!busy} onChange={(v) => patch("hold", { hold: { kind, key, on: v } })} />
+  const holdRow = (key: string, label: string, on: boolean) => (
+    <div key={key} className="flex items-center justify-between gap-3 py-2">
+      <div>
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-xs text-muted">{on ? "On hold: skipped, the site keeps its stock" : "Will be fetched on Tuesday"}</p>
       </div>
-    );
-  };
+      <Switch on={on} label={`Hold ${label}`} disabled={!!busy} onChange={(v) => patch("hold", { hold: { key, on: v } })} />
+    </div>
+  );
 
   function saveRules() {
     const minImages = Number(draft.minImages);
@@ -135,7 +132,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
                     {status.staged.fabrics > status.staged.previews.length && <p className="mt-1 text-xs text-muted">Showing {status.staged.previews.length} of {status.staged.fabrics}.</p>}
                     {status.staged.willRemove > 0 && (
                       <p className="mt-3 text-sm font-medium text-brand-dark">
-                        Publishing removes {status.staged.willRemove} older batch(es) from the site and deletes their photos from Cloudinary.
+                        Publishing removes {status.staged.willRemove} older batch(es) (an older week) from the site and deletes their photos from Cloudinary.
                       </p>
                     )}
                     <div className="mt-3 flex gap-2">
@@ -158,13 +155,10 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
 
               <section className="border-b border-line py-4">
                 <h3 className="text-base">Skip fetching (hold)</h3>
-                <p className="text-sm text-muted">Use this when the Drive folder will be empty. The site keeps its current stock.</p>
-                {holdRow("day", status.now.dayKey, `Today (${status.now.dayName})`)}
-                {holdRow("week", status.now.weekKey, "This week")}
-                {holdRow("week", status.now.nextWeekKey, "Next week")}
-                {[...s.holdWeeks, ...s.holdDays].filter((k) => ![status.now.dayKey, status.now.weekKey, status.now.nextWeekKey].includes(k)).length > 0 && (
-                  <p className="mt-1 text-xs text-muted">Also on hold: {[...s.holdWeeks, ...s.holdDays].filter((k) => ![status.now.dayKey, status.now.weekKey, status.now.nextWeekKey].includes(k)).join(", ")}</p>
-                )}
+                <p className="text-sm text-muted">If no new stock is coming on a Tuesday, turn that week on. The site keeps its current stock. The weeks are the &ldquo;Week&rdquo; folders in your Drive.</p>
+                {status.weeks.map((w) => holdRow(w.key, w.label, w.held))}
+                {status.weeksNote && <p className="mt-1 text-xs text-muted">{status.weeksNote}</p>}
+                {s.holdWeeks.filter((k) => !status.weeks.some((w) => w.key === k)).map((k) => holdRow(k, `${k} (no longer listed)`, true))}
               </section>
 
               <section className="border-b border-line py-4">
@@ -177,14 +171,18 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
                   <Switch on={s.requireApproval} label="Ask me before new stock goes live" disabled={!!busy} onChange={(v) => patch("approval", { requireApproval: v })} />
                 </div>
                 <div className="mt-2 grid grid-cols-3 gap-2">
-                  {([["minImages", "Min. photos"], ["minRatio", "Min. % of last"], ["keepBatches", "Batches kept"]] as const).map(([k, label]) => (
+                  {([["minImages", "Min. photos"], ["minRatio", "Min. % of last week"], ["keepBatches", "Weeks kept"]] as const).map(([k, label]) => (
                     <label key={k} className="text-xs text-muted">
                       {label}
                       <input inputMode="numeric" value={draft[k]} onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value.replace(/[^\d]/g, "") }))} className="mt-1 h-11 w-full rounded-xl border-[1.5px] border-line px-3 text-base text-ink" />
                     </label>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-muted">If a day has fewer photos than these limits, the site keeps its previous stock. Older batches beyond the number kept are removed from the site and Cloudinary.</p>
+                <ul className="mt-2 space-y-1 text-xs text-muted">
+                  <li><strong>Min. photos:</strong> if a week folder has fewer photos than this, nothing is fetched (it is probably half uploaded). The site keeps its stock.</li>
+                  <li><strong>Min. % of last week:</strong> if the week has fewer than this share of last week&rsquo;s photo count, nothing is fetched either.</li>
+                  <li><strong>Weeks kept:</strong> how many weeks of fetched stock stay on the site. The oldest week beyond this is taken off the site and its photos are deleted from Cloudinary.</li>
+                </ul>
                 <button type="button" disabled={!!busy} onClick={saveRules} className={`${btnOutline} mt-3`}>{busy === "rules" ? "Saving..." : "Save rules"}</button>
               </section>
 
