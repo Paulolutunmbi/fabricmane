@@ -42,6 +42,7 @@ async function main(): Promise<void> {
       }
       const scan = await collectImages(f.id);
       console.log(`  - ${f.name}: ${scan.images.length} photo(s), ${scan.skippedVideos} video(s) ignored, ${scan.skippedOther.length} other file(s) ignored`);
+      for (const o of scan.skippedOther.slice(0, 5)) console.log(`        ignored: ${o}`);
     }
 
     const shared = await listSharedWithMe();

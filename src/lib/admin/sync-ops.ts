@@ -142,7 +142,7 @@ export async function dispatchSync(dryRun: boolean): Promise<{ ok: boolean; mess
     }
     await connectDb();
     await SyncLog.create({ trigger: "admin", outcome: dryRun ? "test_requested" : "run_requested", reason: "Started from the admin page" });
-    return { ok: true, message: dryRun ? "Test run started. It changes nothing. Check the Actions tab on GitHub for the report." : "Sync started. It takes a minute or two. Tap Refresh to see the result." };
+    return { ok: true, message: dryRun ? "Test run started. It changes nothing. Check the Actions tab on GitHub for the report." : "Sync started. This page checks for the result by itself and shows it here and under Recent runs (about a minute or two)." };
   } catch {
     return { ok: false, message: "Could not reach GitHub. Please try again." };
   }

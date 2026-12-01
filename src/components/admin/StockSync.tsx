@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SyncStatus } from "@/lib/admin/sync-ops";
 
 const OUTCOME: Record<string, string> = {
@@ -36,6 +36,17 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState({ minImages: "5", minRatio: "30", keepBatches: "3" });
   const [tick, setTick] = useState(0);
+  const [watchLeft, setWatchLeft] = useState(0); // after Sync now / Test run: re-check every 10 s, up to 3 minutes
+  const startedAt = useRef(0);
+
+  useEffect(() => {
+    if (watchLeft <= 0) return;
+    const t = setTimeout(() => {
+      setTick((n) => n + 1);
+      setWatchLeft((n) => n - 1);
+    }, 10_000);
+    return () => clearTimeout(t);
+  }, [watchLeft]);
 
   useEffect(() => {
     let alive = true;
@@ -45,6 +56,13 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
         if (!alive) return;
         if (!res.ok) throw new Error(data.error);
         setStatus(data);
+        // A sync we started has reported back: say so and stop waiting.
+        const latest = data.logs[0];
+        if (startedAt.current && latest && !latest.outcome.endsWith("_requested") && new Date(latest.at).getTime() > startedAt.current - 20_000) {
+          setNotice(`Finished: ${OUTCOME[latest.outcome] ?? latest.outcome}${latest.reason ? ` (${latest.reason})` : ""}`);
+          startedAt.current = 0;
+          setWatchLeft(0);
+        }
         setDraft({ minImages: String(data.settings.minImages), minRatio: String(Math.round(data.settings.minRatio * 100)), keepBatches: String(data.settings.keepBatches) });
         setError("");
       })
@@ -62,6 +80,10 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
       const data = (await res.json()) as { message?: string; error?: string };
       setNotice(data.message ?? data.error ?? (res.ok ? "Done." : "That did not work."));
       if (res.ok && label.startsWith("publish")) onNote(data.message ?? "Published.");
+      if (res.ok && label === "run") {
+        startedAt.current = new Date().getTime();
+        setWatchLeft(18);
+      }
       if (refresh) setTick((t) => t + 1);
     } catch {
       setNotice("That did not work. Please try again.");
@@ -97,7 +119,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="text-xl">Stock sync</h2>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setTick((t) => t + 1)} className="h-11 rounded-full px-3 text-sm font-bold text-muted hover:text-brand">Refresh</button>
+            <button type="button" onClick={() => { setNotice(""); setTick((t) => t + 1); }} className="h-11 rounded-full px-3 text-sm font-bold text-muted hover:text-brand">Refresh</button>
             <button type="button" onClick={onClose} className="h-11 rounded-full px-4 text-sm font-bold hover:text-brand">Close</button>
           </div>
         </div>
