@@ -1,0 +1,120 @@
+FOLDER: "2026"  id=1HxiFVNwWPFQPCopTJCQwZnTqd0ADgktI
+Week folders found: 43 (Week 3 to Week 52)
+Other items in the root (not Week folders): Week 8b Feb/
+
+=== PER WEEK (newest first) ===
+week | photos (usable) | videos ignored | HEIC | other | usable size
+  52 |    0 (0) | 0 | 0 | 0 | 0 MB
+  51 |    0 (0) | 0 | 0 | 0 | 0 MB
+  50 |    0 (0) | 0 | 0 | 0 | 0 MB
+  49 |    0 (0) | 0 | 0 | 0 | 0 MB
+  48 |   43 (43) | 0 | 0 | 0 | 15 MB
+  47 |   30 (30) | 9 | 0 | 0 | 10 MB
+  46 |    0 (0) | 0 | 0 | 0 | 0 MB
+  45 |   90 (90) | 6 | 0 | 0 | 28 MB
+  44 |   84 (84) | 4 | 0 | 0 | 90 MB
+  43 |   22 (22) | 2 | 0 | 0 | 8 MB
+  42 |    0 (0) | 0 | 0 | 0 | 0 MB
+  38 |   69 (69) | 5 | 0 | 0 | 15 MB
+  37 |   63 (63) | 4 | 0 | 0 | 15 MB
+  36 |   61 (61) | 3 | 0 | 0 | 18 MB
+  35 |   64 (64) | 3 | 0 | 0 | 13 MB
+  34 |   79 (79) | 4 | 0 | 0 | 15 MB
+  33 |   66 (66) | 2 | 0 | 0 | 13 MB
+  32 |   70 (70) | 5 | 0 | 0 | 15 MB
+  31 |   53 (53) | 3 | 0 | 0 | 10 MB
+  30 |   59 (59) | 12 | 0 | 0 | 8 MB
+  27 |   95 (95) | 7 | 0 | 0 | 18 MB
+  26 |   18 (18) | 6 | 0 | 0 | 4 MB
+  24 |    0 (0) | 0 | 0 | 0 | 0 MB
+  23 |   84 (84) | 3 | 0 | 0 | 17 MB
+  22 |   74 (74) | 3 | 0 | 0 | 20 MB
+  21 |   14 (14) | 26 | 0 | 0 | 3 MB
+  20 |   69 (69) | 4 | 0 | 0 | 16 MB
+  19 |   38 (38) | 3 | 0 | 0 | 8 MB
+  17 |   62 (62) | 4 | 0 | 0 | 13 MB
+  16 |   76 (76) | 5 | 0 | 0 | 17 MB
+  15 |    0 (0) | 0 | 0 | 0 | 0 MB
+  14 |   55 (55) | 0 | 0 | 0 | 124 MB
+  13 |    0 (0) | 0 | 0 | 0 | 0 MB
+  12 |    0 (0) | 0 | 0 | 0 | 0 MB
+  11 |   36 (34) | 2 | 0 | 0 | 10 MB
+  10 |   31 (31) | 7 | 0 | 0 | 24 MB
+   9 |   82 (82) | 0 | 0 | 0 | 56 MB
+   8 |    0 (0) | 0 | 0 | 0 | 0 MB
+   7 |    0 (0) | 0 | 0 | 0 | 0 MB
+   6 |   85 (85) | 12 | 0 | 0 | 700 MB
+   5 |   40 (40) | 4 | 0 | 0 | 98 MB
+   4 |   36 (36) | 0 | 0 | 0 | 11 MB
+   3 |  113 (113) | 6 | 0 | 0 | 391 MB
+
+=== PREVIEW: the 20 weeks that would be imported (starting at Week 48, going back) ===
+Chosen (20): 48(43), 47(30), 45(90), 44(84), 43(22), 38(69), 37(63), 36(61), 35(64), 34(79), 33(66), 32(70), 31(53), 30(59), 27(95), 26(18), 23(84), 22(74), 21(14), 20(69)
+Skipped on the way (empty weeks): 46 (no usable photos), 42 (no usable photos), 24 (no usable photos)
+Week numbers with no folder at all: 41, 40, 39, 29, 28, 25
+Photos in the chosen weeks: 1207   Total size: 351 MB
+
+=== WHAT THE FOLDER NAMES GIVE (chosen weeks only) ===
+Folders holding photos: 178
+  named + clear price : 103
+  named, no price     : 54  (would show Enquire for Price)
+  unclear price       : 3  (would need review)
+  NO usable name      : 18 folders = 59 photos (would be skipped and listed)
+Photos per section: (no section found)=503, lace=255, velvet=90, mesh=73, wool=52, wax=43, organza=42, brocade-damask=40, silk=22, cashmere=10, cotton=9, chiffon=9
+
+--- Folders with NO usable name (18) ---
+  Week 38/Fri_ [5 photo(s)]
+  Week 38/Wed_ [5 photo(s)]
+  Week 37/Fri_ [6 photo(s)]
+  Week 37/Mon_ [4 photo(s)]
+  Week 37/Wed_ [5 photo(s)]
+  Week 36/Fri_ [3 photo(s)]
+  Week 36/Wed_ [4 photo(s)]
+  Week 26/Fri_ [4 photo(s)]
+  Week 26/Mon_ [4 photo(s)]
+  Week 26/Sat_ [2 photo(s)]
+  Week 26/Thur_ [1 photo(s)]
+  Week 26/Tue_ [1 photo(s)]
+  Week 26/Wed_ [1 photo(s)]
+  Week 21/Sat_ [4 photo(s)]
+  Week 21/Sun_ [3 photo(s)]
+  Week 21/Thur_150k/5yds [2 photo(s)]
+  Week 21/Tue_150k/5yds [4 photo(s)]
+  Week 21/Wed_150k/5yds [1 photo(s)]
+
+--- Folders with an UNCLEAR price (3) ---
+  Week 30/Mon_Blue Cashmere wool from N9.99k/Yard [4 photo(s)] => Blue Cashmere wool from  flags=yard-count-missing
+  Week 30/Sun_Range of Gold-Brown Cashmere wool starting from N9.99k/Yard [4 photo(s)] => Range of Gold-Brown Cashmere wool  flags=yard-count-missing
+  Week 27/Fri_ Timeless Embroidered Lace 99/5yards [8 photo(s)] => Timeless Embroidered Lace  flags=price-check
+
+--- Named folders with NO price (54, first 15) ---
+  Week 45/Edited images_videos/Monday  [9 photo(s)] => Monday
+  Week 45/Edited images_videos/Thursday  [8 photo(s)] => Thursday
+  Week 45/Edited images_videos/Tuesday  [7 photo(s)] => Tuesday
+  Week 45/Edited images_videos/Wednesday  [9 photo(s)] => Wednesday
+  Week 44/Edited images_videos/Thursday  [9 photo(s)] => Thursday
+  Week 44/Sat_Italian Stock [7 photo(s)] => Italian Stock
+  Week 38/Edited images_videos/Friday  [6 photo(s)] => Friday
+  Week 38/Edited images_videos/Thursday  [7 photo(s)] => Thursday
+  Week 38/Edited images_videos/Wednesday  [6 photo(s)] => Wednesday
+  Week 37/Edited images_videos/Friday  [7 photo(s)] => Friday
+  Week 37/Edited images_videos/Wednesday  [6 photo(s)] => Wednesday
+  Week 36/Edited images_videos/Friday  [3 photo(s)] => Friday
+  Week 36/Edited images_videos/Monday  [5 photo(s)] => Monday
+  Week 36/Edited images_videos/Sunday  [6 photo(s)] => Sunday
+  Week 36/Edited images_videos/Wednesday  [4 photo(s)] => Wednesday
+
+=== FOLDERS THAT LOOK LIKE CUSTOMER PHOTOS (excluded from the counts above): 1 ===
+  Week 11/Mon_tag aireemusa_she is wearing Soluble Net Lace_posted 24-Feb  [2 photo(s)]
+
+Videos ignored in total: 154
+
+=== FOLDER TREE OF WEEK 48 (photo counts per folder) ===
+  Edited images_videos/  [0]
+  Fri_/  [0]
+  Mon_/  [0]
+  Sat_Gold sand 3D wax_N159000/6yards/  [10]
+  Sun_Gold sand 3D wax_N159000/6yards/  [7]
+  Thur_Gold sand super wax_N99k/6yards/  [15]
+  Tue_please remove VLISCO logo_Gold sand wax_N178000/6yards/  [11]
+  Wed_/  [0]

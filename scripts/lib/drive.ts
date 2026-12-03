@@ -13,6 +13,7 @@ export interface DriveFile {
   mimeType: string;
   md5Checksum?: string;
   size?: string;
+  parents?: string[];
 }
 export interface DriveImage extends DriveFile {
   pathNames: string[]; // folder names between the starting folder and the file
@@ -104,4 +105,39 @@ export async function listSharedWithMe(): Promise<DriveFile[]> {
     includeItemsFromAllDrives: "true",
   });
   return ((await (await driveFetch(`${API}/files?${params}`)).json()) as { files: DriveFile[] }).files;
+}
+
+/**
+ * Children of MANY folders in few requests (30 folders per query, 4 queries at a time). Each file carries `parents`, so the
+ * caller can tell which folder it came from. Used by scripts/inspect-drive.ts to read a whole year of folders quickly.
+ */
+export async function listChildrenOfMany(parentIds: string[]): Promise<DriveFile[]> {
+  const chunks: string[][] = [];
+  for (let i = 0; i < parentIds.length; i += 30) chunks.push(parentIds.slice(i, i + 30));
+
+  async function one(chunk: string[]): Promise<DriveFile[]> {
+    const out: DriveFile[] = [];
+    const q = `(${chunk.map((id) => `'${id}' in parents`).join(" or ")}) and trashed=false`;
+    let pageToken = "";
+    do {
+      const params = new URLSearchParams({
+        q,
+        fields: "nextPageToken, files(id,name,mimeType,md5Checksum,size,parents)",
+        pageSize: "1000",
+        supportsAllDrives: "true",
+        includeItemsFromAllDrives: "true",
+      });
+      if (pageToken) params.set("pageToken", pageToken);
+      const data = (await (await driveFetch(`${API}/files?${params}`)).json()) as { files: DriveFile[]; nextPageToken?: string };
+      out.push(...data.files);
+      pageToken = data.nextPageToken ?? "";
+    } while (pageToken);
+    return out;
+  }
+
+  const all: DriveFile[] = [];
+  for (let i = 0; i < chunks.length; i += 4) {
+    for (const part of await Promise.all(chunks.slice(i, i + 4).map(one))) all.push(...part);
+  }
+  return all;
 }
