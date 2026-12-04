@@ -61,3 +61,4 @@ manifest.json
 old-import-report.json
 verify-report.json
 folders-report.csv
+/backups/

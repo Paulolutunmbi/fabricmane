@@ -76,7 +76,11 @@ export async function listChildren(parentId: string): Promise<DriveFile[]> {
 export async function collectImages(folderId: string, pathNames: string[] = [], scan: DriveScan = { images: [], skippedVideos: 0, skippedOther: [] }): Promise<DriveScan> {
   if (pathNames.length > 6) return scan; // safety: absurdly deep trees
   for (const f of await listChildren(folderId)) {
-    if (f.mimeType === FOLDER_MIME) await collectImages(f.id, [...pathNames, f.name], scan);
+    if (f.mimeType === FOLDER_MIME) {
+      // "Edited images_videos" holds logo-branded copies of the day-folder photos and edited videos: never imported.
+      if (/edited/i.test(f.name)) continue;
+      await collectImages(f.id, [...pathNames, f.name], scan);
+    }
     else if (f.mimeType.startsWith("video/")) scan.skippedVideos++;
     else if (IMAGE_MIMES.has(f.mimeType)) scan.images.push({ ...f, pathNames });
     else scan.skippedOther.push([...pathNames, f.name].join("/") + ` (${f.mimeType})`);

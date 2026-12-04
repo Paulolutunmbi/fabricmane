@@ -6,11 +6,18 @@ const BASIS_LABELS: Record<string, string> = {
   set: "per set",
 };
 
+/** Any "<n>yards" basis not listed above ("6yards", "3yards") reads "for n yards". */
+function basisLabel(unit: string | null): string | undefined {
+  if (!unit) return undefined;
+  const m = /^(\d+)yards$/.exec(unit);
+  return BASIS_LABELS[unit] ?? (m ? `for ${m[1]} yards` : undefined);
+}
+
 /** "₦162,000 · for 5 yards", or "Enquire for Price" when there is no price. Never invents a price. */
 export function formatPrice(price: number | null, priceUnit: string | null): string {
   if (price == null) return "Enquire for Price";
   const amount = `₦${price.toLocaleString("en-NG")}`;
-  const basis = priceUnit ? BASIS_LABELS[priceUnit] : undefined;
+  const basis = basisLabel(priceUnit);
   return basis ? `${amount} · ${basis}` : amount;
 }
 
@@ -23,6 +30,7 @@ const YARDS_PER_BASIS: Record<string, number> = { "5yards": 5, "4yards": 4, yard
  */
 export function pricePerYard(price: number | null, priceUnit: string | null): number | null {
   if (price == null || !priceUnit) return null;
-  const yards = YARDS_PER_BASIS[priceUnit];
+  const n = /^(\d+)yards$/.exec(priceUnit);
+  const yards = YARDS_PER_BASIS[priceUnit] ?? (n ? Number(n[1]) : undefined);
   return yards ? Math.round((price / yards) * 100) / 100 : null;
 }

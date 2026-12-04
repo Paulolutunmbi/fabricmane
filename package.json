@@ -23,7 +23,13 @@
     "looks:dry": "tsx scripts/import-looks.ts",
     "looks:apply": "tsx scripts/import-looks.ts --apply",
     "archive:dry": "tsx scripts/archive-fabrics.ts",
-    "archive:apply": "tsx scripts/archive-fabrics.ts --apply"
+    "archive:apply": "tsx scripts/archive-fabrics.ts --apply",
+    "plan:bootstrap": "tsx scripts/plan-bootstrap.ts",
+    "backup:catalog": "tsx scripts/backup-catalog.ts",
+    "reset:dry": "tsx scripts/reset-catalog.ts --dry-run",
+    "reset:catalog": "tsx scripts/reset-catalog.ts",
+    "bootstrap:dry": "tsx scripts/bootstrap-import.ts --dry-run",
+    "bootstrap": "tsx scripts/bootstrap-import.ts"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
