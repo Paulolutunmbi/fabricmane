@@ -15,7 +15,7 @@ export async function CategorySections() {
   const moreCount = total - Object.values(bySlug).reduce((a, b) => a + b, 0);
   return (
     <div className="space-y-14">
-      {categories.filter((r) => bySlug[r.slug]).map((r) => (
+      {categories.filter((r) => bySlug[r.slug] && (previews[r.slug]?.length ?? 0) > 0).map((r) => (
         <section key={r.slug} aria-labelledby={`cat-${r.slug}`}>
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id={`cat-${r.slug}`} className="text-2xl sm:text-3xl">

@@ -41,7 +41,7 @@ async function BrowseByCategory() {
   const [{ bySlug, categories }, covers] = data;
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-      {categories.filter((r) => bySlug[r.slug]).map((r) => {
+      {categories.filter((r) => bySlug[r.slug] && covers[r.slug]).map((r) => {
         const cover = covers[r.slug];
         return (
           <li key={r.slug}>

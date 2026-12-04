@@ -27,6 +27,7 @@ async function main(): Promise<void> {
     start: Number(flag("--start") ?? 48),
     count: Number(flag("--weeks") ?? 20),
     includeUnnamed: argv.includes("--include-unnamed"),
+    skipWeeks: flag("--skip") ? flag("--skip")!.split(",").map(Number).filter(Boolean) : undefined,
   });
 
   const out: string[] = [];
@@ -56,6 +57,8 @@ async function main(): Promise<void> {
   const ok = plan.items.filter((i) => i.kind === "ok");
   const review = plan.items.filter((i) => i.kind === "review");
   const noPrice = ok.filter((i) => i.desc.price == null);
+  const big = plan.items.filter((i) => i.oversize);
+  p(`Photos over 10 MB, shrunk before upload (originals untouched): ${big.length}${big.length ? " (" + big.map((b) => `Week ${b.week}/${b.path.join("/")}`).join("; ") + ")" : ""}`);
   p(`Published with a price: ${ok.length - noPrice.length}`);
   p(`Published with no price (Enquire for Price): ${noPrice.length}`);
   p(`Waiting as needs_review (only with --include-unnamed, or an unclear price): ${review.length}`);
@@ -66,8 +69,8 @@ async function main(): Promise<void> {
   const byReason = (r: string) => plan.excluded.filter((e) => e.reason === r);
   p(`Unnamed (no name in any folder level): ${byReason("unnamed").length}`);
   p(`Customer-looking folders: ${byReason("customer").length}`);
+  p(`Adverts and model posts (not stock): ${byReason("promo").length}`);
   p(`Duplicates of a photo in a newer week: ${byReason("duplicate").length}`);
-  p(`Over 10 MB (Cloudinary limit): ${byReason("too-large").length}`);
   p(`Edited folders ignored: ${plan.ignored.editedImages} image(s), ${plan.ignored.editedVideos} video(s)`);
   p(`Other videos ignored: ${plan.ignored.videos}`);
   p(`HEIC / unsupported files: ${plan.ignored.unsupported.length}`);
@@ -80,12 +83,22 @@ async function main(): Promise<void> {
     }
     return [...m];
   };
-  for (const [title, reason] of [["Unnamed folders", "unnamed"], ["Customer-looking folders", "customer"], ["Over 10 MB", "too-large"]] as const) {
+  for (const [title, reason] of [["Unnamed folders", "unnamed"], ["Customer-looking folders", "customer"], ["Adverts and model posts", "promo"]] as const) {
     const g = group(reason);
     if (g.length) {
       p("", `--- ${title} (${g.length}) ---`);
       for (const [k, n] of g) p(`  ${k} [${n} photo(s)]`);
     }
+  }
+  const dups = new Map<string, number>();
+  for (const e of byReason("duplicate")) {
+    const folder = e.where.split("/").slice(0, -1).join("/") || "(loose in week folder)";
+    const k = `Week ${e.week}/${folder}  =  copy of ${e.of ?? "?"}`;
+    dups.set(k, (dups.get(k) ?? 0) + 1);
+  }
+  if (dups.size) {
+    p("", `--- Duplicates (${dups.size} folder(s)): kept once, from the newer week ---`);
+    for (const [k, n] of dups) p(`  ${k} [${n} photo(s)]`);
   }
   if (plan.ignored.unsupported.length) {
     p("", "--- HEIC / unsupported ---");

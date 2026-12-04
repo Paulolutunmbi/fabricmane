@@ -17,6 +17,8 @@ import { requireEnv } from "./lib/config";
 import { configureCloudinary } from "./lib/cloudinary";
 import { uploadBuffer } from "./lib/cloudinary-buffer";
 import { downloadFile } from "./lib/drive";
+import { DEFAULT_MAX_BYTES } from "./lib/config";
+import { shrinkToLimit } from "./lib/shrink";
 import { buildPlan, describeShort, type PlanItem } from "./lib/bootstrap";
 import { Fabric } from "../src/lib/Fabric";
 import { nextFabricId } from "../src/lib/Counter";
@@ -55,7 +57,7 @@ async function main(): Promise<void> {
     const old = await Fabric.countDocuments({ type: { $ne: "customer_photo" }, batchKey: null });
     if (old > 0) throw new Error(`${old} old catalogue record(s) are still in the database. Run scripts/reset-catalog.ts first.`);
 
-    const plan = await buildPlan({ rootId, start: Number(flag("--start") ?? 48), count: Number(flag("--weeks") ?? 20), includeUnnamed: argv.includes("--include-unnamed") });
+    const plan = await buildPlan({ rootId, start: Number(flag("--start") ?? 48), count: Number(flag("--weeks") ?? 20), includeUnnamed: argv.includes("--include-unnamed"), skipWeeks: flag("--skip") ? flag("--skip")!.split(",").map(Number).filter(Boolean) : undefined });
     console.log(`Weeks (newest first): ${plan.chosen.join(", ")}\nPhotos to import: ${plan.items.length}`);
     if (DRY) return console.log("DRY RUN: nothing was downloaded or written.");
     if (plan.items.length === 0) throw new Error("Nothing to import.");
@@ -94,7 +96,7 @@ async function main(): Promise<void> {
             console.log(`  already in the database: ${where} -> ${existing.fabricId}`);
             return;
           }
-          const up = await uploadBuffer(buf, hash);
+          const up = await uploadBuffer(buf.length > DEFAULT_MAX_BYTES ? await shrinkToLimit(buf) : buf, hash);
           const d = it.desc;
           const fabricId = await nextFabricId();
           await Fabric.create({

@@ -6,7 +6,7 @@ interface Props {
   children: React.ReactNode;
   /** Accessible name for the scrolling region. */
   label: string;
-  /** Slow automatic movement (testimonials). Off for prefers-reduced-motion; always pausable. */
+  /** Slow automatic movement (testimonials). Off for prefers-reduced-motion; pauses while the mouse is over it and carries on when it leaves. */
   autoplay?: boolean;
   className?: string;
 }
@@ -33,7 +33,6 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
   const ref = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
-  const [playing, setPlaying] = useState(autoplay);
   const [reduced, setReduced] = useState(false);
   const holdRef = useRef(false); // hover / focus / touch currently pausing autoplay
   const resumeAtRef = useRef(0);
@@ -69,7 +68,7 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
   // Autoplay loop.
   useEffect(() => {
     const el = ref.current;
-    if (!autoplay || !playing || reduced || !el) return;
+    if (!autoplay || reduced || !el) return;
 
     let raf = 0;
     let last = 0;
@@ -123,7 +122,7 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [autoplay, playing, reduced]);
+  }, [autoplay, reduced]);
 
   /** One screen of cards, keeping one card of context (always at least one card). Phones: one card. */
   function scrollByPage(dir: 1 | -1) {
@@ -211,19 +210,6 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
       >
         <ArrowIcon dir="right" />
       </button>
-
-      {autoplay && !reduced && (
-        <div className="relative z-10 mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-           
-            className="rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:text-brand"
-          >
-            {playing ? "Pause movement" : "Play movement"}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

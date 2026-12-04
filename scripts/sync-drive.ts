@@ -27,6 +27,7 @@ import mongoose from "mongoose";
 import { DEFAULT_MAX_BYTES, requireEnv } from "./lib/config";
 import { configureCloudinary } from "./lib/cloudinary";
 import { uploadBuffer } from "./lib/cloudinary-buffer";
+import { shrinkToLimit } from "./lib/shrink";
 import { FOLDER_MIME, collectImages, downloadFile, listChildren, type DriveImage } from "./lib/drive";
 import { describePath } from "./lib/folderName";
 import { publishBatch } from "./lib/batches";
@@ -135,7 +136,6 @@ async function main(): Promise<void> {
           counts.alreadyKnown++;
           return;
         }
-        if (Number(img.size) > DEFAULT_MAX_BYTES) throw new Error("over the 10 MB Cloudinary limit");
         const buf = await downloadFile(img.id);
         if (buf.length === 0) throw new Error("empty file");
         const hash = sha256(buf);
@@ -165,7 +165,7 @@ async function main(): Promise<void> {
           return;
         }
 
-        const up = await uploadBuffer(buf, hash);
+        const up = await uploadBuffer(buf.length > DEFAULT_MAX_BYTES ? await shrinkToLimit(buf) : buf, hash);
         const image = {
           url: up.secure_url, publicId: up.public_id, width: up.width, height: up.height, format: up.format, bytes: up.bytes,
           originalFilename: img.name, originalPath: `${rootPath}/${where}`, contentHash: hash,

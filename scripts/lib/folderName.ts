@@ -32,6 +32,8 @@ const DEFAULT_UNIT = "5yards";
 const OVERRIDES: Record<string, Partial<Pick<ParsedFolder, "price" | "priceUnit">>> = {
   // Owner confirmed 2 Dec 2026: "99/5yards" means N99,000 for 5 yards.
   "Fri_ Timeless Embroidered Lace 99/5yards": { price: 99000, priceUnit: "5yards" },
+  // Owner confirmed 4 Dec 2026: "N156/5 yards" means N156,000 for 5 yards.
+  "Thur_Etherelle Bloom Lace N156/5 yards": { price: 156000, priceUnit: "5yards" },
 };
 
 const WRAPPER = /-\d{8}T\d{6}Z-\d+-\d+$/i; // Google Drive zip ending (harmless for normal Drive folders)

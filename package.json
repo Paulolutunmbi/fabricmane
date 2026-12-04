@@ -29,7 +29,8 @@
     "reset:dry": "tsx scripts/reset-catalog.ts --dry-run",
     "reset:catalog": "tsx scripts/reset-catalog.ts",
     "bootstrap:dry": "tsx scripts/bootstrap-import.ts --dry-run",
-    "bootstrap": "tsx scripts/bootstrap-import.ts"
+    "bootstrap": "tsx scripts/bootstrap-import.ts",
+    "refresh:site": "tsx scripts/refresh-site.ts"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
@@ -41,6 +42,7 @@
     "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -16,7 +16,7 @@ import { CUSTOMER_WORDS } from "./driveTree";
 import { describePath, type FileDescription } from "./folderName";
 
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
-const WEEK = /^week\s*0?(\d+)$/i;
+const WEEK = /^week\s*0?(\d+)\b/i; // same rule as the weekly sync: "Week 33 (Aug 10-16)" is week 33
 const DAY_ONLY = /^(?:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)s?$/i;
 
 export interface PlanOptions {
@@ -24,7 +24,11 @@ export interface PlanOptions {
   start: number; // newest week to consider (48)
   count: number; // how many weeks to import (20)
   includeUnnamed: boolean;
+  skipWeeks?: number[]; // weeks the owner chose to leave out (default: DEFAULT_SKIP_WEEKS)
 }
+
+/** Week 26 only holds 2 usable photos: left out on the owner's word (4 Dec 2026), so an older week takes its place. */
+export const DEFAULT_SKIP_WEEKS = [26];
 
 export interface PlanItem {
   week: number;
@@ -34,6 +38,7 @@ export interface PlanItem {
   size: number;
   path: string[]; // folders below the week folder
   desc: FileDescription;
+  oversize: boolean; // over Cloudinary's 10 MB limit: shrunk before upload (scripts/lib/shrink.ts)
   kind: "ok" | "review"; // review = no name or an unclear price: imported (only with includeUnnamed) as needs_review
   inheritedFrom?: string; // the same photo sits in a named folder elsewhere: its details were used
 }
@@ -41,7 +46,8 @@ export interface PlanItem {
 export interface Excluded {
   week: number;
   where: string;
-  reason: "unnamed" | "customer" | "duplicate" | "too-large";
+  reason: "unnamed" | "customer" | "promo" | "duplicate" | "too-large";
+  of?: string; // duplicates: the newer folder that already holds the same photo
 }
 
 export interface Plan {
@@ -64,6 +70,9 @@ interface Node {
 }
 
 const isEditedPath = (p: string[]) => p.some((x) => /edited/i.test(x));
+// Posts that are adverts or model photos, not stock: "Wear Fabrics with a Difference", "Our Model today ... tag ... on instagram".
+const PROMO_WORDS = /\b(?:our model|model today|on instagram|we offer|shop with us|wear fabrics|follow us|dm us|personali[sz]ed services)\b/i;
+const isPromoPath = (p: string[]) => p.some((x) => PROMO_WORDS.test(x));
 const isCustomerPath = (p: string[]) => p.some((x) => !DAY_ONLY.test(x.trim()) && CUSTOMER_WORDS.test(x));
 
 export const describeShort = (d: FileDescription) =>
@@ -81,15 +90,15 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
   console.error(`Reading "${info.name}" ...`);
 
   const top = await drive.listChildrenOfMany([opts.rootId]);
-  const weekIds = new Map<number, string>();
+  const weekIds = new Map<number, string[]>(); // a week number can have more than one folder
   for (const f of top) {
     const m = WEEK.exec(f.name.trim());
-    if (m && f.mimeType === FOLDER_MIME) weekIds.set(Number(m[1]), f.id);
+    if (m && f.mimeType === FOLDER_MIME) weekIds.set(Number(m[1]), [...(weekIds.get(Number(m[1])) ?? []), f.id]);
   }
 
   const nodes = new Map<string, Node>();
   const kids = new Map<string, string[]>();
-  let frontier = [...weekIds.values()];
+  let frontier = [...weekIds.values()].flat();
   for (let depth = 0; frontier.length > 0 && depth < 7; depth++) {
     const files = await drive.listChildrenOfMany(frontier);
     const wanted = new Set(frontier);
@@ -113,6 +122,7 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
     desc: FileDescription;
     edited: boolean;
     customer: boolean;
+    promo: boolean;
   }
   const raws: Raw[] = [];
   const videoRows: { week: number; edited: boolean }[] = [];
@@ -120,11 +130,12 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
   const walk = (folderId: string, week: number, path: string[]) => {
     const edited = isEditedPath(path);
     const customer = isCustomerPath(path);
+    const promo = isPromoPath(path);
     const desc = describePath(path);
     for (const id of kids.get(folderId) ?? []) {
       const n = nodes.get(id) as Node;
       if (n.mime === FOLDER_MIME) continue;
-      if (IMAGE_MIMES.has(n.mime)) raws.push({ week, node: n, path, desc, edited, customer });
+      if (IMAGE_MIMES.has(n.mime)) raws.push({ week, node: n, path, desc, edited, customer, promo });
       else if (n.mime.startsWith("video/")) videoRows.push({ week, edited });
       else if (!/\.ds_store$|^thumbs\.db$|^desktop\.ini$/i.test(n.name)) {
         unsupportedRows.push({ week, text: `Week ${week}/${[...path, n.name].join("/")} (${n.mime})` });
@@ -135,12 +146,12 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
       if (n.mime === FOLDER_MIME) walk(n.id, week, [...path, n.name]);
     }
   };
-  for (const [w, id] of weekIds) walk(id, w, []);
+  for (const [w, ids] of weekIds) for (const id of ids) walk(id, w, []);
 
   // ---- the same photo already sits in a NAMED folder somewhere else? Then its name and price can be used. ----
   const namedByMd5 = new Map<string, Raw>();
   for (const r of raws) {
-    if (r.edited || r.customer || !r.desc.name || !r.node.md5) continue;
+    if (r.edited || r.customer || r.promo || !r.desc.name || !r.node.md5) continue;
     const old = namedByMd5.get(r.node.md5);
     if (!old || r.week > old.week) namedByMd5.set(r.node.md5, r);
   }
@@ -150,10 +161,15 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
   const chosen: number[] = [];
   const skippedWeeks: { week: number; reason: string }[] = [];
   const noFolder: number[] = [];
-  const seenMd5 = new Set<string>();
+  const seenMd5 = new Map<string, string>(); // md5 -> where the kept copy is
   const folderRows = new Map<string, { week: number; path: string; photos: number; result: string }>();
 
+  const skip = new Set(opts.skipWeeks ?? DEFAULT_SKIP_WEEKS);
   for (let w = opts.start; w >= 1 && chosen.length < opts.count; w--) {
+    if (skip.has(w)) {
+      skippedWeeks.push({ week: w, reason: "left out by the owner" });
+      continue;
+    }
     if (!weekIds.has(w)) {
       noFolder.push(w);
       continue;
@@ -166,8 +182,8 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
         weekExcluded.push({ week: w, where, reason: "customer" });
         continue;
       }
-      if (r.node.size > DEFAULT_MAX_BYTES) {
-        weekExcluded.push({ week: w, where, reason: "too-large" });
+      if (r.promo) {
+        weekExcluded.push({ week: w, where, reason: "promo" });
         continue;
       }
       let desc = r.desc;
@@ -186,16 +202,16 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
         continue;
       }
       if (r.node.md5 && seenMd5.has(r.node.md5)) {
-        weekExcluded.push({ week: w, where, reason: "duplicate" });
+        weekExcluded.push({ week: w, where, reason: "duplicate", of: seenMd5.get(r.node.md5) });
         continue;
       }
-      weekItems.push({ week: w, id: r.node.id, name: r.node.name, md5: r.node.md5, size: r.node.size, path: r.path, desc, kind, inheritedFrom });
+      weekItems.push({ week: w, id: r.node.id, name: r.node.name, md5: r.node.md5, size: r.node.size, path: r.path, desc, kind, inheritedFrom, oversize: r.node.size > DEFAULT_MAX_BYTES });
     }
     if (weekItems.length === 0) {
       skippedWeeks.push({ week: w, reason: raws.some((x) => x.week === w && !x.edited) ? "no importable photo (all unnamed, customer or duplicate)" : "no photos" });
       continue;
     }
-    for (const it of weekItems) if (it.md5) seenMd5.add(it.md5);
+    for (const it of weekItems) if (it.md5) seenMd5.set(it.md5, `Week ${it.week}/${it.path.join("/")}`);
     chosen.push(w);
     items.push(...weekItems);
     excluded.push(...weekExcluded);
