@@ -57,7 +57,7 @@ async function main(): Promise<void> {
     const old = await Fabric.countDocuments({ type: { $ne: "customer_photo" }, batchKey: null });
     if (old > 0) throw new Error(`${old} old catalogue record(s) are still in the database. Run scripts/reset-catalog.ts first.`);
 
-    const plan = await buildPlan({ rootId, start: Number(flag("--start") ?? 48), count: Number(flag("--weeks") ?? 20), includeUnnamed: argv.includes("--include-unnamed"), skipWeeks: flag("--skip") ? flag("--skip")!.split(",").map(Number).filter(Boolean) : undefined });
+    const plan = await buildPlan({ rootId, start: Number(flag("--start") ?? 48), count: Number(flag("--weeks") ?? 20), includeUnnamed: argv.includes("--include-unnamed"), skipWeeks: flag("--skip") ? flag("--skip")!.split(",").map(Number).filter(Boolean) : undefined, lookAlikes: !argv.includes("--no-look-alikes") });
     console.log(`Weeks (newest first): ${plan.chosen.join(", ")}\nPhotos to import: ${plan.items.length}`);
     if (DRY) return console.log("DRY RUN: nothing was downloaded or written.");
     if (plan.items.length === 0) throw new Error("Nothing to import.");

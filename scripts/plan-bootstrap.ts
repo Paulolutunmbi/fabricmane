@@ -3,6 +3,8 @@
  *   npx tsx scripts/plan-bootstrap.ts
  *   npx tsx scripts/plan-bootstrap.ts --include-unnamed     (unnamed photos would come in as needs_review)
  *   npx tsx scripts/plan-bootstrap.ts --start 48 --weeks 20 --folder <folderId>
+ *   npx tsx scripts/plan-bootstrap.ts --no-look-alikes      (skip the look-alike check: no photo downloads)
+ * The look-alike check downloads every candidate photo once (cached in node_modules/.cache), so the first run is slower.
  * Uses DRIVE_BOOTSTRAP_FOLDER_ID from .env.local. Prints the summary and saves the full report (every folder and
  * what it would become) to reports/bootstrap-plan.txt.
  */
@@ -28,6 +30,7 @@ async function main(): Promise<void> {
     count: Number(flag("--weeks") ?? 20),
     includeUnnamed: argv.includes("--include-unnamed"),
     skipWeeks: flag("--skip") ? flag("--skip")!.split(",").map(Number).filter(Boolean) : undefined,
+    lookAlikes: !argv.includes("--no-look-alikes"),
   });
 
   const out: string[] = [];
@@ -70,7 +73,8 @@ async function main(): Promise<void> {
   p(`Unnamed (no name in any folder level): ${byReason("unnamed").length}`);
   p(`Customer-looking folders: ${byReason("customer").length}`);
   p(`Adverts and model posts (not stock): ${byReason("promo").length}`);
-  p(`Duplicates of a photo in a newer week: ${byReason("duplicate").length}`);
+  const lookAlikes = byReason("duplicate").filter((e) => e.lookAlike).length;
+  p(`Duplicates of a photo in a newer week: ${byReason("duplicate").length} (${byReason("duplicate").length - lookAlikes} identical files, ${lookAlikes} look-alikes: same photo saved again)`);
   p(`Edited folders ignored: ${plan.ignored.editedImages} image(s), ${plan.ignored.editedVideos} video(s)`);
   p(`Other videos ignored: ${plan.ignored.videos}`);
   p(`HEIC / unsupported files: ${plan.ignored.unsupported.length}`);
@@ -93,7 +97,7 @@ async function main(): Promise<void> {
   const dups = new Map<string, number>();
   for (const e of byReason("duplicate")) {
     const folder = e.where.split("/").slice(0, -1).join("/") || "(loose in week folder)";
-    const k = `Week ${e.week}/${folder}  =  copy of ${e.of ?? "?"}`;
+    const k = `Week ${e.week}/${folder}  =  ${e.lookAlike ? "look-alike of" : "copy of"} ${e.of ?? "?"}`;
     dups.set(k, (dups.get(k) ?? 0) + 1);
   }
   if (dups.size) {

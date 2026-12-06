@@ -8,12 +8,37 @@
  *  - folders with "edited" in the name (logo-branded copies and edited videos) are ignored completely;
  *  - videos, HEIC and other non-images are ignored; customer-photo folders are never imported;
  *  - a photo with no usable name is not imported (listed), unless includeUnnamed is on (then it waits as needs_review);
- *  - the same photo (same Drive md5) in two weeks is imported once, from the newest week.
+ *  - the same photo (same Drive md5) in two weeks is imported once, from the newest week;
+ *  - a look-alike (the same photo saved again: recompressed, resized, re-posted) is also imported once, from the newest
+ *    week (scripts/lib/phash.ts). This downloads the photos, so the only write is a signature cache in node_modules/.cache.
  */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { DEFAULT_MAX_BYTES } from "./config";
-import { FOLDER_MIME, getFileInfo, listChildrenOfMany, type DriveFile } from "./drive";
+import { FOLDER_MIME, downloadFile, getFileInfo, listChildrenOfMany, type DriveFile } from "./drive";
 import { CUSTOMER_WORDS } from "./driveTree";
 import { describePath, type FileDescription } from "./folderName";
+import { lookAlike, signatureOf, type Signature } from "./phash";
+
+const SIGNATURE_CACHE = "node_modules/.cache/fabricmane-signatures.json";
+const SIGNATURE_WORKERS = 6;
+
+function loadSignatureCache(): Map<string, Signature> {
+  try {
+    return new Map(Object.entries(JSON.parse(readFileSync(SIGNATURE_CACHE, "utf8")) as Record<string, Signature>));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSignatureCache(cache: Map<string, Signature>): void {
+  try {
+    mkdirSync(dirname(SIGNATURE_CACHE), { recursive: true });
+    writeFileSync(SIGNATURE_CACHE, JSON.stringify(Object.fromEntries(cache)));
+  } catch {
+    // a cache is only a speed-up
+  }
+}
 
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const WEEK = /^week\s*0?(\d+)\b/i; // same rule as the weekly sync: "Week 33 (Aug 10-16)" is week 33
@@ -25,6 +50,7 @@ export interface PlanOptions {
   count: number; // how many weeks to import (20)
   includeUnnamed: boolean;
   skipWeeks?: number[]; // weeks the owner chose to leave out (default: DEFAULT_SKIP_WEEKS)
+  lookAlikes?: boolean; // drop look-alike copies of a photo already kept (default: on when the Drive API can download)
 }
 
 /** Week 26 only holds 2 usable photos: left out on the owner's word (4 Dec 2026), so an older week takes its place. */
@@ -47,7 +73,8 @@ export interface Excluded {
   week: number;
   where: string;
   reason: "unnamed" | "customer" | "promo" | "duplicate" | "too-large";
-  of?: string; // duplicates: the newer folder that already holds the same photo
+  of?: string; // duplicates: the kept folder that already holds the same photo ("Week W/path")
+  lookAlike?: boolean; // duplicates: the same picture saved again (different file), not an identical file
 }
 
 export interface Plan {
@@ -78,13 +105,19 @@ const isCustomerPath = (p: string[]) => p.some((x) => !DAY_ONLY.test(x.trim()) &
 export const describeShort = (d: FileDescription) =>
   `${d.name || "(no name)"} | ${d.price != null ? `N${d.price.toLocaleString("en-US")} ${d.priceUnit ?? ""}`.trim() : "Enquire for Price"} | ${d.category || "no category"}${d.flags.length ? ` | ${d.flags.join(",")}` : ""}`;
 
-/** The two Drive calls the plan needs; a test can pass a fake instead of the real Drive. */
+/** The Drive calls the plan needs; a test can pass a fake instead of the real Drive. */
 export interface DriveApi {
   getFileInfo: (id: string) => Promise<{ id: string; name: string; mimeType: string }>;
   listChildrenOfMany: (ids: string[]) => Promise<DriveFile[]>;
+  downloadFile?: (id: string) => Promise<Buffer>; // needed for the look-alike check
 }
 
-export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileInfo, listChildrenOfMany }): Promise<Plan> {
+export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileInfo, listChildrenOfMany, downloadFile }): Promise<Plan> {
+  const download = drive.downloadFile;
+  const useLookAlikes = (opts.lookAlikes ?? true) && download !== undefined;
+  const sigCache = useLookAlikes ? loadSignatureCache() : new Map<string, Signature>();
+  const kept: { sig: Signature; md5: string; where: string }[] = []; // signatures of every photo kept so far
+
   const info = await drive.getFileInfo(opts.rootId);
   if (info.mimeType !== FOLDER_MIME) throw new Error(`"${info.name}" is not a folder`);
   console.error(`Reading "${info.name}" ...`);
@@ -207,6 +240,46 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
       }
       weekItems.push({ week: w, id: r.node.id, name: r.node.name, md5: r.node.md5, size: r.node.size, path: r.path, desc, kind, inheritedFrom, oversize: r.node.size > DEFAULT_MAX_BYTES });
     }
+    if (useLookAlikes && download && weekItems.length > 0) {
+      console.error(`Week ${w}: comparing ${weekItems.length} photo(s) by look ...`);
+      const sigs = new Array<Signature | null>(weekItems.length).fill(null);
+      let cursor = 0;
+      await Promise.all(
+        Array.from({ length: SIGNATURE_WORKERS }, async () => {
+          while (cursor < weekItems.length) {
+            const i = cursor++;
+            const it = weekItems[i];
+            const key = `${it.id}:${it.md5}`;
+            try {
+              let sig = sigCache.get(key);
+              if (!sig) {
+                sig = await signatureOf(await download(it.id));
+                sigCache.set(key, sig);
+              }
+              sigs[i] = sig;
+            } catch (err) {
+              console.error(`  could not compare Week ${w}/${[...it.path, it.name].join("/")} (kept): ${err instanceof Error ? err.message : String(err)}`);
+            }
+          }
+        }),
+      );
+      // Compared in folder order, so the first copy inside a week is the one kept.
+      const stay: PlanItem[] = [];
+      weekItems.forEach((it, i) => {
+        const sig = sigs[i];
+        const here = `Week ${w}/${it.path.join("/")}`;
+        if (!sig) return void stay.push(it);
+        const twin = kept.find((k) => lookAlike(k.sig, sig));
+        if (twin) {
+          const identical = !!it.md5 && it.md5 === twin.md5;
+          weekExcluded.push({ week: w, where: [...it.path, it.name].join("/"), reason: "duplicate", of: twin.where, lookAlike: !identical });
+          return;
+        }
+        kept.push({ sig, md5: it.md5, where: here });
+        stay.push(it);
+      });
+      weekItems.splice(0, weekItems.length, ...stay);
+    }
     if (weekItems.length === 0) {
       skippedWeeks.push({ week: w, reason: raws.some((x) => x.week === w && !x.edited) ? "no importable photo (all unnamed, customer or duplicate)" : "no photos" });
       continue;
@@ -222,6 +295,8 @@ export async function buildPlan(opts: PlanOptions, drive: DriveApi = { getFileIn
       folderRows.set(key, row);
     }
   }
+
+  if (useLookAlikes) saveSignatureCache(sigCache);
 
   // Ignored files are only counted for the chosen weeks, so the report talks about what is actually in the window.
   const chosenSet = new Set(chosen);
