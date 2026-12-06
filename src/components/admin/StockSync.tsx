@@ -51,6 +51,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState({ minImages: "5", minRatio: "30", keepBatches: "3" });
   const [tick, setTick] = useState(0);
+  const [confirmClear, setConfirmClear] = useState(false); // "Clear" asks once more before the log is emptied
   const [watchLeft, setWatchLeft] = useState(0); // after Sync now / Test run: re-check every 10 s, up to 3 minutes
   const startedAt = useRef(0);
 
@@ -195,7 +196,9 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
                 <p className="text-sm text-muted">If no new stock is coming on a Tuesday, turn that week on. The site keeps its current stock. The weeks are the &ldquo;Week&rdquo; folders in your Drive.</p>
                 {status.weeks.map((w) => holdRow(w.key, w.label, w.held))}
                 {status.weeksNote && <p className="mt-1 text-xs text-muted">{status.weeksNote}</p>}
-                {s.holdWeeks.filter((k) => !status.weeks.some((w) => w.key === k)).map((k) => holdRow(k, `${k} (no longer listed)`, true))}
+                {s.holdWeeks
+                  .filter((k) => !status.weeks.some((w) => w.key === k) && !status.fetchedWeeks.includes(k))
+                  .map((k) => holdRow(k, `${k} (no longer listed)`, true))}
               </section>
 
               <section className="border-b border-line py-4">
@@ -224,7 +227,18 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
               </section>
 
               <section className="py-4">
-                <h3 className="text-base">Recent runs</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base">Recent runs</h3>
+                  {status.logs.length > 0 &&
+                    (confirmClear ? (
+                      <div className="flex gap-1">
+                        <button type="button" disabled={!!busy} onClick={() => { setConfirmClear(false); call("clear", "/api/admin/sync/logs", { method: "DELETE" }); }} className="h-11 rounded-full bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">{busy === "clear" ? "Clearing..." : "Yes, clear"}</button>
+                        <button type="button" onClick={() => setConfirmClear(false)} className="h-11 rounded-full px-3 text-sm font-bold text-muted hover:text-brand">Cancel</button>
+                      </div>
+                    ) : (
+                      <button type="button" disabled={!!busy} onClick={() => setConfirmClear(true)} className="h-11 rounded-full px-3 text-sm font-bold text-muted hover:text-brand disabled:opacity-50">Clear</button>
+                    ))}
+                </div>
                 {status.logs.length === 0 && <p className="mt-1 text-sm text-muted">No runs yet.</p>}
                 <ul className="mt-1 divide-y divide-line">
                   {status.logs.map((l, i) => {

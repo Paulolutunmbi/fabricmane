@@ -17,6 +17,7 @@ export interface SyncStatus {
   settings: { requireApproval: boolean; minImages: number; minRatio: number; keepBatches: number; holdWeeks: string[] };
   weeks: { key: string; label: string; held: boolean }[]; // upcoming "Week N" folders found in Drive (from their titles)
   weeksNote: string; // why the list is empty, if it is
+  fetchedWeeks: string[]; // weeks that already have a batch (any status): never offered for a hold
   staged: null | {
     key: string;
     createdAt: string;
@@ -34,8 +35,11 @@ export interface SyncStatus {
   runConfigured: boolean;
 }
 
-/** The week numbers come from the Drive folder TITLES ("Week 49"), never from the calendar. Past weeks are not listed. */
-async function driveWeeks(): Promise<{ weeks: { key: string; label: string }[]; note: string }> {
+/**
+ * The week numbers come from the Drive folder TITLES ("Week 49"), never from the calendar. Past weeks are not listed,
+ * and neither is a week already fetched (it has a batch in any status), so only weeks still to come can be held.
+ */
+async function driveWeeks(fetched: Set<string>): Promise<{ weeks: { key: string; label: string }[]; note: string }> {
   const root = process.env.DRIVE_ROOT_FOLDER_ID;
   if (!root || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
     return { weeks: [], note: "Add GOOGLE_SERVICE_ACCOUNT_JSON and DRIVE_ROOT_FOLDER_ID in Vercel to list your Drive weeks here." };
@@ -47,8 +51,11 @@ async function driveWeeks(): Promise<{ weeks: { key: string; label: string }[]; 
       const n = Number(/^week\s*0?(\d+)\b/i.exec(f.name)?.[1]);
       if (f.mimeType === FOLDER_MIME && n > 0) numbers.add(n);
     }
-    const weeks = [...numbers].filter((n) => n >= current).sort((a, b) => a - b).map((n) => ({ key: `${year}-W${n}`, label: `Week ${n}` }));
-    return { weeks, note: weeks.length ? "" : "No upcoming Week folders found in Drive." };
+    const weeks = [...numbers]
+      .filter((n) => n >= current && !fetched.has(`${year}-W${n}`))
+      .sort((a, b) => a - b)
+      .map((n) => ({ key: `${year}-W${n}`, label: `Week ${n}` }));
+    return { weeks, note: weeks.length ? "" : "No upcoming Week folders to fetch in Drive." };
   } catch {
     return { weeks: [], note: "Could not read the Drive folders right now." };
   }
@@ -59,6 +66,7 @@ const thumb = (url: string) => (url.includes("/upload/") ? url.replace("/upload/
 export async function getSyncStatus(): Promise<SyncStatus> {
   await connectDb();
   const settings = await loadSyncSettings();
+  const fetchedWeeks = (await SyncBatch.distinct("weekKey")) as string[]; // any status: staged, live, archived, purged
 
   const [stagedDoc, activeDocs, batchDocs, purgedDocs, logDocs, drive] = await Promise.all([
     SyncBatch.findOne({ status: "staged" }).sort({ createdAt: -1 }).lean(),
@@ -66,7 +74,7 @@ export async function getSyncStatus(): Promise<SyncStatus> {
     SyncBatch.find({ status: { $ne: "purged" } }).sort({ year: -1, week: -1, version: -1 }).limit(60).lean(),
     SyncBatch.find({ status: "purged" }).sort({ purgedAt: -1 }).limit(6).lean(),
     SyncLog.find().sort({ at: -1 }).limit(10).lean(),
-    driveWeeks(),
+    driveWeeks(new Set(fetchedWeeks)),
   ]);
 
   // Fabric and image counts per batch, from the fabric records themselves.
@@ -110,6 +118,7 @@ export async function getSyncStatus(): Promise<SyncStatus> {
     settings: { requireApproval: settings.requireApproval, minImages: settings.minImages, minRatio: settings.minRatio, keepBatches: settings.keepBatches, holdWeeks: settings.holdWeeks },
     weeks: drive.weeks.map((w) => ({ ...w, held: settings.holdWeeks.includes(w.key) })),
     weeksNote: drive.note,
+    fetchedWeeks,
     staged,
     batches: batchDocs.map((b) => ({
       key: b.key,
@@ -179,6 +188,18 @@ export async function dispatchSync(dryRun: boolean): Promise<{ ok: boolean; mess
     return { ok: true, message: dryRun ? "Test run started. It changes nothing. Check the Actions tab on GitHub for the report." : "Sync started. This page checks for the result by itself and shows it here and under Recent runs (about a minute or two)." };
   } catch {
     return { ok: false, message: "Could not reach GitHub. Please try again." };
+  }
+}
+
+/** Empties the "Recent runs" list: deletes the SyncLog documents only (batches, settings and fabrics are untouched). */
+export async function clearSyncLogs(): Promise<{ ok: boolean; message: string }> {
+  try {
+    await connectDb();
+    const r = await SyncLog.deleteMany({});
+    return { ok: true, message: `Cleared ${r.deletedCount} log line(s).` };
+  } catch (err) {
+    console.error("clear logs failed:", err instanceof Error ? err.message : "error");
+    return { ok: false, message: "The log could not be cleared. Please try again." };
   }
 }
 
