@@ -2,7 +2,7 @@
 
 Work in order. Tick each box when done and lint + build pass. Stop at each STOP and wait for approval.
 Deadline: Original date Friday, October 16, 2026 has passed. New date to be confirmed. Priority if time runs short: secure catalogue + core CRUD + WhatsApp enquiry > AI extras.
-Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
+Last updated: 6 Dec 2026 (catalogue reset and history import done; see the section before Phase 5).
 
 ## Phase 0 — Foundation
 - [x] Inspect existing project and the real image folder; report findings (do not move files)
@@ -51,6 +51,19 @@ Last updated: 28 Oct 2026 (storefront built; waiting for owner review).
 - [ ] Seed the 13 categories into the Category collection (`scripts/seed-categories.ts`, dry run first, needs owner OK)
 - [ ] Vercel: env vars, add admin.fabricmane.com, DNS record
 - STOP: review
+
+## Catalogue reset and history import (4-6 Dec 2026)
+- [x] Look-alike duplicates in the history import (`scripts/lib/phash.ts`)
+- [x] Newest first everywhere; covers = newest fabric of the category; All fabrics shuffle removed
+- [x] Admin Stock page: run counts, batches by week, "Removed recently", Clear log, fetched weeks hidden from holds; `scripts/publish-batch.ts`
+- [x] Backup `backups/2026-12-06T18-53-01-895Z`, then reset (1,059 fabrics and images deleted; 16 customer photos kept as CP-0001..0016)
+- [x] History import: 883 of 884 photos in 20 weeks (2 resized, 3 look-alikes and 19 identical copies left out)
+- [x] Week 49 synced (40 new) and published; removed 2026-W17.1 (49 fabrics, 49 images); 874 published fabrics in 20 live weeks
+- [x] `scripts/verify-catalogue.ts`: all checks pass except 1 stray Cloudinary image (see below)
+- [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout) and 1 stray Cloudinary image `e89f18fb90deb6bc619b6050`: add the photo by hand or delete the stray image (owner's call). Do not re-run bootstrap-import.
+- [ ] Switch the weekly sync to the new year-folder layout; re-enable the GitHub workflow
+- [ ] Landing-page photos (waiting for Drive access)
+- [ ] Upgrade Next.js (16.4.3 has a known advisory)
 
 ## Phase 5 — Delivery
 - [x] Repo cleanup: untracked generated reports and `manifest.json`, removed old root scripts, dropped unused `mongodb` dependency

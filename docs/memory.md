@@ -10,8 +10,9 @@ Update this file after every task. Keep it short and current.
 - **Colours (28 Oct 2026):** logo red #E32F2D on white is the only accent. No gold, beige or warm-neutral accents.
 - **Logos:** in `public/logos/` (logo, favicon, social). See `design.md` for paths.
 - **Categories (28 Oct 2026):** one top-level section called "Fabrics" (never "General"); no Men/Ladies tabs and no audience field. 13 material categories: Lace, Velvet, Brocade & Damask, Mesh, Wax, Wool, Organza, Silk, Cashmere, Head-tie, Chiffon, Jacquard, Cotton. Rules live in `src/lib/taxonomy.ts` (first match wins). `category` holds the slug. Men's fabrics keep their full names inside their material category and are found by searching "men". Fabrics with no category word (105) stay uncategorised but published. Do not add Appliqué, Embroidered & Beaded or Italian Stock.
-- **Customer photos:** 16 records (FB-000194..000210 except FB-000197) have `type: "customer_photo"`. Published, but never part of the catalogue, counts or filters. Used for a separate testimonials section. Never delete them.
-- Every fabric has a permanent ID (`FB-000123`) and URL `/f/FB-000123`.
+- **Customer photos:** 16 records, `CP-0001` to `CP-0016` (renumbered from FB-000194..000210 in the 6 Dec 2026 reset), `type: "customer_photo"`. Published, but never part of the catalogue, counts or filters. Used for the testimonials section.
+- Every fabric has a permanent ID (`FB-000123`) and URL `/f/FB-000123`. IDs restarted at FB-000001 on 6 Dec 2026; they are never reused and rise with every import, so the highest ID is the newest fabric. Default sort everywhere = newest first; a category's cover = its newest fabric (`CATEGORY_COVERS` is empty).
+- **Weekly stock (6 Dec 2026):** one SyncBatch per Drive week ("2026-W49.1"); Weeks kept = 20; publishing a new week retires the oldest (fabrics archived, Cloudinary images deleted). Only the newest week is `newArrival`. "Ask me first" is on.
 - Imported images start as `needs_review`. Unnamed ones stay in review.
 - Single owner account (env credentials only). AI bulk/destructive writes require owner confirmation in code.
 - Local originals stay in `assets-local/` and are never pushed to GitHub.
@@ -24,7 +25,16 @@ Update this file after every task. Keep it short and current.
 ## Still needed from owner
 - Approved categories (a clean list by fabric type, not weekday), domain, admin credentials, production hosting account, a new delivery date (16 Oct 2026 has passed).
 
-## Progress (as of 28 Oct 2026)
+## Catalogue reset and history import (6 Dec 2026)
+- Backup before the reset: `backups/2026-12-06T18-53-01-895Z` (JSON of every catalogue collection; git-ignored; the only copy: keep it).
+- Reset: 1,059 old fabric records and their 1,059 Cloudinary images deleted, 26 old batches and 6 sync logs deleted; 16 customer photos kept (CP-0001..0016); counter reset.
+- History import from the Drive "2026" folder: weeks 48, 47, 45, 44, 43, 38, 37, 36, 35, 34, 33, 32, 31, 30, 27, 23, 22, 20, 19, 17 (26 left out on purpose). Planned 884 photos; **883 imported**, 2 resized (over 10 MB); not imported: 32 unnamed, 19 identical duplicates, 3 look-alikes (same photo saved again, `scripts/lib/phash.ts`).
+- 1 photo failed (Cloudinary timeout on a bad connection): Week 44 "Exquisite 3D rhinestone embroidery_N179000/5yards" `e1497cf0-...png`. Its upload probably reached Cloudinary anyway: one image `fabricmane/fabrics/e89f18fb90deb6bc619b6050` has no record. Do NOT re-run `bootstrap-import.ts` to fix it (it would give that photo the highest ID and move newArrival back to Week 48); add it by hand or delete the stray image.
+- Week 49 sync: 40 new fabrics (3 more were the same files as older weeks), published with `scripts/publish-batch.ts`; it removed exactly `2026-W17.1` (49 fabrics, 49 images).
+- Result (`scripts/verify-catalogue.ts`): 874 published fabrics in 20 live weeks (19, 20, 22, 23, 27, 30-38, 43-45, 47-49), newest FB-000924. Lace 285, no category 188, Velvet 94, Mesh 73, Wool 58, Wax 43, Organza 42, Brocade & Damask 40, Silk 22, Cotton 18, Chiffon 9, Cashmere 2.
+- The admin Stock page shows run counts, batches by week ("Weeks on the site: N of 20"), "Removed recently", and a Clear log button; weeks already fetched are no longer offered for a hold.
+
+## Progress (as of 28 Oct 2026, before the reset: numbers below are history)
 - Done: importer; full import (1087 records) plus 2 repaired uploads (FB-001088, FB-001089); price basis saved for every price; customer photos tagged; catalogue published.
 - Database now: 1089 records. Published fabrics 1041, published customer photos 16, `needs_review` 32 (fabrics with no name, from `drive-download-*/Fri_`, `Wed_`, etc. folders).
 - All image URLs are on res.cloudinary.com. No duplicate IDs or content hashes. Counter = 1089.
@@ -40,7 +50,8 @@ Update this file after every task. Keep it short and current.
 - Storefront soft 404: an unknown category or invalid fabric ID shows the not-found page (noindex) but returns HTTP 200 (`dynamicParams` is not allowed with Cache Components).
 - `NEXT_PUBLIC_SITE_URL` is `http://localhost:3000` locally; WhatsApp links show it until the real domain is set.
 - Run `next build`/`dev`/`start` from the lowercase folder `C:\Users\USER\Coding\fabricmane` (path casing otherwise breaks React; see Claude memory).
-- Security: `next` 16.4.0 has critical advisories; upgrade to 16.4.3 (in progress, separate commit).
+- Security: `next` 16.4.3 is installed, and Next now reports a known advisory for it (the first `npm run build` stops with SecurityFatalError, and a retry builds). Upgrade in a separate commit after the owner's OK.
+- Still open after the reset: switch the weekly sync to the new year-folder layout, re-enable the GitHub workflow, landing-page photos (no Drive access yet).
 - 32 unnamed fabrics need names (admin review queue).
 - `fabric-metadata.json` was generated on the old laptop. The staging copy here lacks 21 photos from three long-path folders, so do NOT regenerate it here without them (it would drop those entries).
 - Planned index `{ type, status, category }` is not created yet.

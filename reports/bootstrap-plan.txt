@@ -2,21 +2,21 @@ PLAN for "2026" (nothing was changed anywhere)
 Weeks to import (20, newest first): 48, 47, 45, 44, 43, 38, 37, 36, 35, 34, 33, 32, 31, 30, 27, 23, 22, 20, 19, 17
 Skipped weeks: 46 (no photos); 42 (no photos); 26 (left out by the owner); 24 (no photos); 21 (no importable photo (all unnamed, customer or duplicate))
 Week numbers with no folder: 41, 40, 39, 29, 28, 25, 18
-Photos to import: 887   Total size: 256.8 MB
+Photos to import: 884   Total size: 255.1 MB
 
 week | photos | size
   48 |     43 | 15.5 MB
   47 |     30 | 10.4 MB
   45 |     48 | 10.0 MB
-  44 |     75 | 85.1 MB
-  43 |     22 | 8.3 MB
+  44 |     74 | 84.6 MB
+  43 |     21 | 7.3 MB
   38 |     40 | 8.1 MB
   37 |     35 | 6.6 MB
   36 |     36 | 7.0 MB
   35 |     43 | 7.8 MB
   34 |     52 | 10.0 MB
   33 |     48 | 9.3 MB
-  32 |     46 | 8.7 MB
+  32 |     45 | 8.5 MB
   31 |     40 | 7.4 MB
   30 |     33 | 4.9 MB
   27 |     60 | 12.9 MB
@@ -26,9 +26,9 @@ week | photos | size
   19 |     31 | 6.5 MB
   17 |     49 | 8.0 MB
 
-By category: Lace=292, (no category)=170, Velvet=105, Mesh=73, Wool=52, Brocade & Damask=49, Wax=43, Organza=42, Silk=22, Head-tie=19, Chiffon=9, Cotton=9, Cashmere=2
+By category: Lace=291, (no category)=169, Velvet=104, Mesh=73, Wool=52, Brocade & Damask=49, Wax=43, Organza=42, Silk=22, Head-tie=19, Chiffon=9, Cotton=9, Cashmere=2
 Photos over 10 MB, shrunk before upload (originals untouched): 2 (Week 44/Sat_Italian Stock; Week 44/Thur_Beaded sequinned rhinestone fabric_N249000/5yards)
-Published with a price: 871
+Published with a price: 868
 Published with no price (Enquire for Price): 16
 Waiting as needs_review (only with --include-unnamed, or an unclear price): 0
 Photos whose details came from the same photo in another named folder: 0
@@ -37,8 +37,8 @@ Photos whose details came from the same photo in another named folder: 0
 Unnamed (no name in any folder level): 32
 Customer-looking folders: 0
 Adverts and model posts (not stock): 0
-Duplicates of a photo in a newer week: 19
-Edited folders ignored: 337 image(s), 74 video(s)
+Duplicates of a photo in a newer week: 22 (19 identical files, 3 look-alikes: same photo saved again)
+Edited folders ignored: 337 image(s), 75 video(s)
 Other videos ignored: 13
 HEIC / unsupported files: 0
 
@@ -51,8 +51,11 @@ HEIC / unsupported files: 0
   Week 36/Wed_ [4 photo(s)]
   Week 36/Fri_ [3 photo(s)]
 
---- Duplicates (9 folder(s)): kept once, from the newer week ---
+--- Duplicates (12 folder(s)): kept once, from the newer week ---
   Week 45/Sat_Big sequinned beaded embroidery_N239000/5yards  =  copy of Week 47/Sun_Big sequinned beaded embroidery_N239000/5yards [9 photo(s)]
+  Week 44/Fri_Diamond beaded embroidered velvet_N219000/5yards  =  look-alike of Week 44/Fri_Diamond beaded embroidered velvet_N219000/5yards [1 photo(s)]
+  Week 43/Tue_Tulle Double-ribbon diamond beaded Lace_N269000/5yards  =  look-alike of Week 43/Tue_Tulle Double-ribbon diamond beaded Lace_N269000/5yards [1 photo(s)]
+  Week 32/Mon_Italian Stock Fabrics_N19k per yard   =  look-alike of Week 44/Sat_Italian Stock [1 photo(s)]
   Week 31/Wed_ Italian Stock Fabrics_N19k per yard   =  copy of Week 44/Sat_Italian Stock [1 photo(s)]
   Week 31/Mon_Italian Stock Fabrics_N19k per yard   =  copy of Week 44/Sat_Italian Stock [1 photo(s)]
   Week 30/Sun_Range of Gold-Brown Cashmere wool starting from N9.99k/Yard  =  copy of Week 32/Fri_Premium wool_99k/4yards [1 photo(s)]
@@ -77,7 +80,7 @@ Week 45/Sun_Handmade crystal beaded embroidery_N439000/5yards [10] => Handmade c
 Week 45/Thur_Beaded sequinned wedding fabric_N239000/5yards [7] => Beaded sequinned wedding fabric | N239,000 5yards | no category
 Week 45/Tue_Beaded rhinestone embroidered velvet_N259000/5yards [6] => Beaded rhinestone embroidered velvet | N259,000 5yards | velvet
 Week 45/Wed_Colourful beaded sequinned mesh_N189000/5yards [8] => Colourful beaded sequinned mesh | N189,000 5yards | mesh
-Week 44/Fri_Diamond beaded embroidered velvet_N219000/5yards [11] => Diamond beaded embroidered velvet | N219,000 5yards | velvet
+Week 44/Fri_Diamond beaded embroidered velvet_N219000/5yards [10] => Diamond beaded embroidered velvet | N219,000 5yards | velvet
 Week 44/Mon_Laser cut pearl beaded embroidery_N239000/5yards [11] => Laser cut pearl beaded embroidery | N239,000 5yards | no category
 Week 44/Sat_Italian Stock [7] => Italian Stock | Enquire for Price | no category
 Week 44/Sun_Exquisite 3D rhinestone embroidery_N179000/5yards [12] => Exquisite 3D rhinestone embroidery | N179,000 5yards | no category
@@ -85,7 +88,7 @@ Week 44/Thur_Beaded sequinned rhinestone fabric_N249000/5yards [10] => Beaded se
 Week 44/Tue_Laser cut pearl beaded embroidery_N239000/5yards [12] => Laser cut pearl beaded embroidery | N239,000 5yards | no category
 Week 44/Wed_Beaded sequinned leaf velvet_N199000/5yards [12] => Beaded sequinned leaf velvet | N199,000 5yards | velvet
 Week 43/Mon_Sequinned Tulle lace with 3D ribbon-rosette_N239k for 5yards [11] => Sequinned Tulle lace with 3D ribbon-rosette | N239,000 5yards | lace
-Week 43/Tue_Tulle Double-ribbon diamond beaded Lace_N269000/5yards [11] => Tulle Double-ribbon diamond beaded Lace | N269,000 5yards | lace
+Week 43/Tue_Tulle Double-ribbon diamond beaded Lace_N269000/5yards [10] => Tulle Double-ribbon diamond beaded Lace | N269,000 5yards | lace
 Week 38/Mon_Aqueous milk silk lace_N129000/5yards [8] => Aqueous milk silk lace | N129,000 5yards | lace
 Week 38/Sat_Aqueous small-flower polyester lace_N129000/5yards [8] => Aqueous small-flower polyester lace | N129,000 5yards | lace
 Week 38/Sun_Aqueous sequinned embroidered fabric_N139000/5yards [9] => Aqueous sequinned embroidered fabric | N139,000 5yards | no category
@@ -122,7 +125,7 @@ Week 33/Thur_Unique beaded sequinned lace_N219000/5yards [9] => Unique beaded se
 Week 33/Tue_Unique floral sequinned lace_N209000/5yards [7] => Unique floral sequinned lace | N209,000 5yards | lace
 Week 33/Wed_Premium wool_99k/4yards [5] => Premium wool | N99,000 4yards | wool
 Week 32/Fri_Premium wool_99k/4yards [5] => Premium wool | N99,000 4yards | wool
-Week 32/Mon_Italian Stock Fabrics_N19k per yard  [4] => Italian Stock Fabrics | N19,000 yard | no category
+Week 32/Mon_Italian Stock Fabrics_N19k per yard  [3] => Italian Stock Fabrics | N19,000 yard | no category
 Week 32/Sat_Floral beaded sequinned lace_N199000/5yards [9] => Floral beaded sequinned lace | N199,000 5yards | lace
 Week 32/Sun_Beaded sequinned velvet mesh_N159000/5yards [8] => Beaded sequinned velvet mesh | N159,000 5yards | velvet
 Week 32/Thur_Cotton brocade jacquard fabric_N105000/5yards [6] => Cotton brocade jacquard fabric | N105,000 5yards | brocade-damask
