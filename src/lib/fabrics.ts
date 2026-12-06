@@ -53,8 +53,9 @@ const cards = async (docs: RawFabric[]): Promise<FabricCardData[]> => {
 /**
  * One page of fabrics, sorted on the server. `text` = relevance-ranked text search (the default order for search).
  * Fetches one extra row to know whether more exist.
- *  - default: fabric ID ascending (search: relevance, then ID)
- *  - newest: fabric ID descending (all fabrics were imported within a few days, so ID order is import order)
+ *  - default: newest first, i.e. fabric ID descending (search: relevance, then newest). Fabric IDs are never reused and
+ *    rise with every import (older weeks first, then each new week), so the highest ID is the newest fabric.
+ *  - newest: the same as default (fabric ID descending)
  *  - name: A-Z, case-insensitive
  *  - price-asc / price-desc: by `priceSort` (per-yard equivalent); sets and "Enquire for Price" (no priceSort) always last
  */
@@ -84,7 +85,7 @@ async function findPage(filter: Record<string, unknown>, page: number, text: boo
   } else {
     const ranked = text && sort === "default";
     const query = Fabric.find(filter).select(ranked ? { ...CARD_FIELDS, score: { $meta: "textScore" } } : CARD_FIELDS);
-    query.sort(sort === "newest" ? { fabricId: -1 } : ranked ? { score: { $meta: "textScore" }, fabricId: 1 } : { fabricId: 1 });
+    query.sort(ranked ? { score: { $meta: "textScore" }, fabricId: -1 } : { fabricId: -1 });
     docs = (await query.skip(skip).limit(PAGE_SIZE + 1).lean()) as unknown as RawFabric[];
   }
   return { items: await cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
@@ -118,7 +119,18 @@ async function findRandomPage(filter: Record<string, unknown>, page: number, see
   return { items: await cards(docs.slice(0, PAGE_SIZE)), hasMore: docs.length > PAGE_SIZE };
 }
 
-/** Random published fabrics (optionally within a category). */
+/** The newest published fabrics (highest fabric ID first). category "" = fabrics with no category. */
+async function newestFabrics(size: number, category?: string, excludeId?: string): Promise<FabricCardData[]> {
+  await connectDb();
+  const match: Record<string, unknown> = { ...PUBLIC_FABRIC };
+  if (category === "") match.category = { $in: [null, ""] };
+  else if (category) match.category = category;
+  if (excludeId) match.fabricId = { $ne: excludeId };
+  const docs = (await Fabric.find(match).sort({ fabricId: -1 }).limit(size).select(CARD_FIELDS).lean()) as unknown as RawFabric[];
+  return await cards(docs);
+}
+
+/** Random published fabrics (optionally within a category). Only for Discover and related fabrics. */
 async function sampleFabrics(size: number, category?: string, excludeId?: string): Promise<FabricCardData[]> {
   await connectDb();
   const match: Record<string, unknown> = { ...PUBLIC_FABRIC };
@@ -181,18 +193,25 @@ export async function getCategoryCounts(): Promise<{ total: number; bySlug: Reco
   return { total, bySlug, categories: await readCategories() };
 }
 
-/** The chosen cover fabric of each category; a random fabric of that category if the cover is no longer published. */
+/**
+ * The cover fabric of each category: a hand-picked one from CATEGORY_COVERS only if it is published AND still in that
+ * category; otherwise the newest fabric of the category.
+ */
 async function loadCovers(): Promise<Record<string, FabricCardData>> {
   await connectDb();
-  const docs = (await Fabric.find({ fabricId: { $in: Object.values(CATEGORY_COVERS) }, ...PUBLIC_FABRIC })
-    .select(CARD_FIELDS)
-    .lean()) as unknown as RawFabric[];
+  const picked = Object.values(CATEGORY_COVERS);
+  const docs = picked.length
+    ? ((await Fabric.find({ fabricId: { $in: picked }, ...PUBLIC_FABRIC }).select(CARD_FIELDS).lean()) as unknown as RawFabric[])
+    : [];
   const byId = new Map((await cards(docs)).map((c) => [c.fabricId, c]));
   const covers: Record<string, FabricCardData> = {};
-  for (const r of await readCategories()) {
-    const cover = byId.get(CATEGORY_COVERS[r.slug]) ?? (await sampleFabrics(1, r.slug))[0];
-    if (cover) covers[r.slug] = cover;
-  }
+  await Promise.all(
+    (await readCategories()).map(async (r) => {
+      const chosen = byId.get(CATEGORY_COVERS[r.slug]);
+      const cover = chosen && chosen.category === r.slug ? chosen : (await newestFabrics(1, r.slug))[0];
+      if (cover) covers[r.slug] = cover;
+    }),
+  );
   return covers;
 }
 
@@ -204,34 +223,21 @@ export async function getCategoryCovers(): Promise<Record<string, FabricCardData
   return loadCovers();
 }
 
-/** A few fabrics per category for the Fabrics page sections: the cover first, then random ones. */
+/** The newest few fabrics per category, for the Fabrics page sections. */
 export async function getCategoryPreviews(size = 4): Promise<Record<string, FabricCardData[]>> {
   "use cache";
   cacheLife("hours");
   cacheTag("fabrics");
-  const covers = await loadCovers();
-  const entries = await Promise.all(
-    (await readCategories()).map(async (r) => {
-      const cover = covers[r.slug];
-      const rest = await sampleFabrics(cover ? size - 1 : size, r.slug, cover?.fabricId);
-      return [r.slug, cover ? [cover, ...rest] : rest] as const;
-    }),
-  );
+  const entries = await Promise.all((await readCategories()).map(async (r) => [r.slug, await newestFabrics(size, r.slug)] as const));
   return Object.fromEntries(entries);
 }
 
-/** A few random fabrics with no category, for the "More fabrics" section. */
+/** The newest few fabrics with no category, for the "More fabrics" section. */
 export async function getUncategorisedPreview(size = 4): Promise<FabricCardData[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("fabrics");
-  await connectDb();
-  const docs = (await Fabric.aggregate([
-    { $match: { ...PUBLIC_FABRIC, category: { $in: [null, ""] } } },
-    { $sample: { size } },
-    { $project: CARD_PROJECT },
-  ])) as RawFabric[];
-  return await cards(docs);
+  return newestFabrics(size, "");
 }
 
 /** Cover photos for the home page hero slideshow. */

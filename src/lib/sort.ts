@@ -1,7 +1,8 @@
 /**
  * Sort options for fabric lists (category pages, All fabrics, search). The choice lives in the URL (?sort=) so it is
- * shareable and works with "Load more". Sorting always happens on the server. "Newest" means fabric ID order
- * (highest ID first), because every fabric was imported in the same few days.
+ * shareable and works with "Load more". Sorting always happens on the server. "Default" and "Newest" both mean newest
+ * first (highest fabric ID first): IDs are never reused and rise with every import, so the highest ID is the newest.
+ * In search, "Default" is relevance first, then newest.
  */
 export const SORT_KEYS = ["default", "newest", "price-asc", "price-desc", "name"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
