@@ -16,6 +16,21 @@ const OUTCOME: Record<string, string> = {
   test_requested: "Test started",
 };
 
+/** Run counts shown under each "Recent runs" line, in this order; zeros and missing keys are left out. */
+const COUNT_LABELS: [string, string][] = [
+  ["found", "found"],
+  ["imported", "new"],
+  ["restocked", "back in stock"],
+  ["alreadyOnSite", "already on site"],
+  ["duplicatesInRun", "repeats in the run"],
+  ["needsReview", "needs review"],
+  ["failed", "failed"],
+];
+const countLine = (counts: Record<string, number>) =>
+  COUNT_LABELS.filter(([k]) => typeof counts[k] === "number" && counts[k] > 0).map(([k, label]) => `${counts[k]} ${label}`).join(" · ");
+
+const STATUS_LABEL: Record<string, string> = { live: "live", archived: "on site", staged: "waiting" };
+
 const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
 const btnPrimary = "h-11 rounded-full bg-brand px-5 text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-50";
 const btnOutline = "h-11 rounded-full border-[1.5px] border-ink px-5 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-50";
@@ -154,7 +169,7 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
                     {status.staged.fabrics > status.staged.previews.length && <p className="mt-1 text-xs text-muted">Showing {status.staged.previews.length} of {status.staged.fabrics}.</p>}
                     {status.staged.willRemove > 0 && (
                       <p className="mt-3 text-sm font-medium text-brand-dark">
-                        Publishing removes {status.staged.willRemove} older batch(es) (an older week) from the site and deletes their photos from Cloudinary.
+                        Publishing removes {status.staged.willRemoveKeys.length ? status.staged.willRemoveKeys.join(", ") : `${status.staged.willRemove} older week(s)`} from the site and deletes their photos from Cloudinary.
                       </p>
                     )}
                     <div className="mt-3 flex gap-2">
@@ -212,19 +227,40 @@ export function StockSync({ onClose, onNote }: { onClose: () => void; onNote: (m
                 <h3 className="text-base">Recent runs</h3>
                 {status.logs.length === 0 && <p className="mt-1 text-sm text-muted">No runs yet.</p>}
                 <ul className="mt-1 divide-y divide-line">
-                  {status.logs.map((l, i) => (
-                    <li key={i} className="py-2">
-                      <p className="text-sm font-medium">{OUTCOME[l.outcome] ?? l.outcome}{l.key ? ` · ${l.key}` : ""}</p>
-                      <p className="text-xs text-muted">{when(l.at)} · {l.trigger}{l.reason ? ` · ${l.reason}` : ""}</p>
-                    </li>
-                  ))}
+                  {status.logs.map((l, i) => {
+                    const line = countLine(l.counts);
+                    return (
+                      <li key={i} className="py-2">
+                        <p className="text-sm font-medium">{OUTCOME[l.outcome] ?? l.outcome}{l.key ? ` · ${l.key}` : ""}</p>
+                        <p className="text-xs text-muted">{when(l.at)} · {l.trigger}{l.reason ? ` · ${l.reason}` : ""}</p>
+                        {line && <p className="text-[11px] text-muted">{line}</p>}
+                      </li>
+                    );
+                  })}
                 </ul>
                 {status.batches.length > 0 && (
                   <>
                     <h3 className="mt-4 text-base">Batches</h3>
+                    <p className="text-xs text-muted">Weeks on the site: {status.weeksOnSite} of {s.keepBatches}</p>
                     <ul className="mt-1 divide-y divide-line">
                       {status.batches.map((b) => (
-                        <li key={b.key} className="flex justify-between gap-2 py-2 text-sm"><span className="font-medium">{b.key}</span><span className="text-muted">{b.fabrics} fabrics · {b.status}</span></li>
+                        <li key={b.key} className="flex justify-between gap-2 py-2 text-sm">
+                          <span><span className="font-medium">{b.week}</span> <span className="text-xs text-muted">{b.key}</span></span>
+                          <span className="text-right text-muted">{STATUS_LABEL[b.status] ?? b.status} · {b.fabrics} fabrics · {b.images} images</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {status.removed.length > 0 && (
+                  <>
+                    <h3 className="mt-4 text-base">Removed recently</h3>
+                    <ul className="mt-1 divide-y divide-line">
+                      {status.removed.map((b) => (
+                        <li key={b.key} className="py-2 text-sm">
+                          <p className="font-medium">{b.key}</p>
+                          <p className="text-xs text-muted">Removed {when(b.at)} · {b.fabrics} fabrics · {b.images} images</p>
+                        </li>
                       ))}
                     </ul>
                   </>

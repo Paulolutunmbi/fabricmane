@@ -55,6 +55,8 @@ export interface ISyncBatch {
   createdAt: Date;
   publishedAt: Date | null;
   purgedAt: Date | null;
+  purgedFabrics?: number; // set when purged: fabrics archived
+  purgedImages?: number; // set when purged: Cloudinary images deleted
 }
 
 const BatchSchema = new Schema<ISyncBatch>(
@@ -71,6 +73,8 @@ const BatchSchema = new Schema<ISyncBatch>(
     imageCount: { type: Number, default: 0 },
     publishedAt: { type: Date, default: null },
     purgedAt: { type: Date, default: null },
+    purgedFabrics: { type: Number },
+    purgedImages: { type: Number },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

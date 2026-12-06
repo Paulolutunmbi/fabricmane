@@ -4,7 +4,7 @@ import { Fabric } from "../Fabric";
 import { formatPrice } from "../price";
 import { SyncBatch, SyncLog, SyncSettings, loadSyncSettings, lagosToday, isoWeek } from "../Sync";
 import { configureCloudinary } from "../../../scripts/lib/cloudinary";
-import { discardBatch, publishBatch } from "../../../scripts/lib/batches";
+import { discardBatch, publishBatch, publishCounts, publishMessage } from "../../../scripts/lib/batches";
 import { FOLDER_MIME, listChildren } from "../../../scripts/lib/drive";
 import { revalidateStorefront } from "./fabric-ops";
 
@@ -23,11 +23,14 @@ export interface SyncStatus {
     fabrics: number;
     ready: number; // will go live
     needsReview: number; // no name / unclear price: stay hidden for review
-    willRemove: number; // older batches that publishing will retire
+    willRemove: number; // older weeks that publishing will retire
+    willRemoveKeys: string[]; // the batches of those weeks
     previews: { fabricId: string; name: string; price: string; status: string; image: string }[];
   };
-  batches: { key: string; status: string; fabrics: number; at: string }[];
-  logs: { at: string; trigger: string; outcome: string; key: string; reason: string }[];
+  batches: { key: string; week: string; status: string; fabrics: number; images: number; at: string }[]; // newest week first
+  weeksOnSite: number; // distinct weeks that are live or archived
+  removed: { key: string; at: string; fabrics: number; images: number }[]; // last purged batches, newest first
+  logs: { at: string; trigger: string; outcome: string; key: string; reason: string; counts: Record<string, number> }[];
   runConfigured: boolean;
 }
 
@@ -57,25 +60,42 @@ export async function getSyncStatus(): Promise<SyncStatus> {
   await connectDb();
   const settings = await loadSyncSettings();
 
-  const [stagedDoc, activeDocs, batchDocs, logDocs, drive] = await Promise.all([
+  const [stagedDoc, activeDocs, batchDocs, purgedDocs, logDocs, drive] = await Promise.all([
     SyncBatch.findOne({ status: "staged" }).sort({ createdAt: -1 }).lean(),
-    SyncBatch.find({ status: { $in: ["live", "archived"] } }).select("weekKey").lean(),
-    SyncBatch.find({ status: { $ne: "purged" } }).sort({ createdAt: -1 }).limit(6).lean(),
-    SyncLog.find().sort({ at: -1 }).limit(8).lean(),
+    SyncBatch.find({ status: { $in: ["live", "archived"] } }).select("key weekKey publishedAt").sort({ publishedAt: -1 }).lean(),
+    SyncBatch.find({ status: { $ne: "purged" } }).sort({ year: -1, week: -1, version: -1 }).limit(60).lean(),
+    SyncBatch.find({ status: "purged" }).sort({ purgedAt: -1 }).limit(6).lean(),
+    SyncLog.find().sort({ at: -1 }).limit(10).lean(),
     driveWeeks(),
   ]);
+
+  // Fabric and image counts per batch, from the fabric records themselves.
+  const shownKeys = [...batchDocs, ...purgedDocs].map((b) => b.key);
+  const perBatch = new Map(
+    (
+      (await Fabric.aggregate([
+        { $match: { batchKey: { $in: shownKeys } } },
+        { $group: { _id: "$batchKey", fabrics: { $sum: 1 }, images: { $sum: { $size: { $ifNull: ["$images", []] } } } } },
+      ])) as { _id: string; fabrics: number; images: number }[]
+    ).map((r) => [r._id, r]),
+  );
+  const activeWeeks: string[] = [];
+  for (const b of activeDocs) if (!activeWeeks.includes(b.weekKey)) activeWeeks.push(b.weekKey);
 
   let staged: SyncStatus["staged"] = null;
   if (stagedDoc) {
     const fabrics = await Fabric.find({ fabricId: { $in: stagedDoc.fabricIds } }).select("fabricId name price priceUnit status images.url").limit(500).lean();
+    // Same rule as pruneBatches: the newly published week comes first, then the weeks already on the site, newest first.
+    const afterPublish = [stagedDoc.weekKey, ...activeWeeks.filter((w) => w !== stagedDoc.weekKey)];
+    const dropWeeks = new Set(afterPublish.slice(settings.keepBatches));
     staged = {
       key: stagedDoc.key,
       createdAt: stagedDoc.createdAt.toISOString(),
       fabrics: fabrics.length,
       ready: fabrics.filter((f) => f.status === "draft").length,
       needsReview: fabrics.filter((f) => f.status === "needs_review").length,
-      // weeks kept after publishing = the weeks already live/archived, plus this one if it is a new week
-      willRemove: Math.max(0, new Set([...activeDocs.map((b) => b.weekKey), stagedDoc.weekKey]).size - settings.keepBatches),
+      willRemove: dropWeeks.size,
+      willRemoveKeys: activeDocs.filter((b) => dropWeeks.has(b.weekKey)).map((b) => b.key),
       previews: fabrics.slice(0, 12).map((f) => ({
         fabricId: f.fabricId,
         name: f.name || "(no name yet)",
@@ -91,8 +111,22 @@ export async function getSyncStatus(): Promise<SyncStatus> {
     weeks: drive.weeks.map((w) => ({ ...w, held: settings.holdWeeks.includes(w.key) })),
     weeksNote: drive.note,
     staged,
-    batches: batchDocs.map((b) => ({ key: b.key, status: b.status, fabrics: b.fabricIds.length, at: (b.publishedAt ?? b.createdAt).toISOString() })),
-    logs: logDocs.map((l) => ({ at: l.at.toISOString(), trigger: l.trigger, outcome: l.outcome, key: l.key, reason: l.reason })),
+    batches: batchDocs.map((b) => ({
+      key: b.key,
+      week: `Week ${b.week}`,
+      status: b.status,
+      fabrics: perBatch.get(b.key)?.fabrics ?? b.fabricIds.length,
+      images: perBatch.get(b.key)?.images ?? 0,
+      at: (b.publishedAt ?? b.createdAt).toISOString(),
+    })),
+    weeksOnSite: activeWeeks.length,
+    removed: purgedDocs.map((b) => ({
+      key: b.key,
+      at: (b.purgedAt ?? b.createdAt).toISOString(),
+      fabrics: b.purgedFabrics ?? perBatch.get(b.key)?.fabrics ?? b.fabricIds.length,
+      images: b.purgedImages ?? perBatch.get(b.key)?.images ?? 0,
+    })),
+    logs: logDocs.map((l) => ({ at: l.at.toISOString(), trigger: l.trigger, outcome: l.outcome, key: l.key, reason: l.reason, counts: l.counts ?? {} })),
     runConfigured: Boolean(process.env.GH_SYNC_TOKEN && process.env.GH_SYNC_REPO),
   };
 }
@@ -102,7 +136,7 @@ const patchSchema = z
     requireApproval: z.boolean().optional(),
     minImages: z.number().int().min(1).max(200).optional(),
     minRatio: z.number().min(0).max(1).optional(),
-    keepBatches: z.number().int().min(1).max(10).optional(),
+    keepBatches: z.number().int().min(1).max(52).optional(), // the history import sets 20
     hold: z.object({ key: z.string().regex(HOLD_KEY), on: z.boolean() }).optional(),
   })
   .strict();
@@ -156,8 +190,8 @@ export async function publishStaged(key: string): Promise<{ ok: boolean; message
     const settings = await loadSyncSettings();
     const r = await publishBatch(key, settings.keepBatches);
     revalidateStorefront();
-    const msg = `Published ${r.published} fabric(s).${r.purged ? ` ${r.purged} older batch(es) were removed from the site and Cloudinary.` : ""}`;
-    await SyncLog.create({ trigger: "admin", outcome: "published", key, reason: msg });
+    const msg = publishMessage(r);
+    await SyncLog.create({ trigger: "admin", outcome: "published", key, reason: msg, counts: publishCounts(r) });
     return { ok: true, message: msg };
   } catch (err) {
     console.error("publish failed:", err instanceof Error ? err.message : "error");

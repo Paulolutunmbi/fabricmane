@@ -30,7 +30,7 @@ import { uploadBuffer } from "./lib/cloudinary-buffer";
 import { shrinkToLimit } from "./lib/shrink";
 import { FOLDER_MIME, collectImages, downloadFile, listChildren, type DriveImage } from "./lib/drive";
 import { describePath } from "./lib/folderName";
-import { publishBatch } from "./lib/batches";
+import { publishBatch, publishCounts, publishMessage } from "./lib/batches";
 import { Fabric } from "../src/lib/Fabric";
 import { nextFabricId } from "../src/lib/Counter";
 import { pricePerYard } from "../src/lib/price";
@@ -227,7 +227,8 @@ async function main(): Promise<void> {
     } else {
       const r = await publishBatch(batchKey, settings.keepBatches);
       await refreshSite();
-      await log("published", batchKey, `${r.published} fabric(s) live, ${r.purged} old batch(es) decommissioned`);
+      Object.assign(counts, publishCounts(r));
+      await log("published", batchKey, publishMessage(r));
     }
   } finally {
     await mongoose.disconnect();
