@@ -53,6 +53,7 @@ Update this file after every task. Keep it short and current.
 - Run `next build`/`dev`/`start` from the lowercase folder `C:\Users\USER\Coding\fabricmane` (path casing otherwise breaks React; see Claude memory).
 - Security: `next` 16.4.3 is installed, and Next now reports a known advisory for it (the first `npm run build` stops with SecurityFatalError, and a retry builds). Upgrade in a separate commit after the owner's OK.
 - Still open after the reset: switch the weekly sync to the new year-folder layout, re-enable the GitHub workflow, landing-page photos (no Drive access yet).
+- `LANDING_FOLDER_ID` (7 Dec 2026, `.env.local` only, blank in `.env.example`): Drive folder id of "Landing page img", the source of the home hero photos (`scripts/landing-candidates.ts`, `scripts/landing-publish.ts`, not written yet). First check: the value in `.env.local` was the same id pasted twice (Drive 404), and that id opens "Festive 2025 with The FabricMane", not "Landing page img". Waiting for the owner to confirm the right folder.
 - 32 unnamed fabrics need names (admin review queue).
 - `fabric-metadata.json` was generated on the old laptop. The staging copy here lacks 21 photos from three long-path folders, so do NOT regenerate it here without them (it would drop those entries).
 - Planned index `{ type, status, category }` is not created yet.
