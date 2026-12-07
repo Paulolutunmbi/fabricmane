@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef, useState, type HTMLAttributes, type ReactElement } from "react";
+import { loopCopies, wrapScroll } from "@/lib/scroll";
 
 interface Props {
   children: React.ReactNode;
@@ -8,11 +9,16 @@ interface Props {
   label: string;
   /** Slow automatic movement (testimonials). Off for prefers-reduced-motion; pauses while the mouse is over it and carries on when it leaves. */
   autoplay?: boolean;
+  /**
+   * Endless row (testimonials): the cards are repeated and the scroll position wraps by one copy's width, so the row never
+   * ends and never jumps back visibly. Copies after the first are aria-hidden and inert. Off for prefers-reduced-motion.
+   */
+  loop?: boolean;
   className?: string;
 }
 
 const SPEED = 28; // px per second: slow on purpose
-const END_HOLD_MS = 2200; // rest at the end before gliding back
+const END_HOLD_MS = 2200; // rest at the end before gliding back (not in loop mode)
 const RESUME_AFTER_TOUCH_MS = 2500;
 const ARROW_PAUSE_MS = 4000;
 
@@ -29,13 +35,18 @@ function ArrowIcon({ dir }: { dir: "left" | "right" }) {
  * in that direction, soft fading edges, and (optionally) slow autoplay that pauses on hover, touch and focus.
  * No animation library; autoplay is a tiny requestAnimationFrame loop and does not run for reduced motion.
  */
-export function ScrollRow({ children, label, autoplay = false, className = "" }: Props) {
+export function ScrollRow({ children, label, autoplay = false, loop = false, className = "" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
   const [reduced, setReduced] = useState(false);
   const holdRef = useRef(false); // hover / focus / touch currently pausing autoplay
   const resumeAtRef = useRef(0);
+  const [copies, setCopies] = useState(3);
+  const copyWidthRef = useRef(0); // width of one copy of the cards, gap included (loop mode; 0 until measured)
+  const looping = loop && !reduced;
+  const items = Children.toArray(children).filter(isValidElement) as ReactElement<HTMLAttributes<HTMLElement>>[];
+  const itemCount = items.length;
 
   const update = useCallback(() => {
     const el = ref.current;
@@ -64,6 +75,43 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+
+  // Loop mode: measure one copy (first card of copy 1 to first card of copy 2), start in the middle copy, and keep the
+  // position inside [copy / 2, 2 copies) on every scroll (swipe, trackpad, keyboard, arrows) by jumping one copy.
+  useEffect(() => {
+    const el = ref.current;
+    copyWidthRef.current = 0;
+    if (!looping || !el || itemCount === 0) return;
+    let started = false;
+    const measure = () => {
+      const kids = el.children;
+      if (kids.length < 2 * itemCount) return;
+      const w = kids[itemCount].getBoundingClientRect().left - kids[0].getBoundingClientRect().left;
+      if (!(w > 0)) return;
+      copyWidthRef.current = w;
+      setCopies(loopCopies(w, el.clientWidth));
+      if (!started) {
+        started = true;
+        el.scrollLeft = w;
+      } else {
+        const next = wrapScroll(el.scrollLeft, w);
+        if (next !== el.scrollLeft) el.scrollLeft = next;
+      }
+    };
+    const onScroll = () => {
+      const w = copyWidthRef.current;
+      const next = wrapScroll(el.scrollLeft, w);
+      if (next !== el.scrollLeft) el.scrollLeft = next;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, [looping, itemCount]);
 
   // Autoplay loop.
   useEffect(() => {
@@ -101,6 +149,19 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
         lastSeen = Math.round(el.scrollLeft);
         return;
       }
+      if (looping) {
+        // Endless: move on and wrap by one copy when needed; pos jumps with the row, so the motion carries on smoothly.
+        const w = copyWidthRef.current;
+        if (!w) {
+          lastSeen = Math.round(el.scrollLeft);
+          return; // not measured yet
+        }
+        pos = wrapScroll(pos + (SPEED * dt) / 1000, w);
+        const target = Math.round(pos);
+        if (target !== Math.round(el.scrollLeft)) el.scrollLeft = target;
+        lastSeen = Math.round(el.scrollLeft);
+        return;
+      }
       if (pos >= max - 1) {
         if (!endAt) endAt = t;
         if (t - endAt > END_HOLD_MS) {
@@ -122,7 +183,7 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [autoplay, reduced]);
+  }, [autoplay, reduced, looping]);
 
   /** One screen of cards, keeping one card of context (always at least one card). Phones: one card. */
   function scrollByPage(dir: 1 | -1) {
@@ -134,7 +195,17 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
     const cards = Math.max(1, Math.floor(el.clientWidth / step) - 1);
     // Autoplay must not fight the smooth scroll: give it a few seconds to finish before moving on.
     resumeAtRef.current = performance.now() + ARROW_PAUSE_MS;
-    el.scrollBy({ left: dir * cards * step, behavior: reduced ? "auto" : "smooth" });
+    let delta = dir * cards * step;
+    const w = looping ? copyWidthRef.current : 0;
+    if (w) {
+      // Move by one copy first (looks identical) so the whole glide stays inside the wrap band and is never cut short.
+      // The step is capped at half a copy, which only matters for a row with very few cards.
+      delta = dir * Math.min(Math.abs(delta), w / 2);
+      const target = el.scrollLeft + delta;
+      if (target >= 2 * w) el.scrollLeft -= w;
+      else if (target < w / 2) el.scrollLeft += w;
+    }
+    el.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
   }
 
   const startHold = () => {
@@ -151,6 +222,10 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
     holdRef.current = false;
     resumeAtRef.current = performance.now() + RESUME_AFTER_TOUCH_MS;
   };
+
+  // Loop mode: there is always more in both directions.
+  const showLeft = looping || canLeft;
+  const showRight = looping || canRight;
 
   const arrow =
     "absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-sm transition-[opacity,color,border-color] duration-200 hover:border-brand hover:text-brand sm:h-10 sm:w-10";
@@ -175,28 +250,34 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
         className="snap-row"
         style={autoplay ? { scrollSnapType: "none" } : undefined}
       >
-        {children}
+        {looping
+          ? Array.from({ length: copies }, (_, copy) =>
+              copy === 0
+                ? items
+                : items.map((item) => cloneElement(item, { key: `${item.key ?? ""}~copy${copy}`, "aria-hidden": true, inert: true })),
+            )
+          : children}
       </div>
 
       {/* Soft fading edges: only on a side that has more to show. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 w-10 transition-opacity duration-200 sm:w-14"
-        style={{ opacity: canLeft ? 1 : 0, background: "linear-gradient(to right, #fff, rgba(255,255,255,0))" }}
+        style={{ opacity: showLeft ? 1 : 0, background: "linear-gradient(to right, #fff, rgba(255,255,255,0))" }}
       />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 right-0 w-10 transition-opacity duration-200 sm:w-14"
-        style={{ opacity: canRight ? 1 : 0, background: "linear-gradient(to left, #fff, rgba(255,255,255,0))" }}
+        style={{ opacity: showRight ? 1 : 0, background: "linear-gradient(to left, #fff, rgba(255,255,255,0))" }}
       />
 
       <button
         type="button"
         aria-label={`Scroll ${label} left`}
         onClick={() => scrollByPage(-1)}
-        tabIndex={canLeft ? 0 : -1}
-        aria-hidden={!canLeft}
-        className={`${arrow} left-1 ${canLeft ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        tabIndex={showLeft ? 0 : -1}
+        aria-hidden={!showLeft}
+        className={`${arrow} left-1 ${showLeft ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <ArrowIcon dir="left" />
       </button>
@@ -204,9 +285,9 @@ export function ScrollRow({ children, label, autoplay = false, className = "" }:
         type="button"
         aria-label={`Scroll ${label} right`}
         onClick={() => scrollByPage(1)}
-        tabIndex={canRight ? 0 : -1}
-        aria-hidden={!canRight}
-        className={`${arrow} right-1 ${canRight ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        tabIndex={showRight ? 0 : -1}
+        aria-hidden={!showRight}
+        className={`${arrow} right-1 ${showRight ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <ArrowIcon dir="right" />
       </button>

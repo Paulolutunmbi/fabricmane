@@ -20,6 +20,8 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
  * Full-width hero: looks cross-fade, each one a link. Auto-advances every 3s, pauses on hover, focus and touch,
  * for prefers-reduced-motion it keeps advancing but only cross-fades (no sliding). Arrows, dots and swipe. The brand text/buttons (children) sit
  * on top; they ignore the pointer so a click anywhere else on the slide opens the look.
+ * Portrait photos (height > width), from 768 px up: a blurred, darkened copy fills the banner and the sharp photo sits
+ * on top, centred and whole (object-contain). Phones and landscape photos: object-cover as before.
  */
 export function HeroCarousel({ looks, children }: { looks: LookData[]; children: React.ReactNode }) {
   const [index, setIndex] = useState(0);
@@ -64,6 +66,7 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
     >
       {looks.map((look, i) => {
         const active = i === index;
+        const portrait = look.image.height > look.image.width;
         return (
           <Link
             key={look.id}
@@ -74,17 +77,32 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
             aria-hidden={!active}
             tabIndex={active ? 0 : -1}
             draggable={false}
-            className={`hero-look absolute inset-0 transition-opacity duration-1000 ease-in-out${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
+            className={`hero-look absolute inset-0 transition-opacity duration-1000 ease-in-out ${active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"}`}
           >
+            {portrait && (
+              // md and up only (display:none on phones, and lazy, so phones never download it). Small: it is blurred.
+              <span aria-hidden className="absolute inset-0 hidden md:block">
+                <Image
+                  src={look.image.url}
+                  alt=""
+                  fill
+                  sizes="25vw"
+                  loading="lazy"
+                  draggable={false}
+                  className="scale-110 object-cover blur-2xl brightness-75"
+                />
+              </span>
+            )}
             <Image
               src={look.image.url}
               alt={look.caption}
               fill
-              sizes="100vw"
+              // portrait from md: the whole photo at banner height (40rem max), so about 2/3 of 640 px wide
+              sizes={portrait ? "(min-width: 768px) 440px, 100vw" : "100vw"}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
               draggable={false}
-              className="object-cover object-[50%_28%]"
+              className={`object-cover object-[50%_28%]${portrait ? " md:object-contain" : ""}`}
             />
             {/* dark wash so white text is readable on any photo: strong behind the text, lighter in the middle */}
             <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/25 to-black/80 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/40 lg:to-black/10" />
