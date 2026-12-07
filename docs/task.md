@@ -59,8 +59,8 @@ Last updated: 6 Dec 2026 (catalogue reset and history import done; see the secti
 - [x] Backup `backups/2026-12-06T18-53-01-895Z`, then reset (1,059 fabrics and images deleted; 16 customer photos kept as CP-0001..0016)
 - [x] History import: 883 of 884 photos in 20 weeks (2 resized, 3 look-alikes and 19 identical copies left out)
 - [x] Week 49 synced (40 new) and published; removed 2026-W17.1 (49 fabrics, 49 images); 874 published fabrics in 20 live weeks
-- [x] `scripts/verify-catalogue.ts`: all checks pass except 1 stray Cloudinary image (see below)
-- [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout) and 1 stray Cloudinary image `e89f18fb90deb6bc619b6050`: add the photo by hand or delete the stray image (owner's call). Do not re-run bootstrap-import.
+- [x] `scripts/verify-catalogue.ts`: all checks pass (stray Cloudinary image `e89f18fb90deb6bc619b6050` deleted 7 Dec 2026)
+- [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout): add it by hand if wanted. Do not re-run bootstrap-import.
 - [ ] Switch the weekly sync to the new year-folder layout; re-enable the GitHub workflow
 - [ ] Landing-page photos (waiting for Drive access)
 - [x] Upgrade Next.js to 16.4.6 (fixes the advisories on 16.0.0-16.4.4)
