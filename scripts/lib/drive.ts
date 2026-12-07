@@ -3,6 +3,7 @@ import { requireEnv } from "./config";
 
 /** Minimal Google Drive client (REST + fetch) for a service account. Read-only. */
 export const FOLDER_MIME = "application/vnd.google-apps.folder";
+export const SHORTCUT_MIME = "application/vnd.google-apps.shortcut";
 /** Same formats the original importer accepts (see IMAGE_EXTENSIONS in config.ts). */
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const API = "https://www.googleapis.com/drive/v3";
@@ -14,6 +15,7 @@ export interface DriveFile {
   md5Checksum?: string;
   size?: string;
   parents?: string[];
+  shortcutDetails?: { targetId: string; targetMimeType?: string }; // Drive shortcuts only (listChildrenOfMany)
 }
 export interface DriveImage extends DriveFile {
   pathNames: string[]; // folder names between the starting folder and the file
@@ -94,9 +96,9 @@ export async function downloadFile(fileId: string): Promise<Buffer> {
 }
 
 /** Name and type of one file/folder (used by scripts/check-drive.ts to confirm the root folder ID points where you think). */
-export async function getFileInfo(fileId: string): Promise<{ id: string; name: string; mimeType: string }> {
-  const params = new URLSearchParams({ fields: "id,name,mimeType", supportsAllDrives: "true" });
-  return (await (await driveFetch(`${API}/files/${fileId}?${params}`)).json()) as { id: string; name: string; mimeType: string };
+export async function getFileInfo(fileId: string): Promise<{ id: string; name: string; mimeType: string; size?: string }> {
+  const params = new URLSearchParams({ fields: "id,name,mimeType,size", supportsAllDrives: "true" });
+  return (await (await driveFetch(`${API}/files/${fileId}?${params}`)).json()) as { id: string; name: string; mimeType: string; size?: string };
 }
 
 /** Everything that has been shared directly with the service account (so you can see what it can really reach). */
@@ -126,7 +128,7 @@ export async function listChildrenOfMany(parentIds: string[]): Promise<DriveFile
     do {
       const params = new URLSearchParams({
         q,
-        fields: "nextPageToken, files(id,name,mimeType,md5Checksum,size,parents)",
+        fields: "nextPageToken, files(id,name,mimeType,md5Checksum,size,parents,shortcutDetails(targetId,targetMimeType))",
         pageSize: "1000",
         supportsAllDrives: "true",
         includeItemsFromAllDrives: "true",

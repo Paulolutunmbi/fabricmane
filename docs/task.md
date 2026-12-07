@@ -61,7 +61,7 @@ Last updated: 6 Dec 2026 (catalogue reset and history import done; see the secti
 - [x] `scripts/verify-catalogue.ts`: all checks pass (stray Cloudinary image `e89f18fb90deb6bc619b6050` deleted 7 Dec 2026)
 - [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout): add it by hand if wanted. Do not re-run bootstrap-import.
 - [ ] Switch the weekly sync to the new year-folder layout; re-enable the GitHub workflow
-- [ ] Landing-page photos (waiting for Drive access)
+- [ ] Landing-page photos: candidates uploaded and contact sheet written (`npm run landing:candidates`); waiting for the owner's picks, then `npm run landing:publish` (dry run first)
 - [x] Upgrade Next.js to 16.4.6 (fixes the advisories on 16.0.0-16.4.4)
 
 ## Phase 5 — Delivery
