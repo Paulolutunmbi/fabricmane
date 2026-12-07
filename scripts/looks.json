@@ -1,8 +1,0 @@
-{
-  "folder": "public/logos/Ai-images",
-  "looks": [
-    { "file": "ai-generated-image-cotton.jpg", "category": "cotton", "label": "Shop Cotton" },
-    { "file": "ai-generated-image-lace.jpg", "category": "lace", "label": "Shop Lace" },
-    { "file": "ai-genrated-image-jacquade.jpg", "category": "jacquard", "label": "Shop Jacquard" }
-  ]
-}

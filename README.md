@@ -32,8 +32,6 @@ Website for The Fabric Mane, a Nigerian fabric business. Visitors browse fabric 
 | `npm run dev` / `build` / `start` / `lint` | normal Next.js workflow |
 | `npm run import:dry` | scan the photo folder and report; uploads nothing |
 | `npm run import -- --limit 10` / `-- --all` | upload new photos to Cloudinary and create records (always dry-run first) |
-| `npm run catalogue:dry` / `catalogue:publish` | publish named records and tag customer photos |
-| `npm run categories:dry` / `categories:apply` | set each fabric's category from its name |
 | `npm run archive:dry -- --name "..." --keep FB-000001` / `archive:apply -- ...` | hide duplicate records (kept in the database, image hash included) |
 
 Every script that writes to the database does a dry run by default and prints exact counts. Run it, check the counts, then apply.

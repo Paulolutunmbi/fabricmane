@@ -59,7 +59,7 @@ scripts/
 | category | Category slug from `src/lib/taxonomy.ts` (e.g. `lace`, `brocade-damask`); empty = uncategorised. There is no audience level. |
 | colors | String[] |
 | price | Number or null. Null displays "Enquire for Price". Never invented. |
-| priceSort | Per-yard equivalent of the price, used ONLY for price sorting (5 yards / 5, 4 yards / 4, per yard as is). Null for sets and for no price, which always sort last. Never shown. Set by `scripts/backfill-price-sort.ts`, the importer and the publish script. |
+| priceSort | Per-yard equivalent of the price, used ONLY for price sorting (5 yards / 5, 4 yards / 4, per yard as is). Null for sets and for no price, which always sort last. Never shown. Set by the importers (`scripts/import-fabrics.ts`, `scripts/bootstrap-import.ts`), the weekly sync and admin price edits. |
 | priceUnit | Price basis: `5yards`, `4yards`, `yard`, `set`, or null (null whenever price is null). Shown next to the price. |
 | currency | `NGN` |
 | images | [{ url, publicId, width, height, originalFilename, originalPath, contentHash }] |
@@ -70,7 +70,7 @@ scripts/
 Indexes: `fabricId` (unique), `images.contentHash` (duplicate detection), text index on name/description/category/colors, `status`+`category`.
 Public queries ONLY return `status: published`, and only customer-safe fields. Catalogue queries also filter `type: "fabric"`. Planned index: `{ type, status, category }` (not yet created; current index is `{ status, category }`).
 
-**Actual file locations today:** model `src/lib/Fabric.ts`, counter `src/lib/Counter.ts` (the folder tree above is the target layout). Scripts: `scripts/import-fabrics.ts`, `scripts/publish-fabrics.ts` (dry-run by default, `--apply` to write), `scripts/lib/*` (incl. `metadata.ts`). Names and prices come from `fabric-metadata.json`, made by `parse-fabric-names.js`; the same photo with several prices uses the highest.
+**Actual file locations today:** model `src/lib/Fabric.ts`, counter `src/lib/Counter.ts` (the folder tree above is the target layout). Scripts: `scripts/import-fabrics.ts` (dry-run first), `scripts/lib/*` (incl. `metadata.ts`). Names and prices come from `fabric-metadata.json`, made by `parse-fabric-names.js`; the same photo with several prices uses the highest.
 
 ## Counter
 A `counters` collection with `findOneAndUpdate({ $inc: { seq: 1 } }, { returnDocument: "after", upsert: true })` generates `FB-` + zero-padded 6 digits.
