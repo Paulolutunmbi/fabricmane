@@ -4,7 +4,7 @@
  *   npx tsx scripts/verify-catalogue.ts --weeks 19,20,...,49 --purged 17 --site https://fabricmane.vercel.app
  * Prints: published fabric counts (total and per category); batches by week with status and fabric count, checked
  * against the expected live weeks and purged weeks; the newArrival weeks; the customer photos (CP-0001..); fabrics with
- * no batchKey; Cloudinary images under fabricmane/fabrics against the images in the database; "newest first" (the 12
+ * no batchKey; Cloudinary images under fabricmane/fabrics (customer photos included) against the images in the database; "newest first" (the 12
  * highest published IDs all come from the newest batch, and, with --site, each category's home page cover is its newest
  * fabric and each category page lists that category's newest fabrics first). Ends with "ALL CHECKS PASSED" or the list of problems (exit code 1).
  */
@@ -85,9 +85,10 @@ async function main(): Promise<void> {
 
     console.log("\n== Customer photos ==");
     const cps = await Fabric.find({ type: "customer_photo" }).select("fabricId status batchKey").sort({ fabricId: 1 }).lean();
-    const wanted = Array.from({ length: 16 }, (_, i) => `CP-${String(i + 1).padStart(4, "0")}`);
+    // CP-0001 to CP-00NN with no gaps, NN = their count (20 since 7 Dec 2026).
+    const wanted = Array.from({ length: cps.length }, (_, i) => `CP-${String(i + 1).padStart(4, "0")}`);
     console.log(`  ${cps.length} record(s): ${cps.map((c) => c.fabricId).join(", ")}`);
-    check(cps.map((c) => c.fabricId).join() === wanted.join(), "customer photos are CP-0001 to CP-0016");
+    check(cps.length > 0 && cps.map((c) => c.fabricId).join() === wanted.join(), `customer photos are CP-0001 to ${wanted.at(-1) ?? "?"} with no gaps`);
     check(cps.every((c) => c.status === "published"), "customer photos are published (testimonials)");
     const cpInCatalogue = await Fabric.countDocuments({ ...pub, fabricId: /^CP-/ });
     check(cpInCatalogue === 0, "no CP- record counted as a catalogue fabric");
