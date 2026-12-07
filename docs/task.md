@@ -63,7 +63,7 @@ Last updated: 6 Dec 2026 (catalogue reset and history import done; see the secti
 - [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout) and 1 stray Cloudinary image `e89f18fb90deb6bc619b6050`: add the photo by hand or delete the stray image (owner's call). Do not re-run bootstrap-import.
 - [ ] Switch the weekly sync to the new year-folder layout; re-enable the GitHub workflow
 - [ ] Landing-page photos (waiting for Drive access)
-- [ ] Upgrade Next.js (16.4.3 has a known advisory)
+- [x] Upgrade Next.js to 16.4.6 (fixes the advisories on 16.0.0-16.4.4)
 
 ## Phase 5 — Delivery
 - [x] Repo cleanup: untracked generated reports and `manifest.json`, removed old root scripts, dropped unused `mongodb` dependency
