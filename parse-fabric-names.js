@@ -12,6 +12,7 @@
  *   fabric-metadata.json   name / price / unit for every image, keyed by the image's SHA-256
  *   folders-report.csv     one row per folder: open it in Excel to check names and prices
  */
+/* eslint-disable @typescript-eslint/no-require-imports -- plain CommonJS script run with node */
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
