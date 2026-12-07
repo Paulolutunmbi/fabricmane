@@ -33,6 +33,7 @@ Update this file after every task. Keep it short and current.
 - Week 49 sync: 40 new fabrics (3 more were the same files as older weeks), published with `scripts/publish-batch.ts`; it removed exactly `2026-W17.1` (49 fabrics, 49 images).
 - Result (`scripts/verify-catalogue.ts`): 874 published fabrics in 20 live weeks (19, 20, 22, 23, 27, 30-38, 43-45, 47-49), newest FB-000924. Lace 285, no category 188, Velvet 94, Mesh 73, Wool 58, Wax 43, Organza 42, Brocade & Damask 40, Silk 22, Cotton 18, Chiffon 9, Cashmere 2.
 - The admin Stock page shows run counts, batches by week ("Weeks on the site: N of 20"), "Removed recently", and a Clear log button; weeks already fetched are no longer offered for a hold.
+- Removed (7 Dec 2026): `scripts/archive-fabrics.ts`, `scripts/import-fabrics.ts` and their npm scripts (`archive:dry`, `archive:apply`, `import:dry`, `import:test`, `import`); the npm shortcuts `reset:catalog` and `bootstrap` (the scripts stay; run them with `npx tsx`); the unused `src/components/CategorySections.tsx`; the Blue Cotton Cashmere archive task (obsolete after the 6 Dec reset).
 
 ## Progress (as of 28 Oct 2026, before the reset: numbers below are history)
 - Done: importer; full import (1087 records) plus 2 repaired uploads (FB-001088, FB-001089); price basis saved for every price; customer photos tagged; catalogue published.

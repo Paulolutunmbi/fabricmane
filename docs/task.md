@@ -33,7 +33,6 @@ Last updated: 6 Dec 2026 (catalogue reset and history import done; see the secti
 - [x] Customer photos (testimonials) section, separate from the catalogue
 - [x] Skeleton loaders, empty and error states, reduced-motion support
 - [x] Testimonials carousel, social icons, brand animation, category cover photos, scroll arrows (28 Oct 2026)
-- [ ] Archive the 10 duplicate Blue Cotton Cashmere records (after owner OK)
 - [ ] Owner review on phone and desktop (browser check)
 - [x] Database reads inside `<Suspense>` or `"use cache"` (cacheComponents); `npm run build` passes (run from the lowercase folder)
 - [ ] Security headers, rate limiting on `/api/fabrics` (Phase 5)
