@@ -2,7 +2,7 @@
 
 Work in order. Tick each box when done and lint + build pass. Stop at each STOP and wait for approval.
 Deadline: Original date Friday, October 16, 2026 has passed. New date to be confirmed. Priority if time runs short: secure catalogue + core CRUD + WhatsApp enquiry > AI extras.
-Last updated: 6 Dec 2026 (catalogue reset and history import done; see the section before Phase 5).
+Last updated: 8 Dec 2026 (home hero 15 slides, testimonials 20 photos and endless row).
 
 ## Phase 0 — Foundation
 - [x] Inspect existing project and the real image folder; report findings (do not move files)
@@ -61,7 +61,10 @@ Last updated: 6 Dec 2026 (catalogue reset and history import done; see the secti
 - [x] `scripts/verify-catalogue.ts`: all checks pass (stray Cloudinary image `e89f18fb90deb6bc619b6050` deleted 7 Dec 2026)
 - [ ] 1 photo not imported (Week 44 "Exquisite 3D rhinestone embroidery" PNG, Cloudinary timeout): add it by hand if wanted. Do not re-run bootstrap-import.
 - [ ] Switch the weekly sync to the new year-folder layout; re-enable the GitHub workflow
-- [ ] Landing-page photos: candidates uploaded and contact sheet written (`npm run landing:candidates`); waiting for the owner's picks, then `npm run landing:publish` (dry run first)
+- [x] Landing-page photos: 15 hero slides published 8 Dec 2026 (order in memory.md), portrait slides shown whole from 768 px
+- [x] Testimonials: CP-0017..CP-0020 added (`scripts/add-testimonials.ts`), cards follow the photo shape, endless autoplay row
+- [ ] Owner check on phone and desktop: endless testimonial row, portrait hero slides
+- [ ] Clean up `fabricmane/landing-candidates` (41 previews) when the owner says so (`landing:publish -- --cleanup`)
 - [x] Upgrade Next.js to 16.4.6 (fixes the advisories on 16.0.0-16.4.4)
 
 ## Phase 5 — Delivery
