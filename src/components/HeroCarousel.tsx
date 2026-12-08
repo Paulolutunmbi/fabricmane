@@ -17,8 +17,9 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
 }
 
 /**
- * Full-width hero: looks cross-fade, each one a link. Auto-advances every 3s, pauses on hover, focus and touch,
- * for prefers-reduced-motion it keeps advancing but only cross-fades (no sliding). Arrows, dots and swipe. The brand text/buttons (children) sit
+ * Full-width hero: looks cross-fade, each one a link. Auto-advances every 3s and keeps going while the mouse is over it.
+ * It pauses only for keyboard focus (focus-visible, so a mouse click on an arrow or dot never freezes it) and while a
+ * finger is down. For prefers-reduced-motion it keeps advancing but only cross-fades (no sliding). Arrows, dots and swipe. The brand text/buttons (children) sit
  * on top; they ignore the pointer so a click anywhere else on the slide opens the look.
  * Portrait photos (height > width), from 768 px up: a blurred, darkened copy fills the banner and the sharp photo sits
  * on top, centred and whole (object-contain). Phones and landscape photos: object-cover as before.
@@ -42,9 +43,10 @@ export function HeroCarousel({ looks, children }: { looks: LookData[]; children:
       aria-roledescription="carousel"
       aria-label="Style previews"
       className="relative isolate h-[34rem] w-full overflow-hidden bg-ink text-white sm:h-[38rem] lg:h-[40rem]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onFocus={(e) => {
+        // Keyboard focus only: a mouse click leaves focus on the arrow/dot, and that must not freeze the slides.
+        if (e.target.matches(":focus-visible")) setPaused(true);
+      }}
       onBlur={() => setPaused(false)}
       onTouchStart={(e) => {
         setPaused(true);

@@ -7,7 +7,7 @@ interface Props {
   children: React.ReactNode;
   /** Accessible name for the scrolling region. */
   label: string;
-  /** Slow automatic movement (testimonials). Off for prefers-reduced-motion; pauses while the mouse is over it and carries on when it leaves. */
+  /** Slow automatic movement (testimonials). Off for prefers-reduced-motion. Keeps moving while the mouse is over it; pauses for touch, keyboard focus, off-screen, a hidden tab and briefly after an arrow click. */
   autoplay?: boolean;
   /**
    * Endless row (testimonials): the cards are repeated and the scroll position wraps by one copy's width, so the row never
@@ -32,7 +32,7 @@ function ArrowIcon({ dir }: { dir: "left" | "right" }) {
 
 /**
  * Sideways scroller: native swipe/scroll/keyboard, left and right arrows that show only when there is more
- * in that direction, soft fading edges, and (optionally) slow autoplay that pauses on hover, touch and focus.
+ * in that direction, soft fading edges, and (optionally) slow autoplay that keeps moving under the mouse and pauses on touch and keyboard focus.
  * No animation library; autoplay is a tiny requestAnimationFrame loop and does not run for reduced motion.
  */
 export function ScrollRow({ children, label, autoplay = false, loop = false, className = "" }: Props) {
@@ -40,7 +40,7 @@ export function ScrollRow({ children, label, autoplay = false, loop = false, cla
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const holdRef = useRef(false); // hover / focus / touch currently pausing autoplay
+  const holdRef = useRef(false); // keyboard focus / touch currently pausing autoplay
   const resumeAtRef = useRef(0);
   const [copies, setCopies] = useState(3);
   const copyWidthRef = useRef(0); // width of one copy of the cards, gap included (loop mode; 0 until measured)
@@ -231,11 +231,9 @@ export function ScrollRow({ children, label, autoplay = false, loop = false, cla
     "absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-sm transition-[opacity,color,border-color] duration-200 hover:border-brand hover:text-brand sm:h-10 sm:w-10";
 
   return (
-    // Pause handlers sit on the wrapper, so hovering, touching or focusing the arrows pauses autoplay too.
+    // Pause handlers sit on the wrapper, so touching or keyboard-focusing the arrows pauses autoplay too. Hover never pauses.
     <div
       className={`relative ${className}`}
-      onMouseEnter={startHold}
-      onMouseLeave={endHold}
       onFocus={onFocusIn}
       onBlur={endHold}
       onTouchStart={startHold}
