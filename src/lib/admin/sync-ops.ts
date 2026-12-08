@@ -166,7 +166,7 @@ export async function updateSyncSettings(body: unknown): Promise<{ ok: boolean; 
   return { ok: true, message: "Saved." };
 }
 
-/** Starts the GitHub Action (the same one that runs every Tuesday morning). */
+/** Starts the GitHub Action (the same one that runs every Tuesday at 12:00 noon Lagos time). */
 export async function dispatchSync(dryRun: boolean): Promise<{ ok: boolean; message: string }> {
   const token = process.env.GH_SYNC_TOKEN;
   const repo = process.env.GH_SYNC_REPO;

@@ -2,7 +2,7 @@ name: Sync Drive stock
 
 on:
   schedule:
-    - cron: "0 6 * * 2" # every Tuesday, 06:00 UTC = 07:00 Lagos (GitHub can run a few minutes late)
+    - cron: "0 11 * * 2" # every Tuesday, 11:00 UTC = 12:00 noon Lagos (WAT, UTC+1, no daylight saving; GitHub can run a few minutes late)
   workflow_dispatch:
     inputs:
       dry_run:
