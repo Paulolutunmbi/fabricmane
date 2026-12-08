@@ -27,6 +27,20 @@ export function GridSkeleton({ count = 8, className = GRID_CLASS }: { count?: nu
   );
 }
 
+/**
+ * Stand-in for the Testimonials section while its shuffled row streams in: heading, line of text and a row of the
+ * same heights (h2 is line-height 1.08, so 26 / 32 px; the text line is 16 x 1.55 px), so nothing jumps.
+ */
+export function TestimonialsSkeleton() {
+  return (
+    <div aria-hidden className="wrap mt-20">
+      <div className="h-[26px] w-44 animate-pulse rounded bg-tile sm:h-8 sm:w-56" />
+      <div className="mt-2 h-[25px] w-52 animate-pulse rounded bg-tile" />
+      <div className="mt-6 h-[min(93vw,390px)] animate-pulse rounded-[14px] bg-tile sm:h-[360px]" />
+    </div>
+  );
+}
+
 export function RowSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="snap-row" role="status" aria-label="Loading fabrics">

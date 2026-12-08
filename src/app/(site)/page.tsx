@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { DiscoverSection } from "@/components/Discover";
 import { ErrorState } from "@/components/ErrorState";
+import { TestimonialsSkeleton } from "@/components/Skeletons";
 import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
 import { attempt } from "@/lib/attempt";
 import { getCategoryCounts, getCategoryCovers, getHeroFabrics, getLooks } from "@/lib/fabrics";
+import { shuffle } from "@/lib/shuffle";
 import { contactLink } from "@/lib/whatsapp";
 
 const BRAND_WORDS = ["The", "Fabric", "Mane"];
@@ -109,8 +113,18 @@ function HeroIntro({ onImage = false }: { onImage?: boolean }) {
   );
 }
 
+const HERO_BOX = "h-[34rem] w-full bg-ink sm:h-[38rem] lg:h-[40rem]"; // same heights as HeroCarousel, so nothing jumps
+
+/**
+ * Looks in a new random order on every page load. Shuffled here on the server (after connection(), so per request and
+ * never baked into the prerendered page): the first slide in the HTML is the one shown, and the one loaded eagerly
+ * with high priority, with no client-side reshuffle, flash or hydration mismatch. getLooks() stays cached; the
+ * shuffle works on a copy and stores nothing.
+ */
 async function Hero() {
-  const looks = await attempt(() => getLooks());
+  await connection();
+  const cached = await attempt(() => getLooks());
+  const looks = cached ? shuffle(cached) : null;
   if (looks?.length) {
     return (
       <HeroCarousel looks={looks}>
@@ -131,7 +145,9 @@ export default function Home() {
   const whatsapp = contactLink();
   return (
     <>
-      <Hero />
+      <Suspense fallback={<div aria-hidden className={HERO_BOX} />}>
+        <Hero />
+      </Suspense>
 
       <section aria-labelledby="browse-heading" className="wrap mt-16">
         <h2 id="browse-heading" className="mb-5 text-2xl sm:text-3xl">
@@ -141,7 +157,9 @@ export default function Home() {
       </section>
 
       <DiscoverSection />
-      <Testimonials />
+      <Suspense fallback={<TestimonialsSkeleton />}>
+        <Testimonials />
+      </Suspense>
 
       <section className="wrap mt-20" aria-labelledby="contact-heading">
         <div className="rounded-[14px] border-[1.5px] border-brand px-6 py-10 text-center sm:py-14">
