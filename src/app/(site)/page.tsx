@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { DiscoverSection } from "@/components/Discover";
 import { ErrorState } from "@/components/ErrorState";
+import { GiftBanner } from "@/components/gift/GiftLinks";
 import { TestimonialsSkeleton } from "@/components/Skeletons";
 import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
@@ -145,6 +146,7 @@ export default function Home() {
   const whatsapp = contactLink();
   return (
     <>
+      <GiftBanner />
       <Suspense fallback={<div aria-hidden className={HERO_BOX} />}>
         <Hero />
       </Suspense>

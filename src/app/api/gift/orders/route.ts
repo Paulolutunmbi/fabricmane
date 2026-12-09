@@ -3,6 +3,7 @@ import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
 import { getBoxesLeft } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
+import { giftOpenAt } from "@/lib/gift/settings";
 import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
 
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
     // A retry or double click: the first order's token, nothing new.
     const existing = await findBySubmission(submissionId);
     if (existing) return ok(existing.token);
+
+    if (!giftOpenAt(Date.now())) return fail({ form: "This campaign has ended. No new orders can be placed." }, 410);
 
     const stamp = checkFormStart(formStartedAt);
     if (stamp === "too-fast") return fail({ form: "That was very quick! Please wait a few seconds and try again." }, 429);

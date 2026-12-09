@@ -1,0 +1,191 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { ChooseGiftButton } from "@/components/gift/ChooseGiftButton";
+import { GiftOrderForm } from "@/components/gift/GiftOrderForm";
+import { attempt } from "@/lib/attempt";
+import { getFabric } from "@/lib/fabrics";
+import { getBoxesLeft } from "@/lib/gift/boxes-left";
+import { formatDay, lagosToday } from "@/lib/gift/dates";
+import { giftIsLive } from "@/lib/gift/live";
+import { corporateEnquiryLink } from "@/lib/gift/messages";
+import { giftPhotoUrl } from "@/lib/gift/photos";
+import { naira, nairaShort } from "@/lib/gift/pricing";
+import { GIFT, type GiftOption } from "@/lib/gift/settings";
+import { signFormStart } from "@/lib/gift/spam";
+
+// WORDING: owner to confirm (page description and Open Graph text)
+const DESCRIPTION = `Premium fabric for one outfit, gift-wrapped with a handwritten card and delivered to their door. ${naira(GIFT.boxPrice)} per box. Only ${GIFT.maxBoxes} boxes.`;
+
+export const metadata: Metadata = {
+  title: GIFT.name,
+  description: DESCRIPTION,
+  alternates: { canonical: "/gift" },
+  openGraph: {
+    title: GIFT.name,
+    description: DESCRIPTION,
+    url: "/gift",
+    siteName: "The Fabric Mane",
+    images: [{ url: "/logos/social/og-image-1200x630.png", width: 1200, height: 630, alt: "The Fabric Mane" }],
+  },
+  twitter: { card: "summary_large_image", title: GIFT.name, description: DESCRIPTION },
+};
+
+const FABRIC_ID = /^FB-\d{6}$/;
+
+/** The fabric ID as text, linked to its page only when it is a real ID of a fabric that is published right now. */
+async function FabricId({ id }: { id: string }) {
+  const published = FABRIC_ID.test(id) ? await attempt(() => getFabric(id)) : null;
+  if (!published) return <p className="text-sm font-bold text-brand">{id}</p>;
+  return (
+    <Link href={`/f/${id}`} className="text-sm font-bold text-brand underline-offset-4 hover:underline">
+      {id}
+    </Link>
+  );
+}
+
+function GiftCard({ option, priority }: { option: GiftOption; priority: boolean }) {
+  const photo = giftPhotoUrl(option.photo);
+  return (
+    <li className="flex flex-col">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
+        {photo ? (
+          <Image
+            src={photo}
+            alt={`${option.name}: gift fabric`}
+            fill
+            sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 50vw"
+            loading={priority ? "eager" : "lazy"}
+            className="object-cover"
+          />
+        ) : (
+          // Calm placeholder until the photo is uploaded: the gift's name on the tile colour, a short red rule.
+          <div aria-hidden className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
+            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">{option.name}</span>
+            <span className="h-[3px] w-10 bg-brand" />
+          </div>
+        )}
+      </div>
+      <h3 className="mt-3 text-lg sm:text-xl">{option.name}</h3>
+      <FabricId id={option.fabricId} />
+      <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
+      <ChooseGiftButton name={option.name} />
+    </li>
+  );
+}
+
+/** Per request: the boxes-left counter, the signed form-start stamp, today's date in Lagos, then the form. */
+async function OrderArea() {
+  await connection();
+  const left = await getBoxesLeft();
+  const soldOut = left === 0;
+  return (
+    <>
+      {left !== null && (
+        <p className={`mt-2 text-lg font-bold ${soldOut ? "text-brand-dark" : ""}`}>
+          {soldOut ? "Sold out" : `${left} of ${GIFT.maxBoxes} boxes left`}
+        </p>
+      )}
+      <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} soldOut={soldOut} />
+    </>
+  );
+}
+
+function Ended() {
+  return (
+    <div className="wrap max-w-2xl py-20 text-center">
+      <h1 className="text-4xl sm:text-5xl">{GIFT.name}</h1>
+      {/* WORDING: owner to confirm */}
+      <p className="mx-auto mt-4 max-w-md text-lg text-muted">This campaign has ended. Thank you to everyone who ordered.</p>
+      <Link href="/fabrics/all" className="mt-8 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
+        Browse fabrics
+      </Link>
+    </div>
+  );
+}
+
+export default async function GiftPage() {
+  if (!(await giftIsLive())) return <Ended />;
+  const { cutoffs } = GIFT;
+  return (
+    <>
+      {/* 1. Intro. WORDING: owner to confirm (intro sentences) */}
+      <section className="wrap pt-8 sm:pt-14">
+        <p className="text-sm font-bold text-brand">
+          {naira(GIFT.boxPrice)} per box · Only {GIFT.maxBoxes} boxes
+        </p>
+        <h1 className="mt-2 text-[2.6rem] sm:text-6xl">{GIFT.name}</h1>
+        <span aria-hidden className="mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
+        <p className="mt-6 max-w-xl text-lg text-muted">
+          Premium fabric for one outfit, wrapped in our branded gift wrapping, with a handwritten card carrying your
+          message, delivered to your recipient&apos;s door.
+        </p>
+        <a href="#order" className="mt-7 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
+          Order a gift box
+        </a>
+      </section>
+
+      {/* 2. The 4 gift options */}
+      <section aria-labelledby="options-heading" className="wrap mt-16">
+        <h2 id="options-heading" className="mb-5 text-2xl sm:text-3xl">
+          Choose your gift
+        </h2>
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+          {GIFT.options.map((o, i) => (
+            <GiftCard key={o.slug} option={o} priority={i < 2} />
+          ))}
+        </ul>
+      </section>
+
+      {/* 3. Delivery and 4. Corporate */}
+      <section aria-labelledby="delivery-heading" className="wrap mt-16 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-[14px] border-[1.5px] border-line p-5 sm:p-6">
+          <h2 id="delivery-heading" className="text-2xl">
+            Delivery
+          </h2>
+          <ul className="mt-3 space-y-2">
+            <li>
+              Free delivery within Lagos. Outside Lagos: {nairaShort(GIFT.outsideLagosFee)} flat fee, anywhere in Nigeria.
+            </li>
+            <li>
+              Cut-offs: {formatDay(cutoffs.outsideLagos)} for outside Lagos, {formatDay(cutoffs.lagos)} within Lagos.
+            </li>
+            {/* WORDING: owner to confirm */}
+            <li>Delivering outside Nigeria? The delivery cost is confirmed per destination on WhatsApp.</li>
+          </ul>
+        </div>
+        <a
+          href={corporateEnquiryLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-center rounded-[14px] border-[1.5px] border-brand p-5 transition-colors hover:bg-brand hover:text-white sm:p-6"
+        >
+          <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
+            Ordering {GIFT.bulkMinBoxes} or more? Get {GIFT.bulkDiscountPercent}% off —{" "}
+            <span className="text-brand underline underline-offset-4 group-hover:text-white">chat with us</span>
+          </span>
+        </a>
+      </section>
+
+      {/* 5. Boxes left and 6. The order form */}
+      <section id="order" aria-labelledby="order-heading" className="wrap mt-16 max-w-2xl scroll-mt-28">
+        <h2 id="order-heading" className="text-3xl sm:text-4xl">
+          Order your gift
+        </h2>
+        <Suspense
+          fallback={
+            <div role="status" aria-label="Loading the order form" className="mt-6 space-y-4">
+              <div className="h-12 animate-pulse rounded-xl bg-tile" />
+              <div className="h-12 animate-pulse rounded-xl bg-tile" />
+              <div className="h-12 animate-pulse rounded-xl bg-tile" />
+            </div>
+          }
+        >
+          <OrderArea />
+        </Suspense>
+      </section>
+    </>
+  );
+}
