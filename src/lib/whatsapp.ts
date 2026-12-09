@@ -26,6 +26,14 @@ export function enquiryLink(fabric: { fabricId: string; name: string }): string 
   return `${b}?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * A wa.me link to any number with a pre-filled message. The number may be written with spaces or a plus sign; the
+ * link uses digits only (wa.me rejects "+"). The message is URL-encoded. Used by the gift campaign's own number.
+ */
+export function waLink(number: string, text: string): string {
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+}
+
 export function fabricUrl(fabricId: string): string {
   return `${siteUrl()}/f/${fabricId}`;
 }

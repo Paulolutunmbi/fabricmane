@@ -31,6 +31,15 @@ export function proxy(request: NextRequest) {
   if (isAdminPath && !isLocalHostname(hostname) && !allowPath) {
     return NextResponse.rewrite(new URL("/not-found-admin-hidden", request.url), { status: 404 });
   }
+
+  // Gift order confirmations (/gift/thanks/<token>) show order details: never cached, never indexed, no referrer.
+  if (pathname.startsWith("/gift/thanks/")) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
   return NextResponse.next();
 }
 

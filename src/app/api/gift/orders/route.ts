@@ -3,6 +3,7 @@ import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
 import { getBoxesLeft } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
+import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
 
 /**
@@ -10,16 +11,19 @@ import { fieldErrors, orderSchema } from "@/lib/gift/validation";
  *   { ok: true, token }            the confirmation page is /gift/thanks/<token>
  *   { ok: false, errors }          errors per field, or { form: "..." } for the whole form
  * Everything is validated with the shared schema and every amount is recalculated on the server (any total sent
- * by the browser is ignored). The same submissionId always returns the same token and creates nothing new.
- * The Sheet row and the email run after the response (after()), so the buyer never waits for Google.
+ * by the browser is ignored: unknown fields are dropped). The same submissionId always returns the same token and
+ * creates nothing new. Spam checks: honeypot (fake success, nothing saved), signed form-start stamp (under 3 seconds
+ * is refused), per-IP limit (5 an hour, 20 a day). The Sheet row and the email run after the response (after()),
+ * so the buyer never waits for Google. Logs only the order reference.
  * Runs on the Node runtime (the default; `export const runtime` is not allowed with Cache Components).
  */
-
 const MAX_BODY = 16_000;
+const NO_STORE = { "Cache-Control": "no-store" };
 
-const envelope = z.object({ submissionId: z.uuid() });
+const envelope = z.object({ submissionId: z.uuid(), formStartedAt: z.string().optional() });
 
-const fail = (errors: Record<string, string>, status = 400) => Response.json({ ok: false, errors }, { status, headers: { "Cache-Control": "no-store" } });
+const ok = (token: string) => Response.json({ ok: true, token }, { headers: NO_STORE });
+const fail = (errors: Record<string, string>, status = 400) => Response.json({ ok: false, errors }, { status, headers: NO_STORE });
 
 export async function POST(request: Request) {
   const text = await request.text();
@@ -30,17 +34,41 @@ export async function POST(request: Request) {
   } catch {
     return fail({ form: "Something went wrong. Please try again." });
   }
+  if (typeof body !== "object" || body === null) return fail({ form: "Something went wrong. Please try again." });
+
+  // Honeypot: only bots fill the hidden field. They get a success that leads nowhere, and nothing is saved.
+  const trap = (body as Record<string, unknown>)[HONEYPOT_FIELD];
+  if (typeof trap === "string" && trap.trim() !== "") return ok(decoyToken());
+
   const env = envelope.safeParse(body);
   if (!env.success) return fail({ form: "Something went wrong. Please reload the page and try again." });
-  const { submissionId } = env.data;
+  const { submissionId, formStartedAt } = env.data;
 
   try {
     // A retry or double click: the first order's token, nothing new.
     const existing = await findBySubmission(submissionId);
-    if (existing) return Response.json({ ok: true, token: existing.token }, { headers: { "Cache-Control": "no-store" } });
+    if (existing) return ok(existing.token);
+
+    const stamp = checkFormStart(formStartedAt);
+    if (stamp === "too-fast") return fail({ form: "That was very quick! Please wait a few seconds and try again." }, 429);
+    if (stamp !== "ok") return fail({ form: "This form has expired. Please reload the page and try again." });
 
     const parsed = orderSchema().safeParse(body);
     if (!parsed.success) return fail(fieldErrors(parsed.error));
+
+    const ipHash = hashIp(clientIp(request.headers));
+    const limited = await rateLimited(ipHash);
+    if (limited) {
+      return fail(
+        {
+          form:
+            limited === "hour"
+              ? `You have placed ${LIMITS.hour} orders in the last hour. Please try again later, or chat with us on WhatsApp.`
+              : `You have placed ${LIMITS.day} orders today. Please try again tomorrow, or chat with us on WhatsApp.`,
+        },
+        429,
+      );
+    }
 
     // Boxes left (from the Sheet's "Paid" rows): only enforced when it is known.
     const left = await getBoxesLeft();
@@ -48,9 +76,12 @@ export async function POST(request: Request) {
       return fail(left === 0 ? { form: "Sold out: all the gift boxes have been taken." } : { quantity: `Only ${left} ${left === 1 ? "box is" : "boxes are"} left.` }, 409);
     }
 
-    const saved = await saveGiftOrder(parsed.data, { submissionId, ipHash: "" });
-    if (saved.created) after(() => afterOrder(saved));
-    return Response.json({ ok: true, token: saved.token }, { headers: { "Cache-Control": "no-store" } });
+    const saved = await saveGiftOrder(parsed.data, { submissionId, ipHash });
+    if (saved.created) {
+      await recordOrderHit(ipHash).catch(() => undefined); // the order is saved; a missed count is not an error
+      after(() => afterOrder(saved));
+    }
+    return ok(saved.token);
   } catch (err) {
     console.error("POST /api/gift/orders failed:", err instanceof Error ? err.name : "error");
     return fail({ form: "We could not save your order just now. Please try again in a moment." }, 500);
