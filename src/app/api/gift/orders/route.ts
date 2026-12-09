@@ -1,0 +1,51 @@
+import { after } from "next/server";
+import { z } from "zod";
+import { afterOrder } from "@/lib/gift/after-order";
+import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
+import { fieldErrors, orderSchema } from "@/lib/gift/validation";
+
+/**
+ * POST /api/gift/orders: places one "₦59K Gift" order. JSON in, JSON out:
+ *   { ok: true, token }            the confirmation page is /gift/thanks/<token>
+ *   { ok: false, errors }          errors per field, or { form: "..." } for the whole form
+ * Everything is validated with the shared schema and every amount is recalculated on the server (any total sent
+ * by the browser is ignored). The same submissionId always returns the same token and creates nothing new.
+ * The Sheet row and the email run after the response (after()), so the buyer never waits for Google.
+ * Runs on the Node runtime (the default; `export const runtime` is not allowed with Cache Components).
+ */
+
+const MAX_BODY = 16_000;
+
+const envelope = z.object({ submissionId: z.uuid() });
+
+const fail = (errors: Record<string, string>, status = 400) => Response.json({ ok: false, errors }, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function POST(request: Request) {
+  const text = await request.text();
+  if (text.length > MAX_BODY) return fail({ form: "Your order is too long. Please shorten the card message or address." }, 413);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return fail({ form: "Something went wrong. Please try again." });
+  }
+  const env = envelope.safeParse(body);
+  if (!env.success) return fail({ form: "Something went wrong. Please reload the page and try again." });
+  const { submissionId } = env.data;
+
+  try {
+    // A retry or double click: the first order's token, nothing new.
+    const existing = await findBySubmission(submissionId);
+    if (existing) return Response.json({ ok: true, token: existing.token }, { headers: { "Cache-Control": "no-store" } });
+
+    const parsed = orderSchema().safeParse(body);
+    if (!parsed.success) return fail(fieldErrors(parsed.error));
+
+    const saved = await saveGiftOrder(parsed.data, { submissionId, ipHash: "" });
+    if (saved.created) after(() => afterOrder(saved));
+    return Response.json({ ok: true, token: saved.token }, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    console.error("POST /api/gift/orders failed:", err instanceof Error ? err.name : "error");
+    return fail({ form: "We could not save your order just now. Please try again in a moment." }, 500);
+  }
+}
