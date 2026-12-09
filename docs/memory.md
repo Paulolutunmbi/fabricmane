@@ -20,6 +20,17 @@ Update this file after every task. Keep it short and current.
 - Local originals stay in `assets-local/` and are never pushed to GitHub.
 - Any further import or bulk database write: dry run first, show exact filter and counts, wait for the owner's OK.
 
+## The ₦59K Gift campaign (built 9 Dec 2026, branch `feat/gift-campaign`, not merged yet)
+- **Owner-approved exception to "no payments/ordering"**: a limited gift-box campaign with an order form. Payment is a bank transfer confirmed on WhatsApp; there is still no online payment. Launch checklist: `docs/gift-campaign.md`.
+- Facts from the owner: 100 boxes; ₦59,000 a box; 10+ boxes 10% off (₦53,100); free delivery in Lagos; outside Lagos ₦10,000 per delivery address; 10+ boxes and orders from abroad get a delivery quote on WhatsApp (no total). Cut-offs 20 Dec (outside Lagos) and 23 Dec (Lagos). Campaign ends 24 Dec 2026 23:59 Lagos. Bank: Polaris Bank, Trisync Limited, 4010006505. Campaign WhatsApp 2348130473996 (not the business number). Options: The Matriarch, The Celebrant, The Grace, The New Dawn.
+- **All numbers, dates, options and Sheet header names live in `src/lib/gift/settings.ts`** (comment block at the top says which line to change).
+- MongoDB (`giftorders`) is the source of truth; the Google Sheet is a mirror (columns found by header name, RAW append, retries, catch-up of up to 5 unsent orders per new order, `scripts/gift-sync-sheet.ts`). Refs GIFT-0001 (counter `giftOrder`); test mode (`GIFT_TEST_MODE=1`, local/preview only) uses TEST-0001 (counter `giftOrderTest`) and the "Test orders" tab.
+- Confirmation is `/gift/thanks/<token>` (24 random bytes), never the ref; no-store, noindex, no-referrer; shows no recipient details or card message.
+- Spam: honeypot, signed form-start stamp (under 3 s refused), 5 orders/hour and 20/day per HMAC'd IP (`giftratehits`, TTL 1 day).
+- Env: `GIFT_SHEET_ID`, `GIFT_SHEET_TAB`, `GIFT_SHEET_TAB_TEST`, `GIFT_TEST_MODE`, `GIFT_SECRET` (falls back to `ADMIN_SESSION_SECRET`), `RESEND_API_KEY`, `GIFT_NOTIFY_EMAIL`, `GIFT_FROM_EMAIL`.
+- Placeholders still in place: fabric IDs FB-01..FB-04 and the 4 photos (`photo: null` shows a plain tile with the name). Lines marked `// WORDING: owner to confirm` wait for the owner.
+- Tested 9 Dec 2026 with `next start` in "no sheet" mode (no `GIFT_SHEET_ID` yet); 14 test orders made, then deleted. The Resend key in `.env.local` is send-only, so sent emails cannot be read back through the API.
+
 ## Business facts (supplied by owner; do not add others)
 - Brand: The Fabric Mane. Instagram/Threads: @thefabricmane.
 - WhatsApp: 2348032006495 (set in `WHATSAPP_NUMBER`).

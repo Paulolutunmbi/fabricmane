@@ -2,7 +2,7 @@
 
 Work in order. Tick each box when done and lint + build pass. Stop at each STOP and wait for approval.
 Deadline: Original date Friday, October 16, 2026 has passed. New date to be confirmed. Priority if time runs short: secure catalogue + core CRUD + WhatsApp enquiry > AI extras.
-Last updated: 8 Dec 2026 (home hero 15 slides, testimonials 20 photos and endless row).
+Last updated: 9 Dec 2026 (The ₦59K Gift campaign built on branch feat/gift-campaign).
 
 ## Phase 0 — Foundation
 - [x] Inspect existing project and the real image folder; report findings (do not move files)
@@ -66,6 +66,17 @@ Last updated: 8 Dec 2026 (home hero 15 slides, testimonials 20 photos and endles
 - [ ] Owner check on phone and desktop: endless testimonial row, portrait hero slides
 - [ ] Clean up `fabricmane/landing-candidates` (41 previews) when the owner says so (`landing:publish -- --cleanup`)
 - [x] Upgrade Next.js to 16.4.6 (fixes the advisories on 16.0.0-16.4.4)
+
+## The ₦59K Gift campaign (9 Dec 2026, branch `feat/gift-campaign`; launch 10 Dec 2026)
+- [x] Settings file `src/lib/gift/settings.ts` (price, fee, discount, cut-offs, options, Sheet headers, states)
+- [x] Pricing, shared zod validation, Lagos-time cut-off warning, `npm run test:gift` (63 tests)
+- [x] Order model, GIFT-/TEST- refs, idempotent `POST /api/gift/orders`, Sheet mirror, email, spam protection
+- [x] Banner, menu and footer links, `/gift` page and form, `/gift/thanks/<token>`
+- [x] HTTP tests with `next start` (no Sheet connected yet); test orders deleted
+- [ ] Owner: Sheet created and shared with the service account; `GIFT_SHEET_ID` in Vercel; optional Resend vars
+- [ ] Owner: 4 photos and real fabric IDs in the settings; confirm every `WORDING: owner to confirm` line
+- [ ] Test order on the preview with `GIFT_TEST_MODE=1` (phone layout, copy buttons, date input), delete test rows, unset test mode, merge to main
+- [ ] Browser check on a phone: layout, copy buttons, date picker, "Choose this gift" scroll
 
 ## Phase 5 — Delivery
 - [x] Repo cleanup: untracked generated reports and `manifest.json`, removed old root scripts, dropped unused `mongodb` dependency
