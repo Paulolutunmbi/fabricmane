@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ErrorState } from "@/components/ErrorState";
 import { CopyButton } from "@/components/gift/CopyButton";
@@ -25,6 +26,7 @@ type Props = { params: Promise<{ token: string }> };
 
 async function Confirmation({ params }: Props) {
   const { token } = await params;
+  await connection(); // always per request: order details are never prerendered or cached
   const order = await attempt(() => getConfirmation(token));
   if (order === undefined) return <ErrorState title="We could not load your order just now" />;
   if (!order) notFound();

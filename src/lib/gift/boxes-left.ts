@@ -3,11 +3,19 @@ import { readPaidBoxes, sheetTarget } from "./sheets";
 import { giftTestMode } from "./GiftOrder";
 import { GIFT } from "./settings";
 
-/** Paid boxes from the Sheet, cached for 2 minutes. A failure throws, so it is never cached. */
-async function cachedPaidBoxes(id: string, tab: string): Promise<number> {
+/**
+ * Paid boxes from the Sheet, cached for 2 minutes. A failure is cached too (as null) for the same 2 minutes, so a
+ * broken or missing Sheet is not asked again on every page view; it is picked up again on its own once it works.
+ */
+async function cachedPaidBoxes(id: string, tab: string): Promise<number | null> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 120, expire: 600 });
-  return readPaidBoxes({ id, tab });
+  try {
+    return await readPaidBoxes({ id, tab });
+  } catch (err) {
+    console.error(`Boxes left unavailable: ${err instanceof Error ? err.message : "error"}`);
+    return null;
+  }
 }
 
 /**
@@ -18,9 +26,9 @@ export async function getBoxesLeft(): Promise<number | null> {
   const target = sheetTarget(giftTestMode());
   if (!target) return null;
   try {
-    return Math.max(0, GIFT.maxBoxes - (await cachedPaidBoxes(target.id, target.tab)));
-  } catch (err) {
-    console.error(`Boxes left unavailable: ${err instanceof Error ? err.message : "error"}`);
+    const paid = await cachedPaidBoxes(target.id, target.tab);
+    return paid === null ? null : Math.max(0, GIFT.maxBoxes - paid);
+  } catch {
     return null;
   }
 }
