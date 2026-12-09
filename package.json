@@ -17,7 +17,8 @@
     "bootstrap:dry": "tsx scripts/bootstrap-import.ts --dry-run",
     "refresh:site": "tsx scripts/refresh-site.ts",
     "landing:candidates": "tsx scripts/landing-candidates.ts",
-    "landing:publish": "tsx scripts/landing-publish.ts"
+    "landing:publish": "tsx scripts/landing-publish.ts",
+    "test:gift": "tsx --test src/lib/gift/*.test.ts"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
