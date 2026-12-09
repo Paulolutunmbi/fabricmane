@@ -1,0 +1,261 @@
+/**
+ * Google Sheet mirror of the gift orders. Server-side only (no Next.js imports, so the scripts can use it too).
+ *
+ * MongoDB is the source of truth; the Sheet is the owner's working copy. Columns are found by their header name in
+ * row 1, never by position, so the owner can move columns. Rows are appended with valueInputOption=RAW, so a card
+ * message starting with = + - @ stays plain text and phone numbers are never read as formulas.
+ *
+ * Env: GOOGLE_SERVICE_ACCOUNT_JSON (existing), GIFT_SHEET_ID, GIFT_SHEET_TAB (default "Orders"),
+ * GIFT_SHEET_TAB_TEST (default "Test orders", used for test orders). The Sheet is private: no route returns its
+ * data, except the single "boxes left" number.
+ */
+import { GoogleAuth } from "google-auth-library";
+import { connectDb } from "../db";
+import { lagosDateTime } from "./dates";
+import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
+import { AREA_LABELS, GIFT, type SheetColumnKey } from "./settings";
+
+const API = "https://sheets.googleapis.com/v4/spreadsheets";
+const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+
+export interface SheetTarget {
+  id: string;
+  tab: string;
+}
+
+/** The Sheet and tab for real or test orders; null when GIFT_SHEET_ID is not set ("no sheet" mode). */
+export function sheetTarget(test: boolean = giftTestMode()): SheetTarget | null {
+  const id = (process.env.GIFT_SHEET_ID ?? "").trim();
+  if (!id) return null;
+  const tab = test ? process.env.GIFT_SHEET_TAB_TEST?.trim() || "Test orders" : process.env.GIFT_SHEET_TAB?.trim() || "Orders";
+  return { id, tab };
+}
+
+let auth: GoogleAuth | null = null;
+
+function credentials(): Record<string, unknown> {
+  const raw = (process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "").trim();
+  if (!raw) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not set");
+  const json = raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"); // plain JSON or base64 of it
+  return JSON.parse(json) as Record<string, unknown>;
+}
+
+async function accessToken(): Promise<string> {
+  auth ??= new GoogleAuth({ credentials: credentials(), scopes: [SCOPE] });
+  const t = await auth.getAccessToken();
+  if (!t) throw new Error("Could not get a Google access token (check GOOGLE_SERVICE_ACCOUNT_JSON)");
+  return t;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Short error text from a Google response (status + Google's message; never the request data). */
+async function googleError(res: Response): Promise<string> {
+  let message = res.statusText;
+  try {
+    const body = (await res.json()) as { error?: { message?: string } };
+    message = body.error?.message ?? message;
+  } catch {
+    /* not JSON */
+  }
+  return `Google Sheets ${res.status}: ${message}`.slice(0, 300);
+}
+
+/** A Sheets API call with up to 3 tries (backoff) on HTTP 429 and 5xx. Throws with a short message otherwise. */
+async function sheetsFetch(url: string, init: RequestInit = {}, tries = 3): Promise<unknown> {
+  let last = "";
+  for (let i = 0; i < tries; i++) {
+    if (i > 0) await sleep(600 * 3 ** (i - 1)); // 0.6 s, then 1.8 s
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        ...init,
+        headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json", ...init.headers },
+        signal: AbortSignal.timeout(15_000),
+      });
+    } catch (err) {
+      last = `Google Sheets request failed: ${err instanceof Error ? err.message : "network error"}`;
+      continue; // network errors and timeouts are retried too
+    }
+    if (res.ok) return res.json();
+    last = await googleError(res);
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  throw new Error(last);
+}
+
+const range = (tab: string, a1: string) => encodeURIComponent(`'${tab.replace(/'/g, "''")}'!${a1}`);
+
+/** Column letter for a 0-based index: 0 -> A, 25 -> Z, 26 -> AA. */
+export function columnLetter(index: number): string {
+  let n = index + 1;
+  let s = "";
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+/** Row 1 of the tab. */
+export async function readHeaders(target: SheetTarget): Promise<string[]> {
+  const data = (await sheetsFetch(`${API}/${target.id}/values/${range(target.tab, "1:1")}`)) as { values?: string[][] };
+  return (data.values?.[0] ?? []).map((h) => String(h).trim());
+}
+
+/** Header names from the settings that are not in row 1. */
+export function missingHeaders(headers: string[]): string[] {
+  return Object.values(GIFT.sheetColumns).filter((name) => !headers.includes(name));
+}
+
+/** Column index of every known header. Throws a message naming any missing header. */
+export function columnIndexes(headers: string[], tab: string): Record<SheetColumnKey, number> {
+  const missing = missingHeaders(headers);
+  if (missing.length) throw new Error(`Missing column header${missing.length > 1 ? "s" : ""} in tab "${tab}": ${missing.join(", ")}`);
+  const cols = GIFT.sheetColumns;
+  return Object.fromEntries((Object.keys(cols) as SheetColumnKey[]).map((k) => [k, headers.indexOf(cols[k])])) as Record<SheetColumnKey, number>;
+}
+
+type SheetOrder = Pick<
+  IGiftOrder,
+  | "ref" | "createdAt" | "buyerName" | "buyerPhone" | "buyerEmail" | "giftOption" | "quantity" | "unitPrice" | "boxSubtotal"
+  | "deliveryArea" | "state" | "deliveryFee" | "total" | "corporate" | "recipientName" | "recipientPhone" | "deliveryAddress"
+  | "preferredDeliveryDate" | "cardMessage" | "ambassadorCode" | "paymentStatus" | "fulfilmentStatus" | "notes"
+>;
+
+/** The values of one order by column key (numbers stay numbers; a quote order's fee and total say "To be confirmed"). */
+export function sheetValues(o: SheetOrder): Record<SheetColumnKey, string | number> {
+  return {
+    ref: o.ref,
+    createdAt: lagosDateTime(o.createdAt),
+    buyerName: o.buyerName,
+    buyerPhone: o.buyerPhone,
+    buyerEmail: o.buyerEmail,
+    giftOption: o.giftOption,
+    quantity: o.quantity,
+    unitPrice: o.unitPrice,
+    boxSubtotal: o.boxSubtotal,
+    deliveryArea: AREA_LABELS[o.deliveryArea],
+    state: o.state,
+    deliveryFee: o.deliveryFee ?? GIFT.toBeConfirmed,
+    total: o.total ?? GIFT.toBeConfirmed,
+    corporate: o.corporate ? "Yes" : "No",
+    recipientName: o.recipientName,
+    recipientPhone: o.recipientPhone,
+    deliveryAddress: o.deliveryAddress,
+    preferredDeliveryDate: o.preferredDeliveryDate,
+    cardMessage: o.cardMessage,
+    ambassadorCode: o.ambassadorCode,
+    paymentStatus: o.paymentStatus,
+    fulfilmentStatus: o.fulfilmentStatus,
+    notes: o.notes,
+  };
+}
+
+/** A full row in the tab's own column order; columns the website does not know stay empty. */
+export function buildRow(values: Partial<Record<SheetColumnKey, string | number>>, headers: string[], tab: string): (string | number)[] {
+  const idx = columnIndexes(headers, tab);
+  const row: (string | number)[] = new Array(headers.length).fill("");
+  for (const key of Object.keys(values) as SheetColumnKey[]) row[idx[key]] = values[key] ?? "";
+  return row;
+}
+
+/** Appends rows at the end of the tab (RAW, INSERT_ROWS). */
+export async function appendRows(target: SheetTarget, rows: (string | number)[][]): Promise<void> {
+  const url = `${API}/${target.id}/values/${range(target.tab, "A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
+  await sheetsFetch(url, { method: "POST", body: JSON.stringify({ majorDimension: "ROWS", values: rows }) });
+}
+
+/** The spreadsheet title and tab names (used by the check script to confirm access). */
+export async function readSpreadsheetInfo(id: string): Promise<{ title: string; tabs: string[] }> {
+  const data = (await sheetsFetch(`${API}/${id}?fields=properties.title,sheets.properties.title`)) as {
+    properties?: { title?: string };
+    sheets?: { properties?: { title?: string } }[];
+  };
+  return { title: data.properties?.title ?? "", tabs: (data.sheets ?? []).map((s) => s.properties?.title ?? "") };
+}
+
+/**
+ * Boxes paid so far: the sum of Quantity on rows whose Payment status is "Paid" (trimmed, any case). Reads row 1
+ * to find the two columns, then both columns in ONE values:batchGet call. Not cached here (see boxes-left.ts).
+ */
+export async function readPaidBoxes(target: SheetTarget): Promise<number> {
+  const idx = columnIndexes(await readHeaders(target), target.tab);
+  const q = columnLetter(idx.quantity);
+  const p = columnLetter(idx.paymentStatus);
+  const url =
+    `${API}/${target.id}/values:batchGet?majorDimension=COLUMNS&valueRenderOption=UNFORMATTED_VALUE` +
+    `&ranges=${range(target.tab, `${q}2:${q}`)}&ranges=${range(target.tab, `${p}2:${p}`)}`;
+  const data = (await sheetsFetch(url)) as { valueRanges?: { values?: unknown[][] }[] };
+  const quantities = data.valueRanges?.[0]?.values?.[0] ?? [];
+  const statuses = data.valueRanges?.[1]?.values?.[0] ?? [];
+  const paid = GIFT.paymentStatus.paid.toLowerCase();
+  let sum = 0;
+  statuses.forEach((s, i) => {
+    if (String(s ?? "").trim().toLowerCase() !== paid) return;
+    const n = Number(quantities[i]);
+    if (Number.isFinite(n) && n > 0) sum += n;
+  });
+  return sum;
+}
+
+// ── Sending orders ───────────────────────────────────────────────────────────────────────────────────────────
+
+const CLAIM_MS = 2 * 60 * 1000;
+
+/**
+ * Sends one order to the Sheet and records the result on the order (sheetSyncedAt, or sheetError). A short claim
+ * stops two requests from sending the same order at the same moment. Never throws.
+ *   "sent" = row added; "skipped" = already sent or being sent by another request; "failed" = see sheetError.
+ */
+export async function syncOrderToSheet(orderId: string): Promise<"sent" | "skipped" | "failed"> {
+  await connectDb();
+  const now = new Date();
+  const order = await GiftOrder.findOneAndUpdate(
+    { _id: orderId, sheetSyncedAt: null, $or: [{ sheetClaimedAt: null }, { sheetClaimedAt: { $lt: new Date(now.getTime() - CLAIM_MS) } }] },
+    { $set: { sheetClaimedAt: now } },
+    { returnDocument: "after" },
+  ).lean();
+  if (!order) return "skipped";
+  const target = sheetTarget(order.isTest);
+  try {
+    if (!target) throw new Error("GIFT_SHEET_ID is not set");
+    const headers = await readHeaders(target);
+    await appendRows(target, [buildRow(sheetValues(order), headers, target.tab)]);
+    await GiftOrder.updateOne({ _id: order._id }, { $set: { sheetSyncedAt: new Date(), sheetError: null, sheetClaimedAt: null } });
+    console.log(`Gift order ${order.ref} sent to the Sheet`);
+    return "sent";
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Sheet error";
+    await GiftOrder.updateOne({ _id: order._id }, { $set: { sheetError: message.slice(0, 300), sheetClaimedAt: null } }).catch(() => undefined);
+    console.error(`Gift order ${order.ref} not sent to the Sheet: ${message}`);
+    return "failed";
+  }
+}
+
+/**
+ * Sends orders that have no sheetSyncedAt yet, oldest first (only real orders, or only test orders in test mode).
+ * Stops at the first failure (the Sheet is most likely unreachable). Returns how many were sent and tried.
+ */
+export async function syncUnsentOrders(limit: number, excludeId?: string): Promise<{ sent: number; tried: number }> {
+  await connectDb();
+  const filter: Record<string, unknown> = { sheetSyncedAt: null, isTest: giftTestMode() };
+  if (excludeId) filter._id = { $ne: excludeId };
+  const pending = await GiftOrder.find(filter).sort({ createdAt: 1 }).limit(limit).select({ _id: 1 }).lean();
+  let sent = 0;
+  let tried = 0;
+  for (const p of pending) {
+    tried++;
+    const result = await syncOrderToSheet(String(p._id));
+    if (result === "failed") break;
+    if (result === "sent") sent++;
+  }
+  return { sent, tried };
+}
+
+/** Number of orders not yet in the Sheet (current mode). */
+export async function countUnsent(): Promise<number> {
+  await connectDb();
+  return GiftOrder.countDocuments({ sheetSyncedAt: null, isTest: giftTestMode() });
+}

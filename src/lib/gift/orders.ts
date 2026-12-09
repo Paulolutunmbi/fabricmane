@@ -72,6 +72,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     notes: "",
     sheetSyncedAt: null,
     sheetError: null,
+    sheetClaimedAt: null,
     ipHash: meta.ipHash,
   };
   try {

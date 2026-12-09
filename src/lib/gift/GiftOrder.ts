@@ -37,6 +37,8 @@ export interface IGiftOrder {
   notes: string;
   sheetSyncedAt: Date | null;
   sheetError: string | null;
+  /** Set while one request is sending this order to the Sheet (stops two requests sending it twice). */
+  sheetClaimedAt: Date | null;
   /** HMAC of the buyer's IP with a server secret (never the raw IP). */
   ipHash: string;
   createdAt: Date;
@@ -73,6 +75,7 @@ const GiftOrderSchema = new Schema<IGiftOrder>(
     notes: { type: String, default: "" },
     sheetSyncedAt: { type: Date, default: null },
     sheetError: { type: String, default: null },
+    sheetClaimedAt: { type: Date, default: null },
     ipHash: { type: String, default: "" },
   },
   { timestamps: true },

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
+import { getBoxesLeft } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
 
@@ -40,6 +41,12 @@ export async function POST(request: Request) {
 
     const parsed = orderSchema().safeParse(body);
     if (!parsed.success) return fail(fieldErrors(parsed.error));
+
+    // Boxes left (from the Sheet's "Paid" rows): only enforced when it is known.
+    const left = await getBoxesLeft();
+    if (left !== null && parsed.data.quantity > left) {
+      return fail(left === 0 ? { form: "Sold out: all the gift boxes have been taken." } : { quantity: `Only ${left} ${left === 1 ? "box is" : "boxes are"} left.` }, 409);
+    }
 
     const saved = await saveGiftOrder(parsed.data, { submissionId, ipHash: "" });
     if (saved.created) after(() => afterOrder(saved));
