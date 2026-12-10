@@ -6,7 +6,8 @@ import { randomBytes } from "node:crypto";
 import { connectDb } from "../db";
 import { GiftOrder, giftTestMode, nextGiftRef, type IGiftOrder } from "./GiftOrder";
 import { calculateOrder } from "./pricing";
-import { GIFT } from "./settings";
+import { getGiftPrices } from "./prices";
+import { GIFT, pricingWith } from "./settings";
 import type { OrderData } from "./validation";
 
 export interface SavedOrder {
@@ -39,7 +40,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
   const existing = await findBySubmission(meta.submissionId);
   if (existing) return existing;
 
-  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea });
+  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea }, pricingWith(await getGiftPrices()));
   const test = giftTestMode();
   const ref = await nextGiftRef(test);
   const token = randomBytes(24).toString("base64url");

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { calculateOrder, christmasWarning } from "@/lib/gift/pricing";
-import { GIFT, OUTSIDE_LAGOS_STATES, type DeliveryArea, type GiftOptionName } from "@/lib/gift/settings";
+import { GIFT, OUTSIDE_LAGOS_STATES, pricingWith, type DeliveryArea, type GiftOptionName, type GiftPrices } from "@/lib/gift/settings";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
 import { CHOOSE_GIFT_EVENT } from "./ChooseGiftButton";
 import { OrderSummary } from "./OrderSummary";
@@ -78,7 +78,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function GiftOrderForm({ formStartedAt, today, soldOut }: { formStartedAt: string; today: string; soldOut: boolean }) {
+export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formStartedAt: string; today: string; soldOut: boolean; prices: GiftPrices }) {
   const router = useRouter();
   const uid = useId();
   const [values, setValues] = useState<Values>(EMPTY);
@@ -127,7 +127,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut }: { formStartedAt
 
   const qty = Number(values.quantity);
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
-  const pricing = qtyValid ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos" }) : null;
+  const pricing = qtyValid ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos" }, pricingWith(prices)) : null;
   const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
 
@@ -428,7 +428,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut }: { formStartedAt
           {values.giftOption && <p className="mb-3 font-bold">{values.giftOption}</p>}
           <div aria-live="polite">
             {pricing ? (
-              <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} />
+              <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} bulkMinBoxes={prices.bulkMinBoxes} />
             ) : (
               <p className="text-muted">Enter a number of boxes from 1 to {GIFT.maxBoxes}.</p>
             )}

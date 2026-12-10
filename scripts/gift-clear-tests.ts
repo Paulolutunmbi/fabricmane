@@ -2,8 +2,7 @@
  * Deletes TEST gift orders (isTest: true) and nothing else.
  *   npx tsx scripts/gift-clear-tests.ts          only counts them
  *   npx tsx scripts/gift-clear-tests.ts --yes    deletes them and restarts TEST numbers at TEST-0001
- * Real orders (GIFT-0001, ...) and their counter are never touched. Rows in the Sheet's "Test orders" tab are not
- * deleted by this script: delete them by hand.
+ * Real orders (GIFT-0001, ...) and their counter are never touched. Test orders are never in the Sheet.
  */
 import "./lib/config";
 import mongoose from "mongoose";

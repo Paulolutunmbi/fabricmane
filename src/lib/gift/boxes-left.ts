@@ -1,6 +1,5 @@
 import { cacheLife } from "next/cache";
 import { readPaidBoxes, sheetTarget } from "./sheets";
-import { giftTestMode } from "./GiftOrder";
 import { GIFT } from "./settings";
 
 /**
@@ -23,7 +22,7 @@ async function cachedPaidBoxes(id: string, tab: string): Promise<number | null> 
  * read: the page then hides the counter and orders are not blocked. Only this number ever leaves the server.
  */
 export async function getBoxesLeft(): Promise<number | null> {
-  const target = sheetTarget(giftTestMode());
+  const target = sheetTarget();
   if (!target) return null;
   try {
     const paid = await cachedPaidBoxes(target.id, target.tab);

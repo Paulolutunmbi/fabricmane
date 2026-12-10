@@ -6,8 +6,9 @@
  *  Switch the campaign off now ......... `active: false`
  *  End date (banner/menu disappear) .... `endsAt`  (ISO date with +01:00, Lagos time)
  *  Box price ........................... `boxPrice`
- *  Delivery fee outside Lagos .......... `outsideLagosFee`  (per delivery address; one order = one address)
- *  Bulk discount ....................... `bulkDiscountPercent` and `bulkMinBoxes` (the bulk price is calculated)
+ *  Delivery fee and bulk discount ...... the "Gift prices" panel on the admin page (no code change). The values
+ *    `outsideLagosFee`, `bulkMinBoxes` and `bulkDiscountPercent` below are only the starting values, used until
+ *    the owner saves her own there (see prices.ts). The bulk price per box is calculated from the discount.
  *  Christmas cut-offs .................. `cutoffs.lagos` and `cutoffs.outsideLagos` (YYYY-MM-DD, end of that day)
  *  Latest delivery date a buyer can pick `latestDeliveryDate`
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
@@ -120,6 +121,25 @@ export const GIFT = {
 };
 
 export type GiftSettings = typeof GIFT;
+
+/** The prices the owner changes on the admin page ("Gift prices"). Everything that prices an order reads these. */
+export interface GiftPrices {
+  /** Flat delivery fee per order outside Lagos (one order = one address). */
+  outsideLagosFee: number;
+  /** Orders of this many boxes or more get the bulk discount (they are corporate orders, quoted on WhatsApp). */
+  bulkMinBoxes: number;
+  bulkDiscountPercent: number;
+}
+
+/** Starting values, used until the owner saves her own on the admin page. */
+export const DEFAULT_GIFT_PRICES: GiftPrices = {
+  outsideLagosFee: GIFT.outsideLagosFee,
+  bulkMinBoxes: GIFT.bulkMinBoxes,
+  bulkDiscountPercent: GIFT.bulkDiscountPercent,
+};
+
+/** The full pricing input for calculateOrder: the fixed box price plus the owner's current prices. */
+export const pricingWith = (prices: GiftPrices) => ({ boxPrice: GIFT.boxPrice, ...prices });
 export type SheetColumnKey = keyof GiftSettings["sheetColumns"];
 
 /** Labels for the delivery area, as shown on the site and written in the Sheet "Delivery area" column. */

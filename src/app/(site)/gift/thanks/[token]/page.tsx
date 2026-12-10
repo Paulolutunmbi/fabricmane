@@ -8,6 +8,7 @@ import { OrderSummary } from "@/components/gift/OrderSummary";
 import { attempt } from "@/lib/attempt";
 import { confirmationWhatsApp } from "@/lib/gift/messages";
 import { getConfirmation } from "@/lib/gift/orders";
+import { getGiftPrices } from "@/lib/gift/prices";
 import { GIFT } from "@/lib/gift/settings";
 
 /**
@@ -31,6 +32,7 @@ async function Confirmation({ params }: Props) {
   if (order === undefined) return <ErrorState title="We could not load your order just now" />;
   if (!order) notFound();
 
+  const { bulkMinBoxes } = await getGiftPrices();
   const whatsapp = confirmationWhatsApp(order);
   const { bank } = GIFT;
   return (
@@ -53,7 +55,7 @@ async function Confirmation({ params }: Props) {
         <h2 id="summary-heading" className="mb-3 text-xl">
           {order.giftOption}
         </h2>
-        <OrderSummary quantity={order.quantity} pricing={{ ...order, bulkApplied: order.corporate }} variant="confirmation" />
+        <OrderSummary quantity={order.quantity} pricing={{ ...order, bulkApplied: order.corporate }} variant="confirmation" bulkMinBoxes={bulkMinBoxes} />
       </section>
 
       <section aria-labelledby="bank-heading" className="mt-8 rounded-[14px] bg-tile px-4 py-5 sm:px-6">

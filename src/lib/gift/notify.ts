@@ -1,7 +1,8 @@
 /**
  * One plain-text email per new gift order, through the Resend REST API (fetch, no SDK). Optional: when
  * RESEND_API_KEY or GIFT_NOTIFY_EMAIL is missing it is skipped with one log line. It never throws and never blocks
- * an order. The email holds no recipient address and no card message ("Details are in the Google Sheet").
+ * an order. The email holds no recipient address and no card message: it ends with the link to the orders Sheet
+ * (built from GIFT_SHEET_ID), where the details are.
  *
  * Env: RESEND_API_KEY, GIFT_NOTIFY_EMAIL (comma separated), GIFT_FROM_EMAIL (default
  * "The Fabric Mane <onboarding@resend.dev>"; onboarding@resend.dev can only send to the Resend account's own email).
@@ -16,8 +17,14 @@ type EmailOrder = Pick<
   "ref" | "createdAt" | "isTest" | "buyerName" | "buyerPhone" | "giftOption" | "quantity" | "deliveryArea" | "state" | "total" | "corporate"
 >;
 
+/** The orders Sheet link for the email, from GIFT_SHEET_ID (null when it is not set). */
+export function sheetUrl(id: string | undefined = process.env.GIFT_SHEET_ID): string | null {
+  const clean = (id ?? "").trim();
+  return clean ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(clean)}` : null;
+}
+
 /** Subject and body of the notification. Pure (tested). */
-export function buildNotifyEmail(o: EmailOrder): { subject: string; text: string } {
+export function buildNotifyEmail(o: EmailOrder, sheetLink: string | null = sheetUrl()): { subject: string; text: string } {
   const where = o.deliveryArea === "lagos" ? AREA_LABELS.lagos : `${AREA_LABELS[o.deliveryArea]} (${o.state})`;
   const subject = `${o.isTest ? "[TEST] " : ""}New ${GIFT.name} order ${o.ref}: ${o.quantity} × ${o.giftOption}`;
   const text = [
@@ -31,7 +38,7 @@ export function buildNotifyEmail(o: EmailOrder): { subject: string; text: string
     `Total: ${o.total === null ? "To be confirmed (quote needed)" : naira(o.total)}`,
     `Corporate order: ${o.corporate ? "Yes" : "No"}`,
     "",
-    "Details are in the Google Sheet.",
+    sheetLink ? `Details are in the Google Sheet: ${sheetLink}` : "Details are in the Google Sheet.",
   ].join("\n");
   return { subject, text };
 }

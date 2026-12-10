@@ -1,7 +1,7 @@
 /** Run: npm run test:gift */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildNotifyEmail } from "./notify";
+import { buildNotifyEmail, sheetUrl } from "./notify";
 
 const base = {
   ref: "GIFT-0001",
@@ -19,11 +19,19 @@ const base = {
 
 describe("notification email", () => {
   it("lists the order essentials", () => {
-    const { subject, text } = buildNotifyEmail(base);
+    const { subject, text } = buildNotifyEmail(base, null);
     assert.match(subject, /GIFT-0001/);
     for (const part of ["Order ref: GIFT-0001", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
       assert.ok(text.includes(part), part);
     }
+  });
+
+  it("always ends with the Sheet link when GIFT_SHEET_ID is set", () => {
+    const link = sheetUrl(" 1dWD7-KdQ4mZ4sAulQmWgrDyNZLmPUWaOxR8eVaFAO4g ");
+    assert.equal(link, "https://docs.google.com/spreadsheets/d/1dWD7-KdQ4mZ4sAulQmWgrDyNZLmPUWaOxR8eVaFAO4g");
+    const { text } = buildNotifyEmail(base, link);
+    assert.ok(text.endsWith(`Details are in the Google Sheet: ${link}`));
+    assert.equal(sheetUrl(""), null);
   });
 
   it("quote order: total to be confirmed; test orders are marked", () => {

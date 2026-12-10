@@ -12,8 +12,9 @@ import { formatDay, lagosToday } from "@/lib/gift/dates";
 import { giftIsLive } from "@/lib/gift/live";
 import { corporateEnquiryLink } from "@/lib/gift/messages";
 import { giftPhotoUrl } from "@/lib/gift/photos";
+import { getGiftPrices } from "@/lib/gift/prices";
 import { naira, nairaShort } from "@/lib/gift/pricing";
-import { GIFT, type GiftOption } from "@/lib/gift/settings";
+import { GIFT, type GiftOption, type GiftPrices } from "@/lib/gift/settings";
 import { signFormStart } from "@/lib/gift/spam";
 
 // WORDING: owner to confirm (page description and Open Graph text)
@@ -77,7 +78,7 @@ function GiftCard({ option, priority }: { option: GiftOption; priority: boolean 
 }
 
 /** Per request: the boxes-left counter, the signed form-start stamp, today's date in Lagos, then the form. */
-async function OrderArea() {
+async function OrderArea({ prices }: { prices: GiftPrices }) {
   await connection();
   const left = await getBoxesLeft();
   const soldOut = left === 0;
@@ -88,7 +89,7 @@ async function OrderArea() {
           {soldOut ? "Sold out" : `${left} of ${GIFT.maxBoxes} boxes left`}
         </p>
       )}
-      <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} soldOut={soldOut} />
+      <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} soldOut={soldOut} prices={prices} />
     </>
   );
 }
@@ -109,6 +110,7 @@ function Ended() {
 export default async function GiftPage() {
   if (!(await giftIsLive())) return <Ended />;
   const { cutoffs } = GIFT;
+  const prices = await getGiftPrices(); // the owner's delivery fee and bulk discount (admin "Gift prices")
   return (
     <>
       {/* 1. Intro. WORDING: owner to confirm (intro sentences) */}
@@ -147,7 +149,7 @@ export default async function GiftPage() {
           </h2>
           <ul className="mt-3 space-y-2">
             <li>
-              Free delivery within Lagos. Outside Lagos: {nairaShort(GIFT.outsideLagosFee)} flat fee, anywhere in Nigeria.
+              Free delivery within Lagos. Outside Lagos: {nairaShort(prices.outsideLagosFee)} flat fee, anywhere in Nigeria.
             </li>
             <li>
               Cut-offs: {formatDay(cutoffs.outsideLagos)} for outside Lagos, {formatDay(cutoffs.lagos)} within Lagos.
@@ -157,13 +159,13 @@ export default async function GiftPage() {
           </ul>
         </div>
         <a
-          href={corporateEnquiryLink()}
+          href={corporateEnquiryLink(prices.bulkMinBoxes)}
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center rounded-[14px] border-[1.5px] border-brand p-5 transition-colors hover:bg-brand hover:text-white sm:p-6"
         >
           <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-            Ordering {GIFT.bulkMinBoxes} or more? Get {GIFT.bulkDiscountPercent}% off —{" "}
+            Ordering {prices.bulkMinBoxes} or more? Get {prices.bulkDiscountPercent}% off —{" "}
             <span className="text-brand underline underline-offset-4 group-hover:text-white">chat with us</span>
           </span>
         </a>
@@ -183,7 +185,7 @@ export default async function GiftPage() {
             </div>
           }
         >
-          <OrderArea />
+          <OrderArea prices={prices} />
         </Suspense>
       </section>
     </>
