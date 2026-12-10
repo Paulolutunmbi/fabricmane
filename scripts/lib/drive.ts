@@ -1,4 +1,4 @@
-import { GoogleAuth } from "google-auth-library";
+import { JWT } from "google-auth-library";
 import { requireEnv } from "./config";
 
 /** Minimal Google Drive client (REST + fetch) for a service account. Read-only. */
@@ -26,17 +26,20 @@ export interface DriveScan {
   skippedOther: string[]; // unsupported image formats (e.g. HEIC) and other files, reported so nothing is lost silently
 }
 
-let auth: GoogleAuth | null = null;
+let auth: JWT | null = null;
 
-function credentials(): Record<string, unknown> {
+function credentials(): { client_email?: string; private_key?: string } {
   const raw = requireEnv(["GOOGLE_SERVICE_ACCOUNT_JSON"]).GOOGLE_SERVICE_ACCOUNT_JSON.trim();
   const json = raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"); // plain JSON or base64 of it
-  return JSON.parse(json) as Record<string, unknown>;
+  return JSON.parse(json) as { client_email?: string; private_key?: string };
 }
 
 async function token(): Promise<string> {
-  auth ??= new GoogleAuth({ credentials: credentials(), scopes: ["https://www.googleapis.com/auth/drive.readonly"] });
-  const t = await auth.getAccessToken();
+  if (!auth) {
+    const c = credentials();
+    auth = new JWT({ email: c.client_email, key: c.private_key, scopes: ["https://www.googleapis.com/auth/drive.readonly"] });
+  }
+  const { token: t } = await auth.getAccessToken();
   if (!t) throw new Error("Could not get a Google access token (check GOOGLE_SERVICE_ACCOUNT_JSON)");
   return t;
 }

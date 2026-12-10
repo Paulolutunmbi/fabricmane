@@ -9,7 +9,7 @@
  * GIFT_SHEET_TAB_TEST (default "Test orders", used for test orders). The Sheet is private: no route returns its
  * data, except the single "boxes left" number.
  */
-import { GoogleAuth } from "google-auth-library";
+import { JWT } from "google-auth-library";
 import { connectDb } from "../db";
 import { lagosDateTime } from "./dates";
 import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
@@ -31,20 +31,23 @@ export function sheetTarget(test: boolean = giftTestMode()): SheetTarget | null 
   return { id, tab };
 }
 
-let auth: GoogleAuth | null = null;
+let auth: JWT | null = null;
 
-function credentials(): Record<string, unknown> {
+function credentials(): { client_email?: string; private_key?: string } {
   const raw = (process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "").trim();
   if (!raw) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not set");
   const json = raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"); // plain JSON or base64 of it
-  return JSON.parse(json) as Record<string, unknown>;
+  return JSON.parse(json) as { client_email?: string; private_key?: string };
 }
 
 async function accessToken(): Promise<string> {
-  auth ??= new GoogleAuth({ credentials: credentials(), scopes: [SCOPE] });
-  const t = await auth.getAccessToken();
-  if (!t) throw new Error("Could not get a Google access token (check GOOGLE_SERVICE_ACCOUNT_JSON)");
-  return t;
+  if (!auth) {
+    const c = credentials();
+    auth = new JWT({ email: c.client_email, key: c.private_key, scopes: [SCOPE] });
+  }
+  const { token } = await auth.getAccessToken();
+  if (!token) throw new Error("Could not get a Google access token (check GOOGLE_SERVICE_ACCOUNT_JSON)");
+  return token;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
