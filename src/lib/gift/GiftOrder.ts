@@ -100,9 +100,19 @@ export function giftTestMode(): boolean {
  */
 export async function nextGiftRef(test = giftTestMode()): Promise<string> {
   const doc = await Counter.findOneAndUpdate(
-    { _id: test ? "giftOrderTest" : "giftOrder" },
+    { _id: giftCounterId(test) },
     { $inc: { seq: 1 } },
     { returnDocument: "after", upsert: true },
   );
-  return `${test ? "TEST" : "GIFT"}-${String(doc.seq).padStart(4, "0")}`;
+  return giftRef(test, doc.seq);
+}
+
+/** The counter a reference comes from: test orders never use the GIFT counter. */
+export function giftCounterId(test: boolean): "giftOrder" | "giftOrderTest" {
+  return test ? "giftOrderTest" : "giftOrder";
+}
+
+/** GIFT-0001 for a real order, TEST-0001 for a test order. */
+export function giftRef(test: boolean, seq: number): string {
+  return `${test ? "TEST" : "GIFT"}-${String(seq).padStart(4, "0")}`;
 }
