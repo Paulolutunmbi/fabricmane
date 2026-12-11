@@ -323,3 +323,15 @@ export async function countUnsent(): Promise<number> {
 function currentModeFilter(): boolean | { $ne: true } {
   return giftTestMode() ? true : { $ne: true };
 }
+
+// ── Raw access for maintenance scripts and tab set-up ────────────────────────────────────────────────────────
+
+/** GET on the spreadsheet resource, e.g. sheetsGet(id, "?fields=sheets.conditionalFormats"). */
+export async function sheetsGet(id: string, query = ""): Promise<unknown> {
+  return sheetsFetch(`${API}/${id}${query}`);
+}
+
+/** One batchUpdate with several requests (add tab, formatting, dropdowns...). Throws with a short message. */
+export async function sheetsBatchUpdate(id: string, requests: unknown[]): Promise<unknown> {
+  return sheetsFetch(`${API}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests }) });
+}

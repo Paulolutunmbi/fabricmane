@@ -79,7 +79,7 @@ function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOpti
   );
 }
 
-/** One tier: its name, price, bulk price and description, then its own fabric options (2 per row). */
+/** One tier: its name, price, bulk price and description, then its own fabric options (2 per row on phones, 4 on desktop). */
 function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrices; first: boolean }) {
   const bulk = bulkUnitPrice({ boxPrice: tier.boxPrice, bulkDiscountPercent: prices.bulkDiscountPercent });
   const headingId = `tier-${tier.id}`;
@@ -95,7 +95,7 @@ function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrice
         </p>
         <p className="mt-3">{tier.description}</p>
       </div>
-      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5">
+      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
         {tier.options.map((o, i) => (
           <GiftCard key={o.slug} tier={tier} option={o} priority={first && i < 2} />
         ))}
@@ -156,12 +156,12 @@ export default async function GiftPage() {
         </a>
       </section>
 
-      {/* 2. The two tiers side by side (stacked on phones), each with its own fabric options */}
+      {/* 2. The two tiers stacked, each a full-width row of fabric cards, each with its own fabric options */}
       <section aria-labelledby="options-heading" className="wrap mt-16">
         <h2 id="options-heading" className="mb-5 text-2xl sm:text-3xl">
           Choose your gift
         </h2>
-        <div className="grid gap-14 lg:grid-cols-2 lg:gap-8">
+        <div className="grid gap-14 lg:gap-16">
           {TIER_LIST.map((tier, i) => (
             <TierColumn key={tier.id} tier={tier} prices={prices} first={i === 0} />
           ))}
