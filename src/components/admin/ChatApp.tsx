@@ -301,6 +301,9 @@ export function ChatApp({ base }: { base: string }) {
           <button type="button" onClick={() => setShowGift(true)} className="h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold transition-colors hover:text-brand sm:px-3">
             Gift
           </button>
+          <a href={`${base}/gifts`} className="inline-flex h-11 items-center whitespace-nowrap rounded-full px-2 text-sm font-bold transition-colors hover:text-brand sm:px-3">
+            Orders
+          </a>
           <button type="button" onClick={() => setShowChanges(true)} className="h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold transition-colors hover:text-brand sm:px-3">
             Changes
           </button>

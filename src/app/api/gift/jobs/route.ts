@@ -18,7 +18,8 @@ function authorised(request: Request): boolean {
 export async function POST(request: Request) {
   if (!authorised(request)) return Response.json({ ok: false, error: "Unauthorized" }, { status: 401, headers: NO_STORE });
   try {
-    const { actions: _actions, ...summary } = await runJobs(liveDeps());
+    const summary: Partial<Awaited<ReturnType<typeof runJobs>>> = await runJobs(liveDeps());
+    delete summary.actions;
     return Response.json({ ok: true, ...summary }, { headers: NO_STORE });
   } catch (err) {
     console.error("POST /api/gift/jobs failed:", err instanceof Error ? err.message : "error");
