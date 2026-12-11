@@ -135,9 +135,13 @@ export const GIFT = {
   paymentStatus: { awaitingPayment: "Awaiting payment", awaitingQuote: "Awaiting delivery quote", paid: "Paid" },
   fulfilmentStatus: { new: "New" },
 
-  /** Row-1 header names in the Google Sheet. Columns are found by these names, never by position. */
+  /**
+   * Row-1 header names in the Google Sheet (24). Columns are found by these names, never by position. Listed in the
+   * template's order: "Gift tier" sits right after "Order ref" (added by scripts/gift-add-tier-column.ts).
+   */
   sheetColumns: {
     ref: "Order ref",
+    giftTier: "Gift tier",
     createdAt: "Date and time",
     buyerName: "Buyer name",
     buyerPhone: "Buyer phone",

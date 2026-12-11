@@ -1,11 +1,15 @@
 /**
  * Read-only check of the gift orders Sheet: confirms the service account can open it, lists its tabs, and lists
- * any missing column headers in the orders tab (and in the "Test orders" tab when there is one). Also prints the "boxes left" number.
+ * any missing column headers in the orders tab (and in the "Test orders" tab when there is one): all 24, including
+ * "Gift tier", which should sit right after "Order ref". Also prints the "boxes left" number (both tiers together).
  *   npx tsx scripts/gift-sheet-check.ts
  */
 import "./lib/config";
 import { GIFT } from "../src/lib/gift/settings";
-import { missingHeaders, readHeaders, readPaidBoxes, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
+import { columnLetter, missingHeaders, readHeaders, readPaidBoxes, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
+
+const TOTAL = Object.keys(GIFT.sheetColumns).length;
+const { ref: REF, giftTier: TIER } = GIFT.sheetColumns;
 
 async function main() {
   const real = sheetTarget();
@@ -22,8 +26,16 @@ async function main() {
       ok = false;
       continue;
     }
-    const missing = missingHeaders(await readHeaders(t));
-    console.log(`Tab "${t.tab}": ${missing.length ? `missing headers: ${missing.join(", ")}` : `all ${Object.keys(GIFT.sheetColumns).length} headers found`}`);
+    const headers = await readHeaders(t);
+    const missing = missingHeaders(headers);
+    console.log(`Tab "${t.tab}": ${missing.length ? `missing headers: ${missing.join(", ")}` : `all ${TOTAL} headers found`}`);
+    if (missing.includes(TIER)) console.log(`  Add it with: npx tsx scripts/gift-add-tier-column.ts (dry run first, then --yes)`);
+    const ref = headers.indexOf(REF);
+    const tier = headers.indexOf(TIER);
+    if (ref !== -1 && tier !== -1 && tier !== ref + 1) {
+      // Not an error (columns are found by name), only a note that the layout differs from the template.
+      console.log(`  Note: "${TIER}" is in column ${columnLetter(tier)}, not right after "${REF}" (${columnLetter(ref)}).`);
+    }
     if (missing.length) ok = false;
   }
   if (!ok) {
@@ -32,7 +44,7 @@ async function main() {
   }
 
   const paid = await readPaidBoxes(real);
-  console.log(`Boxes paid (tab "${real.tab}"): ${paid}. Boxes left: ${Math.max(0, GIFT.maxBoxes - paid)} of ${GIFT.maxBoxes}.`);
+  console.log(`Boxes paid (tab "${real.tab}", both tiers together): ${paid}. Boxes left: ${Math.max(0, GIFT.maxBoxes - paid)} of ${GIFT.maxBoxes}.`);
 
 }
 

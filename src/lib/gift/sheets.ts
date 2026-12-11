@@ -122,7 +122,7 @@ export function columnIndexes(headers: string[], tab: string): Record<SheetColum
 
 type SheetOrder = Pick<
   IGiftOrder,
-  | "ref" | "createdAt" | "buyerName" | "buyerPhone" | "buyerEmail" | "giftOption" | "quantity" | "unitPrice" | "boxSubtotal"
+  | "ref" | "giftTier" | "createdAt" | "buyerName" | "buyerPhone" | "buyerEmail" | "giftOption" | "quantity" | "unitPrice" | "boxSubtotal"
   | "deliveryArea" | "state" | "deliveryFee" | "total" | "corporate" | "recipientName" | "recipientPhone" | "deliveryAddress"
   | "preferredDeliveryDate" | "cardMessage" | "ambassadorCode" | "paymentStatus" | "fulfilmentStatus" | "notes"
 >;
@@ -131,6 +131,7 @@ type SheetOrder = Pick<
 export function sheetValues(o: SheetOrder): Record<SheetColumnKey, string | number> {
   return {
     ref: o.ref,
+    giftTier: (GIFT.tiers[o.giftTier] ?? GIFT.tiers["59k"]).name, // orders from before the tiers have none: 59K
     createdAt: lagosDateTime(o.createdAt),
     buyerName: o.buyerName,
     buyerPhone: o.buyerPhone,
@@ -182,6 +183,42 @@ export async function readSpreadsheetInfo(id: string): Promise<{ title: string; 
 /** Empties every row under the headers (row 1 is kept). Used by scripts/gift-reset.ts only. */
 export async function clearOrderRows(target: SheetTarget): Promise<void> {
   await sheetsFetch(`${API}/${target.id}/values/${range(target.tab, "A2:ZZZ")}:clear`, { method: "POST", body: "{}" });
+}
+
+/** The numeric sheetId of a tab (needed by batchUpdate requests). Throws if the tab is missing. */
+async function tabSheetId(id: string, tab: string): Promise<number> {
+  const data = (await sheetsFetch(`${API}/${id}?fields=sheets.properties(sheetId,title)`)) as {
+    sheets?: { properties?: { sheetId?: number; title?: string } }[];
+  };
+  const sheetId = data.sheets?.find((s) => s.properties?.title === tab)?.properties?.sheetId;
+  if (sheetId === undefined) throw new Error(`No tab "${tab}" in the Sheet`);
+  return sheetId;
+}
+
+/**
+ * Inserts one empty column at a 0-based index, copying the format of the column before it. Google shifts every
+ * reference to the columns after it, as when a person inserts a column: formulas in other tabs (the Read me counts),
+ * dropdowns, colour rules and the filter. Used by scripts/gift-add-tier-column.ts only.
+ */
+export async function insertColumn(target: SheetTarget, index: number): Promise<void> {
+  const sheetId = await tabSheetId(target.id, target.tab);
+  const request = { insertDimension: { range: { sheetId, dimension: "COLUMNS", startIndex: index, endIndex: index + 1 }, inheritFromBefore: index > 0 } };
+  await sheetsFetch(`${API}/${target.id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [request] }) });
+}
+
+/** Values of a range, rows first. `formulas` returns formulas as typed (=SUMIFS(...)) instead of their results. */
+export async function readRange(target: SheetTarget, a1: string, formulas = false): Promise<unknown[][]> {
+  const render = formulas ? "&valueRenderOption=FORMULA" : "";
+  const data = (await sheetsFetch(`${API}/${target.id}/values/${range(target.tab, a1)}?majorDimension=ROWS${render}`)) as { values?: unknown[][] };
+  return data.values ?? [];
+}
+
+/** Writes values into a range as plain text/numbers (RAW). */
+export async function writeRange(target: SheetTarget, a1: string, values: (string | number)[][]): Promise<void> {
+  await sheetsFetch(`${API}/${target.id}/values/${range(target.tab, a1)}?valueInputOption=RAW`, {
+    method: "PUT",
+    body: JSON.stringify({ majorDimension: "ROWS", values }),
+  });
 }
 
 /**

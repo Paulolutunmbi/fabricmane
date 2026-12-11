@@ -1,12 +1,13 @@
 /**
  * Sends every real gift order that is not in the Google Sheet yet (no sheetSyncedAt), oldest first, and prints how many.
  *   npx tsx scripts/gift-sync-sheet.ts
- * Uses GIFT_SHEET_ID / GIFT_SHEET_TAB from .env.local; in test mode (GIFT_TEST_MODE=1) it sends test orders to GIFT_SHEET_TAB_TEST instead. Each order is sent once: re-running it never duplicates a row it already sent.
+ * Checks first that the tab has all 24 headers (including "Gift tier"): if one is missing nothing is sent, because every
+ * row would fail. Uses GIFT_SHEET_ID / GIFT_SHEET_TAB from .env.local; in test mode (GIFT_TEST_MODE=1) it sends test orders to GIFT_SHEET_TAB_TEST instead. Each order is sent once: re-running it never duplicates a row it already sent.
  */
 import "./lib/config";
 import mongoose from "mongoose";
 import { giftTestMode } from "../src/lib/gift/GiftOrder";
-import { countUnsent, sheetTarget, syncUnsentOrders } from "../src/lib/gift/sheets";
+import { countUnsent, missingHeaders, readHeaders, sheetTarget, syncUnsentOrders } from "../src/lib/gift/sheets";
 
 async function main() {
   const target = sheetTarget(giftTestMode());
@@ -14,6 +15,13 @@ async function main() {
   const before = await countUnsent();
   console.log(`Orders not in the Sheet: ${before}. Sending to tab "${target.tab}"...`);
   if (!before) return;
+  const missing = missingHeaders(await readHeaders(target));
+  if (missing.length) {
+    console.error(`Tab "${target.tab}" is missing: ${missing.join(", ")}. Nothing was sent.`);
+    if (missing.includes("Gift tier")) console.error("Add it with: npx tsx scripts/gift-add-tier-column.ts (dry run first, then --yes)");
+    process.exitCode = 1;
+    return;
+  }
   const { sent } = await syncUnsentOrders(before);
   const after = await countUnsent();
   console.log(`Sent ${sent}. Still not in the Sheet: ${after}.`);
