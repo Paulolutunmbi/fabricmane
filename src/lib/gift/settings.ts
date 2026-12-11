@@ -5,10 +5,14 @@
  * ── What the owner changes, and where ──────────────────────────────────────────────────────────────────────────
  *  Switch the campaign off now ......... `active: false`
  *  End date (banner/menu disappear) .... `endsAt`  (ISO date with +01:00, Lagos time)
- *  Box price ........................... `boxPrice`
+ *  Box prices, one per tier ............ `boxPrice` in TIERS below (The ₦59K Gift 59,000; The Signature Gift 99,000)
+ *  Tier names and descriptions ......... `name` and `description` in TIERS below
  *  Delivery fee and bulk discount ...... the "Gift prices" panel on the admin page (no code change). The values
  *    `outsideLagosFee`, `bulkMinBoxes` and `bulkDiscountPercent` below are only the starting values, used until
- *    the owner saves her own there (see prices.ts). The bulk price per box is calculated from the discount.
+ *    the owner saves her own there (see prices.ts). The bulk price per box is calculated from the discount, for
+ *    both tiers: 10% off gives 53,100 (The ₦59K Gift) and 89,100 (The Signature Gift) per box for 10+ boxes.
+ *  Delivery is the same for both tiers: free in Lagos, the flat fee per address outside Lagos, and a delivery
+ *    quote on WhatsApp for 10+ boxes or delivery abroad.
  *  Christmas cut-offs .................. `cutoffs.lagos` and `cutoffs.outsideLagos` (YYYY-MM-DD, end of that day)
  *  Latest delivery date a buyer can pick `latestDeliveryDate`
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
@@ -65,14 +69,49 @@ const OPTIONS: GiftOption[] = [
   },
 ];
 
+/** The two gift tiers. The id is saved with the order; the name is what buyers, the email and the Sheet see. */
+export const GIFT_TIER_IDS = ["59k", "signature"] as const;
+export type GiftTierId = (typeof GIFT_TIER_IDS)[number];
+
+export interface GiftTierInfo {
+  id: GiftTierId;
+  /** Shown on the page and written in the Sheet column "Gift tier". */
+  name: string;
+  /** Price of one box (fewer than `bulkMinBoxes`). */
+  boxPrice: number;
+  description: string;
+}
+
+/** In display order: The ₦59K Gift first. Bulk price (10+ boxes, 10% off): 53,100 and 89,100. */
+const TIERS: Record<GiftTierId, GiftTierInfo> = {
+  "59k": {
+    id: "59k",
+    name: "The ₦59K Gift",
+    boxPrice: 59_000,
+    description:
+      "Premium fabric for one outfit, wrapped in our branded gift wrapping, with a handwritten card carrying your message.",
+  },
+  signature: {
+    id: "signature",
+    name: "The Signature Gift",
+    boxPrice: 99_000,
+    description:
+      "For the people who deserve more than a gift — higher-grade fabric, a keepsake box, a handwritten card on premium stock and a matching accessory.",
+  },
+};
+
 export const GIFT = {
+  /** The campaign's name (banner, menu, page title). The tiers have their own names in `tiers`. */
   name: "The ₦59K Gift",
   active: true,
   endsAt: "2026-12-24T23:59:59+01:00",
 
-  boxPrice: 59_000,
+  tiers: TIERS,
+  /** The ₦59K Gift's box price (the same number as tiers["59k"].boxPrice). */
+  boxPrice: TIERS["59k"].boxPrice,
   bulkMinBoxes: 10,
   bulkDiscountPercent: 10,
+  /** Boxes in the whole campaign, shared by both tiers (owner to confirm whether each tier gets its own limit). */
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,
