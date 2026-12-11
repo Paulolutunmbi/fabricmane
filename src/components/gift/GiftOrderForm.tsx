@@ -139,6 +139,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
   // Shown only: the server prices the order again from the tier.
   const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id }, prices) : null;
+  // Depends only on the day the order is placed (Lagos time), never on the delivery date picked.
   const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
 

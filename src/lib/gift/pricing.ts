@@ -52,18 +52,18 @@ export const ABROAD_DELIVERY_NOTE = "Delivery time abroad is confirmed together 
 
 /**
  * The Christmas cut-off note. Never blocks an order.
- *  - Lagos / Outside Lagos: a warning when today (Lagos time) is after the area's cut-off, or the preferred
- *    delivery date is later than it.
+ *  - Lagos / Outside Lagos: a warning ONLY when the order is placed after the area's cut-off (today, Lagos time,
+ *    is later than 23 Dec in Lagos or 20 Dec outside Lagos). The preferred delivery date never triggers it: an order
+ *    placed in time is fine whatever date the buyer picks.
  *  - Abroad: no cut-off, an information note instead.
  */
 export function christmasWarning(
-  { area, preferredDate, now = new Date() }: { area: DeliveryArea | "" | null | undefined; preferredDate?: string | null; now?: Date },
+  // preferredDate is accepted so callers can pass the whole order, but it NEVER changes the result (see above).
+  { area, now = new Date() }: { area: DeliveryArea | "" | null | undefined; preferredDate?: string | null; now?: Date },
   settings: Pick<GiftSettings, "cutoffs"> = GIFT,
 ): { tone: "warn" | "info"; text: string } | null {
   if (!area) return null;
   if (area === "abroad") return { tone: "info", text: ABROAD_DELIVERY_NOTE };
   const cutoff = area === "lagos" ? settings.cutoffs.lagos : settings.cutoffs.outsideLagos;
-  const today = lagosToday(now);
-  if (today > cutoff || (preferredDate && preferredDate > cutoff)) return { tone: "warn", text: CHRISTMAS_WARNING };
-  return null;
+  return lagosToday(now) > cutoff ? { tone: "warn", text: CHRISTMAS_WARNING } : null;
 }

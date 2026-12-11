@@ -106,19 +106,47 @@ describe("calculateOrder: The Signature Gift", () => {
   });
 });
 
-describe("christmasWarning (Lagos time)", () => {
+describe("christmasWarning: only when the ORDER is placed after the cut-off (Lagos time)", () => {
+  const dec10 = new Date("2026-12-10T10:00:00+01:00");
   const dec21 = new Date("2026-12-21T09:00:00+01:00");
-  it("outside Lagos on 21 Dec: warns", () => {
-    assert.deepEqual(christmasWarning({ area: "outside-lagos", preferredDate: "2026-12-22", now: dec21 }), { tone: "warn", text: CHRISTMAS_WARNING });
+  const dec24 = new Date("2026-12-24T09:00:00+01:00");
+  const warn = { tone: "warn", text: CHRISTMAS_WARNING };
+  const on23 = "2026-12-23"; // the delivery date asked for in every case below: it must never change the result
+
+  it("order placed 21 Dec, delivery 23 Dec, OUTSIDE Lagos (cut-off 20 Dec): warns", () => {
+    assert.deepEqual(christmasWarning({ area: "outside-lagos", preferredDate: on23, now: dec21 }), warn);
   });
-  it("Lagos on 21 Dec with a date before 23 Dec: no warning", () => {
-    assert.equal(christmasWarning({ area: "lagos", preferredDate: "2026-12-22", now: dec21 }), null);
+  it("order placed 21 Dec, delivery 23 Dec, LAGOS (cut-off 23 Dec): no warning", () => {
+    assert.equal(christmasWarning({ area: "lagos", preferredDate: on23, now: dec21 }), null);
   });
-  it("Lagos with a preferred date after 23 Dec: warns", () => {
-    assert.equal(christmasWarning({ area: "lagos", preferredDate: "2026-12-24", now: dec21 })?.tone, "warn");
+  it("order placed 10 Dec, delivery 23 Dec, OUTSIDE Lagos: no warning (a date after the 20 Dec cut-off is fine)", () => {
+    assert.equal(christmasWarning({ area: "outside-lagos", preferredDate: on23, now: dec10 }), null);
   });
-  it("outside Lagos on 20 Dec (the cut-off day itself): no warning", () => {
-    assert.equal(christmasWarning({ area: "outside-lagos", preferredDate: "2026-12-20", now: new Date("2026-12-20T23:30:00+01:00") }), null);
+  it("order placed 10 Dec, delivery 23 Dec, LAGOS: no warning", () => {
+    assert.equal(christmasWarning({ area: "lagos", preferredDate: on23, now: dec10 }), null);
+  });
+  it("order placed 24 Dec, LAGOS: warns", () => {
+    assert.deepEqual(christmasWarning({ area: "lagos", now: dec24 }), warn);
+  });
+  it("cut-off days themselves are still in time: 20 Dec 23:30 outside Lagos, 23 Dec 23:30 in Lagos", () => {
+    assert.equal(christmasWarning({ area: "outside-lagos", now: new Date("2026-12-20T23:30:00+01:00") }), null);
+    assert.equal(christmasWarning({ area: "lagos", now: new Date("2026-12-23T23:30:00+01:00") }), null);
+  });
+  it("the first minute after the cut-off day warns: 21 Dec 00:00 outside Lagos, 24 Dec 00:00 in Lagos", () => {
+    assert.deepEqual(christmasWarning({ area: "outside-lagos", now: new Date("2026-12-21T00:00:00+01:00") }), warn);
+    assert.deepEqual(christmasWarning({ area: "lagos", now: new Date("2026-12-24T00:00:00+01:00") }), warn);
+  });
+  it("delivery dates after the cut-off on an order placed in time never warn (24, 28, 31 Dec)", () => {
+    for (const d of ["2026-12-24", "2026-12-28", "2026-12-31"]) {
+      assert.equal(christmasWarning({ area: "outside-lagos", preferredDate: d, now: dec10 }), null, d);
+      assert.equal(christmasWarning({ area: "lagos", preferredDate: d, now: dec10 }), null, d);
+    }
+  });
+  it("a delivery date on or before the cut-off does not hide the warning on a late order", () => {
+    assert.deepEqual(christmasWarning({ area: "outside-lagos", preferredDate: "2026-12-21", now: dec21 }), warn);
+  });
+  it("no area chosen yet: nothing", () => {
+    assert.equal(christmasWarning({ area: "", now: dec24 }), null);
   });
   it("uses Lagos time, not UTC: 23:30 UTC on 20 Dec is already 21 Dec in Lagos", () => {
     const now = new Date("2026-12-20T23:30:00Z");
@@ -126,7 +154,7 @@ describe("christmasWarning (Lagos time)", () => {
     assert.equal(christmasWarning({ area: "outside-lagos", now })?.tone, "warn");
   });
   it("abroad: information note, no cut-off", () => {
-    assert.deepEqual(christmasWarning({ area: "abroad", preferredDate: "2026-12-30", now: dec21 }), { tone: "info", text: ABROAD_DELIVERY_NOTE });
+    assert.deepEqual(christmasWarning({ area: "abroad", now: dec21 }), { tone: "info", text: ABROAD_DELIVERY_NOTE });
   });
 });
 
