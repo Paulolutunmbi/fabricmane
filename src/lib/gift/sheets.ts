@@ -5,14 +5,14 @@
  * row 1, never by position, so the owner can move columns. Rows are appended with valueInputOption=RAW, so a card
  * message starting with = + - @ stays plain text and phone numbers are never read as formulas.
  *
- * Env: GOOGLE_SERVICE_ACCOUNT_JSON (existing), GIFT_SHEET_ID, GIFT_SHEET_TAB (default "Orders"). Only real orders
- * go to the Sheet: test orders (GIFT_TEST_MODE=1) stay in the database and the email. The Sheet is private: no route returns its
- * data, except the single "boxes left" number.
+ * Env: GOOGLE_SERVICE_ACCOUNT_JSON (existing), GIFT_SHEET_ID, GIFT_SHEET_TAB (default "Orders"), GIFT_SHEET_TAB_TEST
+ * (default "Test orders"). Real orders go to the orders tab; test orders (GIFT_TEST_MODE=1) go to the test tab, which
+ * never counts towards "boxes left". The Sheet is private: no route returns its data, except the single "boxes left" number.
  */
 import { JWT } from "google-auth-library";
 import { connectDb } from "../db";
 import { lagosDateTime } from "./dates";
-import { GiftOrder, type IGiftOrder } from "./GiftOrder";
+import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
 import { AREA_LABELS, GIFT, type SheetColumnKey } from "./settings";
 
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
@@ -23,11 +23,12 @@ export interface SheetTarget {
   tab: string;
 }
 
-/** The Sheet and its orders tab; null when GIFT_SHEET_ID is not set ("no sheet" mode). */
-export function sheetTarget(): SheetTarget | null {
+/** The Sheet and the tab for real orders (default) or test orders; null when GIFT_SHEET_ID is not set ("no sheet" mode). */
+export function sheetTarget(test = false): SheetTarget | null {
   const id = (process.env.GIFT_SHEET_ID ?? "").trim();
   if (!id) return null;
-  return { id, tab: process.env.GIFT_SHEET_TAB?.trim() || "Orders" };
+  const tab = test ? process.env.GIFT_SHEET_TAB_TEST?.trim() || "Test orders" : process.env.GIFT_SHEET_TAB?.trim() || "Orders";
+  return { id, tab };
 }
 
 let auth: JWT | null = null;
@@ -183,15 +184,18 @@ export async function clearOrderRows(target: SheetTarget): Promise<void> {
   await sheetsFetch(`${API}/${target.id}/values/${range(target.tab, "A2:ZZZ")}:clear`, { method: "POST", body: "{}" });
 }
 
-/** Deletes one tab by its name; false when there is no such tab. Used by scripts/gift-reset.ts only. */
-export async function deleteTab(id: string, title: string): Promise<boolean> {
-  const data = (await sheetsFetch(`${API}/${id}?fields=sheets.properties(sheetId,title)`)) as {
-    sheets?: { properties?: { sheetId?: number; title?: string } }[];
+/**
+ * Copies a tab (headers, formatting, dropdowns and rows) to a new tab placed right after it. Throws if the source
+ * tab is missing. Used by one-off maintenance only.
+ */
+export async function duplicateTab(id: string, from: string, to: string): Promise<void> {
+  const data = (await sheetsFetch(`${API}/${id}?fields=sheets.properties(sheetId,title,index)`)) as {
+    sheets?: { properties?: { sheetId?: number; title?: string; index?: number } }[];
   };
-  const tab = data.sheets?.find((s) => s.properties?.title === title)?.properties;
-  if (tab?.sheetId === undefined) return false;
-  await sheetsFetch(`${API}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteSheet: { sheetId: tab.sheetId } }] }) });
-  return true;
+  const src = data.sheets?.find((s) => s.properties?.title === from)?.properties;
+  if (src?.sheetId === undefined) throw new Error(`No tab "${from}" in the Sheet`);
+  const request = { duplicateSheet: { sourceSheetId: src.sheetId, insertSheetIndex: (src.index ?? 0) + 1, newSheetName: to } };
+  await sheetsFetch(`${API}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [request] }) });
 }
 
 /**
@@ -236,18 +240,13 @@ export async function syncOrderToSheet(orderId: string): Promise<"sent" | "skipp
     { returnDocument: "after" },
   ).lean();
   if (!order) return "skipped";
-  if (order.isTest) {
-    // Test orders never go to the Sheet (it has no test tab any more); they stay in the database and the email.
-    await GiftOrder.updateOne({ _id: order._id }, { $set: { sheetError: "Test order: not sent to the Sheet", sheetClaimedAt: null } });
-    return "skipped";
-  }
-  const target = sheetTarget();
+  const target = sheetTarget(order.isTest);
   try {
     if (!target) throw new Error("GIFT_SHEET_ID is not set");
     const headers = await readHeaders(target);
     await appendRows(target, [buildRow(sheetValues(order), headers, target.tab)]);
     await GiftOrder.updateOne({ _id: order._id }, { $set: { sheetSyncedAt: new Date(), sheetError: null, sheetClaimedAt: null } });
-    console.log(`Gift order ${order.ref} sent to the Sheet`);
+    console.log(`Gift order ${order.ref} sent to the Sheet (tab "${target.tab}")`);
     return "sent";
   } catch (err) {
     const message = err instanceof Error ? err.message : "Sheet error";
@@ -258,12 +257,12 @@ export async function syncOrderToSheet(orderId: string): Promise<"sent" | "skipp
 }
 
 /**
- * Sends real orders that have no sheetSyncedAt yet, oldest first (test orders never go to the Sheet).
+ * Sends orders that have no sheetSyncedAt yet, oldest first: real orders, or only test orders in test mode.
  * Stops at the first failure (the Sheet is most likely unreachable). Returns how many were sent and tried.
  */
 export async function syncUnsentOrders(limit: number, excludeId?: string): Promise<{ sent: number; tried: number }> {
   await connectDb();
-  const filter: Record<string, unknown> = { sheetSyncedAt: null, isTest: { $ne: true } };
+  const filter: Record<string, unknown> = { sheetSyncedAt: null, isTest: currentModeFilter() };
   if (excludeId) filter._id = { $ne: excludeId };
   const pending = await GiftOrder.find(filter).sort({ createdAt: 1 }).limit(limit).select({ _id: 1 }).lean();
   let sent = 0;
@@ -277,8 +276,13 @@ export async function syncUnsentOrders(limit: number, excludeId?: string): Promi
   return { sent, tried };
 }
 
-/** Number of real orders not yet in the Sheet. */
+/** Number of orders not yet in the Sheet (real orders, or test orders in test mode). */
 export async function countUnsent(): Promise<number> {
   await connectDb();
-  return GiftOrder.countDocuments({ sheetSyncedAt: null, isTest: { $ne: true } });
+  return GiftOrder.countDocuments({ sheetSyncedAt: null, isTest: currentModeFilter() });
+}
+
+/** Real orders only, or test orders only in test mode (isTest is missing on very old orders, hence $ne). */
+function currentModeFilter(): boolean | { $ne: true } {
+  return giftTestMode() ? true : { $ne: true };
 }

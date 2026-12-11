@@ -1,6 +1,6 @@
 /**
  * Read-only check of the gift orders Sheet: confirms the service account can open it, lists its tabs, and lists
- * any missing column headers in the orders tab. Also prints the "boxes left" number.
+ * any missing column headers in the orders tab (and in the "Test orders" tab when there is one). Also prints the "boxes left" number.
  *   npx tsx scripts/gift-sheet-check.ts
  */
 import "./lib/config";
@@ -15,7 +15,8 @@ async function main() {
   console.log(`Access OK: "${info.title}". Tabs: ${info.tabs.join(", ")}`);
 
   let ok = true;
-  for (const t of [real]) {
+  const test = sheetTarget(true);
+  for (const t of test && info.tabs.includes(test.tab) ? [real, test] : [real]) {
     if (!info.tabs.includes(t.tab)) {
       console.log(`Tab "${t.tab}": MISSING`);
       ok = false;

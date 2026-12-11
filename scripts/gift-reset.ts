@@ -1,7 +1,7 @@
 /**
  * Starts the ₦59K Gift orders again from nothing. Deletes EVERY gift order (real and test) from the database,
  * the per-IP order counts, and the order number counters (the next order is GIFT-0001 again), empties the
- * Sheet's orders tab under the header row, and removes the old "Test orders" tab if it is still there.
+ * Sheet's "Orders" and "Test orders" tabs under the header row.
  *   npx tsx scripts/gift-reset.ts          only counts what would go
  *   npx tsx scripts/gift-reset.ts --yes    deletes it
  * The gift prices saved on the admin page are kept.
@@ -12,9 +12,9 @@ import { connectDb } from "../src/lib/db";
 import { Counter } from "../src/lib/Counter";
 import { GiftOrder } from "../src/lib/gift/GiftOrder";
 import { GiftRateHit } from "../src/lib/gift/rate-limit";
-import { clearOrderRows, deleteTab, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
+import { clearOrderRows, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
 
-const OLD_TEST_TAB = process.env.GIFT_SHEET_TAB_TEST?.trim() || "Test orders";
+const testTarget = sheetTarget(true);
 
 async function main() {
   await connectDb();
@@ -38,7 +38,10 @@ async function main() {
   if (target && info) {
     await clearOrderRows(target);
     console.log(`Sheet: emptied tab "${target.tab}" (header row kept).`);
-    if (OLD_TEST_TAB !== target.tab && (await deleteTab(target.id, OLD_TEST_TAB))) console.log(`Sheet: removed tab "${OLD_TEST_TAB}".`);
+    if (testTarget && info.tabs.includes(testTarget.tab)) {
+      await clearOrderRows(testTarget);
+      console.log(`Sheet: emptied tab "${testTarget.tab}" (header row kept).`);
+    }
   } else {
     console.log("Sheet: GIFT_SHEET_ID is not set, the Sheet was not touched.");
   }

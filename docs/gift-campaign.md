@@ -5,17 +5,17 @@ How it works: the buyer fills in the form on `/gift`, the order is saved in Mong
 
 ## Only Paul and the owner can do these
 1. **Google Sheets API**: make sure it is enabled in the Google Cloud project of the service account (a test call already got "not found" rather than "API disabled", so it looks enabled).
-2. **Create the Sheet** from `gift-orders-template.xlsx` (File > Import in Google Sheets). Keep the tab name `Orders` and the 23 headers in row 1. (The old `Test orders` tab was removed on 10 Dec 2026: test orders are no longer sent to the Sheet.)
+2. **Create the Sheet** from `gift-orders-template.xlsx` (File > Import in Google Sheets). Keep the tab name `Orders` and the 23 headers in row 1. Test orders (made with `GIFT_TEST_MODE=1`) go to a second tab, `Test orders`, with the same headers; it never counts towards boxes left.
 3. **Share it as Editor with the service account only** (the `client_email` in `GOOGLE_SERVICE_ACCOUNT_JSON`). Never "Anyone with the link".
 4. **Vercel env vars** (Production and Preview):
    - `GIFT_SHEET_ID`: the long ID in the Sheet's URL (between `/d/` and `/edit`).
-   - Optional: `GIFT_SHEET_TAB` (default `Orders`).
+   - Optional: `GIFT_SHEET_TAB` (default `Orders`), `GIFT_SHEET_TAB_TEST` (default `Test orders`).
    - Optional email: `RESEND_API_KEY`, `GIFT_NOTIFY_EMAIL` (comma separated), `GIFT_FROM_EMAIL` (default `The Fabric Mane <onboarding@resend.dev>`, which can only send to the Resend account's own email address).
    - Optional: `GIFT_SECRET` (any long random string). Without it `ADMIN_SESSION_SECRET` is used.
 5. **Check the Sheet** locally after adding `GIFT_SHEET_ID` to `.env.local`: `npx tsx scripts/gift-sheet-check.ts` (read only).
 6. **Photos and real fabric IDs**: upload the 4 photos to Cloudinary and put each public ID in `photo`, and the real fabric ID (like `FB-000123`) in `fabricId`, in `src/lib/gift/settings.ts`. Until then the page shows a plain tile with the gift name and the placeholder IDs FB-01 to FB-04.
 7. **Confirm the wording**: search the code for `WORDING: owner to confirm` and approve or change each line.
-8. **Test on the preview deployment** with `GIFT_TEST_MODE=1` (Preview only): place a real order on a phone, check the email (it links to the Sheet) and the WhatsApp button; test orders (TEST-0001, ...) are not sent to the Sheet. Then run `npx tsx scripts/gift-clear-tests.ts --yes`.
+8. **Test on the preview deployment** with `GIFT_TEST_MODE=1` (Preview only): place a real order on a phone, check the email (it links to the Sheet) and the WhatsApp button; test orders (TEST-0001, ...) go to the `Test orders` tab. Then run `npx tsx scripts/gift-clear-tests.ts --yes` and delete the test rows by hand.
 9. **Production**: make sure `GIFT_TEST_MODE` is NOT set, then merge `feat/gift-campaign` into `main`.
 
 ## Changing things later
