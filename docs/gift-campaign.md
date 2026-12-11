@@ -69,3 +69,37 @@ In the code nothing reads a column by position: the writer (`sheets.ts` `buildRo
 - `npx tsx scripts/gift-clear-tests.ts [--yes]`: counts, then deletes, test orders only.
 - `npx tsx scripts/gift-reset.ts [--yes]`: starts again from nothing: deletes ALL gift orders (real and test) and the per-IP counts, restarts numbers at GIFT-0001, empties the Sheet's `Orders` tab (headers kept). Last run 10 Dec 2026. Gift prices are kept.
 - `npm run test:gift`: the pricing (both tiers), validation (tier and option must match), Sheet-row, email and WhatsApp tests.
+
+---
+
+## Hold, release, emails, hourly job (Signature + multi-address update)
+
+**The numbers** (one place, `src/lib/gift/settings.ts`): `holdHours` 24 (pay-by deadline), `reminderAfterHours` 24, `expireAfterHours` 48, `maxBoxes` 100 (shared by both tiers). Rules are in `src/lib/gift/lifecycle.ts`.
+
+**Boxes left** = 100 − boxes on orders that are Paid, plus "Awaiting payment" orders younger than `expireAfterHours`. Expired, cancelled and quote-pending orders do not count (that is how a box is released). Read from the Sheet; if the Sheet is unreachable the database count is used (never "unlimited"). The server refuses an order bigger than boxes left.
+
+**Sheet** has 26 order headers (the last two, "Confirmation email sent" and "Reminder sent", are filled by the website) and the tabs Orders, Test orders, Deliveries, Test deliveries (one row per delivery address; the Orders row says "Multiple addresses (N), see Deliveries tab"). Scripts: `gift-sheet-check.ts` (read-only check), `gift-sheet-format.ts` (dropdowns and colours), `gift-add-email-columns.ts`, `gift-add-deliveries-tabs.ts` (both safe to re-run), `gift-sync-sheet.ts` (retry orders missing from the Sheet), `gift-reset.ts`, `gift-clear-tests.ts`, `gift-test-order.ts` (test mode only).
+
+**Delivery fees** (server only): Lagos free; each distinct address outside Lagos adds ₦10,000; any address abroad, or 10+ boxes, means "to be confirmed". 10+ boxes always go to one address.
+
+**Emails** (`mail.ts`, `customer-emails.ts`): Resend if `RESEND_API_KEY` and a verified `GIFT_FROM_EMAIL` (not @resend.dev) are set, otherwise Gmail SMTP (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Three emails: order received (immediately), payment confirmed (when Paid), one reminder (24 h). They never contain the card message, street address or phone numbers. Each has its own sent-at field set before sending, so nothing is sent twice. A failure is stored on the order (`emailError`) and never fails an order. In test mode mail goes only to `GIFT_TEST_EMAIL_TO` (without it nothing is sent).
+
+**Hourly job** (`POST /api/gift/jobs`, header `Authorization: Bearer <CRON_SECRET>`; locally `npx tsx scripts/gift-run-jobs.ts [--dry-run]`): copies Paid/Expired typed in the Sheet into the database (the Sheet wins), sends confirmations and reminders, expires orders at 48 h. Scheduled by `.github/workflows/gift-jobs.yml` (cron `5 * * * *`, plus manual run). **GitHub only runs schedules from `main`, so it starts after the merge.** No Vercel Cron (Hobby is daily only).
+
+**Admin**: `/admin/gifts` (the "Orders" link in the admin header): mark paid and send confirmation, send reminder, release order, edit name and email. Same login as the rest of the admin.
+
+### Launch checklist
+- Vercel env (Production): `GIFT_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `GMAIL_USER`, `GMAIL_APP_PASSWORD` (or `RESEND_API_KEY` + verified `GIFT_FROM_EMAIL`), `GIFT_NOTIFY_EMAIL`, `CRON_SECRET` (long random text), `MONGODB_URI`. Optional: `GIFT_REPLY_TO`.
+- `GIFT_TEST_MODE=1` and `GIFT_TEST_EMAIL_TO` only in **Preview**, never in Production.
+- GitHub repo secrets: `SITE_URL` (e.g. `https://www.fabricmane.com`) and `CRON_SECRET` (same value as Vercel).
+- Run once against the real Sheet: `gift-sheet-check.ts` must say all 26 and 10 headers found.
+- Check the bank details in `settings.ts` (`GIFT.bank`) are the real ones.
+- Send one real test of each email to yourself before launch (not verified in development, see progress file).
+- Merge to `main` so the hourly schedule starts; run the workflow once by hand (Actions > gift-jobs > Run workflow).
+
+### How Tope releases an order
+- Payment arrived: change **Payment status** to **Paid** in the Sheet (the next hourly run sends the confirmation), or press "Mark paid and send confirmation" in `/admin/gifts`.
+- Not paid: do nothing (the reminder goes at 24 h and the order expires at 48 h, freeing its boxes), or set **Expired** / press "Release / expire order" to free the boxes now.
+
+### Retrying failed Sheet syncs
+An order that could not reach the Sheet stays safe in MongoDB (`sheetError` is set). Run `npx tsx scripts/gift-sync-sheet.ts`; it sends each missing order once (also its Deliveries rows) and never duplicates.

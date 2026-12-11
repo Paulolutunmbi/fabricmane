@@ -39,7 +39,8 @@ async function main() {
   await connectDb();
   const saved = await saveGiftOrder(parsed, { submissionId: randomUUID(), ipHash: "test" });
   const age = Number(arg("age-hours", "0"));
-  if (age) await GiftOrder.updateOne({ _id: saved.id }, { $set: { createdAt: new Date(Date.now() - age * 3600_000) } }, { timestamps: false });
+  // raw collection write: createdAt is immutable in Mongoose
+  if (age) await GiftOrder.collection.updateOne({ _id: new mongoose.Types.ObjectId(saved.id) }, { $set: { createdAt: new Date(Date.now() - age * 3600_000) } });
   console.log(saved.ref, await syncOrderToSheet(saved.id));
 }
 main().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exitCode = 1; }).finally(() => mongoose.disconnect());
