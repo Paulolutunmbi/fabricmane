@@ -14,11 +14,13 @@ import { corporateEnquiryLink } from "@/lib/gift/messages";
 import { giftPhotoUrl } from "@/lib/gift/photos";
 import { getGiftPrices } from "@/lib/gift/prices";
 import { naira, nairaShort } from "@/lib/gift/pricing";
-import { GIFT, type GiftOption, type GiftPrices } from "@/lib/gift/settings";
+import { bulkUnitPrice, GIFT, TIER_LIST, type GiftOption, type GiftPrices, type GiftTier } from "@/lib/gift/settings";
 import { signFormStart } from "@/lib/gift/spam";
 
+const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
+
 // WORDING: owner to confirm (page description and Open Graph text)
-const DESCRIPTION = `Premium fabric for one outfit, gift-wrapped with a handwritten card and delivered to their door. ${naira(GIFT.boxPrice)} per box. Only ${GIFT.maxBoxes} boxes.`;
+const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box. Only ${GIFT.maxBoxes} boxes.`;
 
 export const metadata: Metadata = {
   title: GIFT.name,
@@ -47,7 +49,7 @@ async function FabricId({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ option, priority }: { option: GiftOption; priority: boolean }) {
+function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOption; priority: boolean }) {
   const photo = giftPhotoUrl(option.photo);
   return (
     <li className="flex flex-col">
@@ -69,11 +71,36 @@ function GiftCard({ option, priority }: { option: GiftOption; priority: boolean 
           </div>
         )}
       </div>
-      <h3 className="mt-3 text-lg sm:text-xl">{option.name}</h3>
+      <h4 className="mt-3 text-lg sm:text-xl">{option.name}</h4>
       <FabricId id={option.fabricId} />
       <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
-      <ChooseGiftButton name={option.name} />
+      <ChooseGiftButton tier={tier.id} name={option.name} />
     </li>
+  );
+}
+
+/** One tier: its name, price, bulk price and description, then its own fabric options (2 per row). */
+function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrices; first: boolean }) {
+  const bulk = bulkUnitPrice({ boxPrice: tier.boxPrice, bulkDiscountPercent: prices.bulkDiscountPercent });
+  const headingId = `tier-${tier.id}`;
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col">
+      <div className="rounded-[14px] border-[1.5px] border-line p-5 sm:p-6">
+        <h3 id={headingId} className="text-2xl sm:text-3xl">
+          {tier.name}
+        </h3>
+        <p className="mt-1 text-lg font-extrabold text-brand">{naira(tier.boxPrice)} per box</p>
+        <p className="text-sm text-muted">
+          {naira(bulk)} per box for {prices.bulkMinBoxes} or more
+        </p>
+        <p className="mt-3">{tier.description}</p>
+      </div>
+      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5">
+        {tier.options.map((o, i) => (
+          <GiftCard key={o.slug} tier={tier} option={o} priority={first && i < 2} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -116,29 +143,29 @@ export default async function GiftPage() {
       {/* 1. Intro. WORDING: owner to confirm (intro sentences) */}
       <section className="wrap pt-8 sm:pt-14">
         <p className="text-sm font-bold text-brand">
-          {naira(GIFT.boxPrice)} per box · Only {GIFT.maxBoxes} boxes
+          From {naira(LOWEST_PRICE)} per box · Only {GIFT.maxBoxes} boxes
         </p>
         <h1 className="mt-2 text-[2.6rem] sm:text-6xl">{GIFT.name}</h1>
         <span aria-hidden className="mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
         <p className="mt-6 max-w-xl text-lg text-muted">
-          Premium fabric for one outfit, wrapped in our branded gift wrapping, with a handwritten card carrying your
-          message, delivered to your recipient&apos;s door.
+          Premium fabric for one outfit, gift-wrapped with a handwritten card carrying your message, delivered to your
+          recipient&apos;s door. Choose {TIER_LIST.map((t) => t.name).join(" or ")}.
         </p>
         <a href="#order" className="mt-7 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
           Order a gift box
         </a>
       </section>
 
-      {/* 2. The 4 gift options */}
+      {/* 2. The two tiers side by side (stacked on phones), each with its own fabric options */}
       <section aria-labelledby="options-heading" className="wrap mt-16">
         <h2 id="options-heading" className="mb-5 text-2xl sm:text-3xl">
           Choose your gift
         </h2>
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
-          {GIFT.options.map((o, i) => (
-            <GiftCard key={o.slug} option={o} priority={i < 2} />
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-8">
+          {TIER_LIST.map((tier, i) => (
+            <TierColumn key={tier.id} tier={tier} prices={prices} first={i === 0} />
           ))}
-        </ul>
+        </div>
       </section>
 
       {/* 3. Delivery and 4. Corporate */}

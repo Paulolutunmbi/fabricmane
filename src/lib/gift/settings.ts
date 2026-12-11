@@ -16,15 +16,19 @@
  *  Christmas cut-offs .................. `cutoffs.lagos` and `cutoffs.outsideLagos` (YYYY-MM-DD, end of that day)
  *  Latest delivery date a buyer can pick `latestDeliveryDate`
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
+ *                                        (The ₦59K Gift); The Signature Gift's options are in signature-options.ts
  *  A renamed Sheet header .............. `sheetColumns`
  * Every page, the form, the server check and the Sheet read these values: change a number here and nothing else.
  * ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  */
 
+import { SIGNATURE_OPTIONS } from "./signature-options";
+
 export type DeliveryArea = "lagos" | "outside-lagos" | "abroad";
 
 export const GIFT_OPTION_NAMES = ["The Matriarch", "The Celebrant", "The Grace", "The New Dawn"] as const;
-export type GiftOptionName = (typeof GIFT_OPTION_NAMES)[number];
+/** A fabric option's name, from either tier (The ₦59K Gift below, The Signature Gift in signature-options.ts). */
+export type GiftOptionName = string;
 
 export interface GiftOption {
   /** Saved EXACTLY like this in the order and in the Sheet column "Gift option". */
@@ -37,7 +41,7 @@ export interface GiftOption {
   photo: string | null;
 }
 
-/** The 4 gift options, in display order. Photos: null until the owner's photos are uploaded (placeholder block). */
+/** The ₦59K Gift's 4 options, in display order. Photos: null until the owner's photos are uploaded (placeholder block). */
 const OPTIONS: GiftOption[] = [
   {
     name: "The Matriarch",
@@ -73,23 +77,26 @@ const OPTIONS: GiftOption[] = [
 export const GIFT_TIER_IDS = ["59k", "signature"] as const;
 export type GiftTierId = (typeof GIFT_TIER_IDS)[number];
 
-export interface GiftTierInfo {
+export interface GiftTier {
   id: GiftTierId;
   /** Shown on the page and written in the Sheet column "Gift tier". */
   name: string;
   /** Price of one box (fewer than `bulkMinBoxes`). */
   boxPrice: number;
   description: string;
+  /** The fabric options of this tier only. */
+  options: GiftOption[];
 }
 
-/** In display order: The ₦59K Gift first. Bulk price (10+ boxes, 10% off): 53,100 and 89,100. */
-const TIERS: Record<GiftTierId, GiftTierInfo> = {
+/** Bulk price (10+ boxes, 10% off): 53,100 and 89,100. */
+const TIERS: Record<GiftTierId, GiftTier> = {
   "59k": {
     id: "59k",
     name: "The ₦59K Gift",
     boxPrice: 59_000,
     description:
       "Premium fabric for one outfit, wrapped in our branded gift wrapping, with a handwritten card carrying your message.",
+    options: OPTIONS,
   },
   signature: {
     id: "signature",
@@ -97,8 +104,12 @@ const TIERS: Record<GiftTierId, GiftTierInfo> = {
     boxPrice: 99_000,
     description:
       "For the people who deserve more than a gift — higher-grade fabric, a keepsake box, a handwritten card on premium stock and a matching accessory.",
+    options: SIGNATURE_OPTIONS,
   },
 };
+
+/** Both tiers in display order: The ₦59K Gift first, then The Signature Gift. */
+export const TIER_LIST: GiftTier[] = GIFT_TIER_IDS.map((id) => TIERS[id]);
 
 export const GIFT = {
   /** The campaign's name (banner, menu, page title). The tiers have their own names in `tiers`. */

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { calculateOrder, christmasWarning } from "@/lib/gift/pricing";
 import { GIFT, OUTSIDE_LAGOS_STATES, pricingWith, type DeliveryArea, type GiftOptionName, type GiftPrices } from "@/lib/gift/settings";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
-import { CHOOSE_GIFT_EVENT } from "./ChooseGiftButton";
+import { CHOOSE_GIFT_EVENT, type ChooseGiftDetail } from "./ChooseGiftButton";
 import { OrderSummary } from "./OrderSummary";
 
 type Values = {
@@ -95,7 +95,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   // "Choose this gift" on a card selects it here and brings the form into view.
   useEffect(() => {
     function onChoose(e: Event) {
-      const name = (e as CustomEvent<GiftOptionName>).detail;
+      const { name } = (e as CustomEvent<ChooseGiftDetail>).detail;
       setValues((v) => ({ ...v, giftOption: name }));
       setErrors((er) => ({ ...er, giftOption: undefined }));
       const select = document.getElementById(`${uid}-giftOption`);
