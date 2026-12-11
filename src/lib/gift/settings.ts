@@ -173,11 +173,27 @@ export const GIFT = {
     confirmationEmailSent: "Confirmation email sent",
     reminderSent: "Reminder sent",
   },
+  /** The "Deliveries" tab (and "Test deliveries" in test mode): one row per delivery address, headers in this order. */
+  deliveryColumns: {
+    ref: "Order ref",
+    number: "Address no.",
+    boxes: "Boxes at this address",
+    recipientName: "Recipient name",
+    recipientPhone: "Recipient phone",
+    deliveryAddress: "Delivery address",
+    state: "State",
+    preferredDeliveryDate: "Delivery date",
+    deliveryFee: "Delivery fee",
+    cardMessage: "Card message",
+  },
+  /** Written in the Orders row when an order has several delivery addresses. */
+  multipleAddressesText: (n: number) => `Multiple addresses (${n}), see Deliveries tab`,
   /** Shown in the Sheet for a quote order's Delivery fee and Total. */
   toBeConfirmed: "To be confirmed",
 };
 
 export type GiftSettings = typeof GIFT;
+export type DeliveryColumnKey = keyof typeof GIFT.deliveryColumns;
 
 /** The prices the owner changes on the admin page ("Gift prices"). Everything that prices an order reads these. */
 export interface GiftPrices {

@@ -10,7 +10,7 @@
  */
 import { connectDb } from "../db";
 import { formatDay, lagosDateTime } from "./dates";
-import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
+import { deliveriesOf, GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
 import { payByTime } from "./lifecycle";
 import { sendMail } from "./mail";
 import { naira } from "./pricing";
@@ -155,7 +155,9 @@ export async function sendOrderEmail(orderId: string, kind: EmailKind, opts: { f
     const previous = peek[field] ?? null;
     const claimed = await GiftOrder.findOneAndUpdate(opts.force ? { _id: orderId } : { _id: orderId, [field]: null }, { $set: { [field]: now } }, { returnDocument: "after" }).lean();
     if (!claimed) return "already-sent";
-    const result = await sendMail({ to, ...buildCustomerEmail(kind, claimed) });
+    const ds = deliveriesOf(claimed);
+    const emailOrder: EmailOrder = { ...claimed, deliveryDates: ds.map((d) => d.preferredDeliveryDate), deliveryArea: ds.every((d) => d.deliveryArea === "lagos") ? "lagos" : "outside-lagos" };
+    const result = await sendMail({ to, ...buildCustomerEmail(kind, emailOrder) });
     if (!result.ok) {
       await GiftOrder.updateOne({ _id: orderId }, { $set: { [field]: opts.force ? previous : null, emailError: `${kind}: ${result.error}`.slice(0, 300) } });
       console.error(`Gift order ${claimed.ref}: ${kind} email failed (${result.error})`);

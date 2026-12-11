@@ -2,6 +2,24 @@ import mongoose, { Schema, type Model } from "mongoose";
 import { Counter } from "../Counter";
 import type { DeliveryArea, GiftOptionName, GiftTierId } from "./settings";
 
+/** One delivery address of an order (an order always has at least one; older orders have none stored: see deliveriesOf). */
+export interface IDelivery {
+  /** 1-based address number. */
+  number: number;
+  /** Boxes that go to this address. */
+  boxes: number;
+  recipientName: string;
+  recipientPhone: string;
+  deliveryAddress: string;
+  deliveryArea: DeliveryArea;
+  /** The state, "Lagos", or the country abroad. */
+  state: string;
+  preferredDeliveryDate: string;
+  /** 0 Lagos, the flat fee outside Lagos, null abroad or quoted. */
+  deliveryFee: number | null;
+  cardMessage: string;
+}
+
 /**
  * One gift order (The ₦59K Gift or The Signature Gift). MongoDB is the source of truth: every order is saved here first; the Google Sheet row and
  * the email are sent afterwards and may fail without losing the order (see sheetSyncedAt / sheetError).
@@ -41,6 +59,8 @@ export interface IGiftOrder {
   sheetError: string | null;
   /** Set while one request is sending this order to the Sheet (stops two requests sending it twice). */
   sheetClaimedAt: Date | null;
+  /** Every delivery address with its boxes and fee (address 1 is also in the flat recipient fields above). */
+  deliveries: IDelivery[];
   /** Customer emails: when each was sent (set atomically BEFORE sending, cleared if sending fails). */
   receivedEmailSentAt: Date | null;
   confirmationEmailSentAt: Date | null;
@@ -85,6 +105,18 @@ const GiftOrderSchema = new Schema<IGiftOrder>(
     sheetSyncedAt: { type: Date, default: null },
     sheetError: { type: String, default: null },
     sheetClaimedAt: { type: Date, default: null },
+    deliveries: {
+      type: [
+        new Schema<IDelivery>(
+          {
+            number: Number, boxes: Number, recipientName: String, recipientPhone: String, deliveryAddress: String, deliveryArea: String,
+            state: String, preferredDeliveryDate: String, deliveryFee: { type: Number, default: null }, cardMessage: { type: String, default: "" },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     receivedEmailSentAt: { type: Date, default: null },
     confirmationEmailSentAt: { type: Date, default: null },
     reminderSentAt: { type: Date, default: null },
@@ -128,4 +160,10 @@ export function giftCounterId(test: boolean): "giftOrder" | "giftOrderTest" {
 /** GIFT-0001 for a real order, TEST-0001 for a test order. */
 export function giftRef(test: boolean, seq: number): string {
   return `${test ? "TEST" : "GIFT"}-${String(seq).padStart(4, "0")}`;
+}
+
+/** The order's delivery addresses; an order saved before several addresses existed has exactly one, built from its flat fields. */
+export function deliveriesOf(o: { deliveries?: IDelivery[] } & Pick<IGiftOrder, "quantity" | "recipientName" | "recipientPhone" | "deliveryAddress" | "deliveryArea" | "state" | "preferredDeliveryDate" | "deliveryFee" | "cardMessage">): IDelivery[] {
+  if (o.deliveries?.length) return o.deliveries;
+  return [{ number: 1, boxes: o.quantity, recipientName: o.recipientName, recipientPhone: o.recipientPhone, deliveryAddress: o.deliveryAddress, deliveryArea: o.deliveryArea, state: o.state, preferredDeliveryDate: o.preferredDeliveryDate, deliveryFee: o.deliveryFee ?? null, cardMessage: o.cardMessage }];
 }

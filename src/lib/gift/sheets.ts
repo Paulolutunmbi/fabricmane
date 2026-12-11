@@ -13,8 +13,8 @@ import { JWT } from "google-auth-library";
 import { connectDb } from "../db";
 import { lagosDateTime, parseLagosDateTime } from "./dates";
 import { boxesHeld } from "./lifecycle";
-import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
-import { AREA_LABELS, GIFT, type SheetColumnKey } from "./settings";
+import { deliveriesOf, GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
+import { AREA_LABELS, GIFT, type DeliveryColumnKey, type SheetColumnKey } from "./settings";
 
 const API = "https://sheets.googleapis.com/v4/spreadsheets";
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
@@ -127,10 +127,12 @@ type SheetOrder = Pick<
   | "deliveryArea" | "state" | "deliveryFee" | "total" | "corporate" | "recipientName" | "recipientPhone" | "deliveryAddress"
   | "preferredDeliveryDate" | "cardMessage" | "ambassadorCode" | "paymentStatus" | "fulfilmentStatus" | "notes"
   | "confirmationEmailSentAt" | "reminderSentAt"
->;
+> & { deliveries?: IGiftOrder["deliveries"] };
 
 /** The values of one order by column key (numbers stay numbers; a quote order's fee and total say "To be confirmed"). */
 export function sheetValues(o: SheetOrder): Record<SheetColumnKey, string | number> {
+  const many = deliveriesOf(o).length > 1;
+  const multiple = many ? GIFT.multipleAddressesText(deliveriesOf(o).length) : "";
   return {
     ref: o.ref,
     giftTier: (GIFT.tiers[o.giftTier] ?? GIFT.tiers["59k"]).name, // orders from before the tiers have none: 59K
@@ -142,15 +144,15 @@ export function sheetValues(o: SheetOrder): Record<SheetColumnKey, string | numb
     quantity: o.quantity,
     unitPrice: o.unitPrice,
     boxSubtotal: o.boxSubtotal,
-    deliveryArea: AREA_LABELS[o.deliveryArea],
-    state: o.state,
+    deliveryArea: many ? "Multiple" : AREA_LABELS[o.deliveryArea],
+    state: many ? "Multiple" : o.state,
     deliveryFee: o.deliveryFee ?? GIFT.toBeConfirmed,
     total: o.total ?? GIFT.toBeConfirmed,
     corporate: o.corporate ? "Yes" : "No",
-    recipientName: o.recipientName,
-    recipientPhone: o.recipientPhone,
-    deliveryAddress: o.deliveryAddress,
-    preferredDeliveryDate: o.preferredDeliveryDate,
+    recipientName: many ? "Multiple" : o.recipientName,
+    recipientPhone: many ? "Multiple" : o.recipientPhone,
+    deliveryAddress: many ? multiple : o.deliveryAddress,
+    preferredDeliveryDate: many ? "Multiple" : o.preferredDeliveryDate,
     cardMessage: o.cardMessage,
     ambassadorCode: o.ambassadorCode,
     paymentStatus: o.paymentStatus,
@@ -285,7 +287,17 @@ export async function syncOrderToSheet(orderId: string): Promise<"sent" | "skipp
   try {
     if (!target) throw new Error("GIFT_SHEET_ID is not set");
     const headers = await readHeaders(target);
-    await appendRows(target, [buildRow(sheetValues(order), headers, target.tab)]);
+    const rowToAppend = buildRow(sheetValues(order), headers, target.tab); // throws first if a header is missing
+    // Deliveries first, so a failure leaves no half-written order row; a retry skips refs already in the tab.
+    const dt = deliveriesTarget(order.isTest);
+    if (dt) {
+      const dHeaders = await readHeaders(dt);
+      const rows = deliveryRows(order, dHeaders);
+      const refCol = columnLetter(dHeaders.indexOf(GIFT.deliveryColumns.ref));
+      const existing = (await readRange(dt, `${refCol}2:${refCol}`)).map((r) => String(r[0] ?? "").trim());
+      if (!existing.includes(order.ref)) await appendRows(dt, rows);
+    }
+    await appendRows(target, [rowToAppend]);
     await GiftOrder.updateOne({ _id: order._id }, { $set: { sheetSyncedAt: new Date(), sheetError: null, sheetClaimedAt: null } });
     console.log(`Gift order ${order.ref} sent to the Sheet (tab "${target.tab}")`);
     return "sent";
@@ -338,6 +350,34 @@ export async function sheetsGet(id: string, query = ""): Promise<unknown> {
 /** One batchUpdate with several requests (add tab, formatting, dropdowns...). Throws with a short message. */
 export async function sheetsBatchUpdate(id: string, requests: unknown[]): Promise<unknown> {
   return sheetsFetch(`${API}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests }) });
+}
+
+// ── Deliveries tab ───────────────────────────────────────────────────────────────────────────────────────────
+
+/** The Deliveries tab (real orders) or "Test deliveries" (test mode), in the same Sheet. */
+export function deliveriesTarget(test = false): SheetTarget | null {
+  const id = (process.env.GIFT_SHEET_ID ?? "").trim();
+  if (!id) return null;
+  return { id, tab: test ? process.env.GIFT_SHEET_TAB_DELIVERIES_TEST?.trim() || "Test deliveries" : process.env.GIFT_SHEET_TAB_DELIVERIES?.trim() || "Deliveries" };
+}
+
+export function missingDeliveryHeaders(headers: string[]): string[] {
+  return Object.values(GIFT.deliveryColumns).filter((h) => !headers.includes(h));
+}
+
+/** One Deliveries row per address of the order, in the tab's own column order. */
+export function deliveryRows(o: Pick<SheetOrder, "ref"> & Parameters<typeof deliveriesOf>[0], headers: string[]): (string | number)[][] {
+  const missing = missingDeliveryHeaders(headers);
+  if (missing.length) throw new Error(`Missing column header${missing.length > 1 ? "s" : ""} in the Deliveries tab: ${missing.join(", ")}`);
+  return deliveriesOf(o).map((d) => {
+    const values: Record<DeliveryColumnKey, string | number> = {
+      ref: o.ref, number: d.number, boxes: d.boxes, recipientName: d.recipientName, recipientPhone: d.recipientPhone, deliveryAddress: d.deliveryAddress,
+      state: d.state, preferredDeliveryDate: d.preferredDeliveryDate, deliveryFee: d.deliveryFee ?? GIFT.toBeConfirmed, cardMessage: d.cardMessage,
+    };
+    const row: (string | number)[] = new Array(headers.length).fill("");
+    for (const k of Object.keys(values) as DeliveryColumnKey[]) row[headers.indexOf(GIFT.deliveryColumns[k])] = values[k];
+    return row;
+  });
 }
 
 // ── Reading and updating order rows by Order ref ─────────────────────────────────────────────────────────────

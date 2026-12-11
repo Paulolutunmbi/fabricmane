@@ -7,7 +7,7 @@
 import "./lib/config";
 import mongoose from "mongoose";
 import { giftTestMode } from "../src/lib/gift/GiftOrder";
-import { countUnsent, missingHeaders, readHeaders, sheetTarget, syncUnsentOrders } from "../src/lib/gift/sheets";
+import { countUnsent, deliveriesTarget, missingDeliveryHeaders, missingHeaders, readHeaders, sheetTarget, syncUnsentOrders } from "../src/lib/gift/sheets";
 
 async function main() {
   const target = sheetTarget(giftTestMode());
@@ -19,6 +19,13 @@ async function main() {
   if (missing.length) {
     console.error(`Tab "${target.tab}" is missing: ${missing.join(", ")}. Nothing was sent.`);
     if (missing.includes("Gift tier")) console.error("Add it with: npx tsx scripts/gift-add-tier-column.ts (dry run first, then --yes)");
+    process.exitCode = 1;
+    return;
+  }
+  const dt = deliveriesTarget(giftTestMode());
+  const dMissing = dt ? missingDeliveryHeaders(await readHeaders(dt)) : [];
+  if (dMissing.length) {
+    console.error(`Tab "${dt?.tab}" is missing: ${dMissing.join(", ")}. Nothing was sent. Create it with: npx tsx scripts/gift-add-deliveries-tabs.ts --yes`);
     process.exitCode = 1;
     return;
   }

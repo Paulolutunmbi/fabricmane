@@ -3,6 +3,7 @@ import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
 import { getBoxesLeftExact } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
+import { getGiftPrices } from "@/lib/gift/prices";
 import { giftOpenAt } from "@/lib/gift/settings";
 import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
@@ -58,6 +59,11 @@ export async function POST(request: Request) {
 
     const parsed = orderSchema().safeParse(body);
     if (!parsed.success) return fail(fieldErrors(parsed.error));
+
+    // A bulk order (the owner's current threshold) is one address, quoted by hand.
+    if (parsed.data.otherAddresses.length > 0 && parsed.data.quantity >= (await getGiftPrices()).bulkMinBoxes) {
+      return fail({ boxAddress: "Large orders go to one address. We will arrange the rest with you on WhatsApp." });
+    }
 
     const ipHash = hashIp(clientIp(request.headers));
     const limited = await rateLimited(ipHash);

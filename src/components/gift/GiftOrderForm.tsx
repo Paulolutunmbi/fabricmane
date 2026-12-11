@@ -26,7 +26,21 @@ type Values = {
   cardMessage: string;
   ambassadorCode: string;
 };
-type Errors = Partial<Record<OrderField | "form", string>>;
+/** Errors by field name; other addresses use "otherAddresses.<n>.<field>" and the box grouping uses "boxAddress". */
+type Errors = Partial<Record<OrderField | "form" | string, string>>;
+
+/** One extra delivery address (addresses 2, 3, ...). */
+type Other = { recipientName: string; recipientPhone: string; deliveryAddress: string; deliveryArea: DeliveryArea | ""; state: string; country: string; preferredDeliveryDate: string };
+const EMPTY_OTHER: Other = { recipientName: "", recipientPhone: "", deliveryAddress: "", deliveryArea: "", state: "", country: "", preferredDeliveryDate: "" };
+
+/** Renumbers addresses 1, 2, 3 in the order the boxes first use them (so the server's rule always holds). */
+function renumber(boxes: number[]): number[] {
+  const map = new Map<number, number>();
+  return boxes.map((b) => {
+    if (!map.has(b)) map.set(b, map.size + 1);
+    return map.get(b) as number;
+  });
+}
 
 const EMPTY: Values = {
   buyerName: "",
@@ -86,6 +100,10 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   const uid = useId();
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
+  // Several boxes, several addresses (only for 2+ boxes, below the bulk size).
+  const [sameAddress, setSameAddress] = useState(true);
+  const [boxAddr, setBoxAddr] = useState<number[]>([]);
+  const [others, setOthers] = useState<Other[]>([]);
   const [sending, setSending] = useState(false);
   const submissionId = useRef<string>("");
   const formRef = useRef<HTMLFormElement>(null);
@@ -114,7 +132,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   useEffect(() => {
     if (!focusFirstError.current) return;
     focusFirstError.current = false;
-    const first = FIELD_ORDER.find((f) => errors[f]);
+    const first = FIELD_ORDER.find((f) => errors[f]) ?? Object.keys(errors).find((k) => k.startsWith("otherAddresses.") || k === "boxAddress");
     const el = first
       ? (formRef.current?.querySelector<HTMLElement>(`[data-field="${first}"]`) ?? null)
       : errors.form
@@ -137,8 +155,24 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
 
   const qty = Number(values.quantity);
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
+  const canSplit = qtyValid && qty >= 2 && qty < prices.bulkMinBoxes;
+  const split = canSplit && !sameAddress;
+  // The box-to-address list for the current quantity (box 1 always goes to address 1).
+  const boxes = split ? Array.from({ length: qty }, (_, i) => (i === 0 ? 1 : (boxAddr[i] ?? 1))) : [];
+  const addressCount = split ? Math.max(...boxes) : 1;
+  const otherList = split ? Array.from({ length: addressCount - 1 }, (_, i) => others[i] ?? EMPTY_OTHER) : [];
+  const setBox = (i: number, value: number) => setBoxAddr(renumber(boxes.map((b, k) => (k === i ? value : b))));
+  const setOther = (i: number, patch: Partial<Other>) => {
+    setOthers(otherList.map((o, k) => (k === i ? { ...o, ...patch } : o)));
+    setErrors((er) => {
+      const next = { ...er };
+      for (const k of Object.keys(patch)) delete next[`otherAddresses.${i}.${k}`];
+      return next;
+    });
+  };
+  const boxesAt = (n: number) => boxes.filter((b) => b === n).length;
   // Shown only: the server prices the order again from the tier.
-  const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id }, prices) : null;
+  const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id, deliveries: [{ area: values.deliveryArea || "lagos" }, ...otherList.map((o) => ({ area: (o.deliveryArea || "lagos") as DeliveryArea }))] }, prices) : null;
   // Depends only on the day the order is placed (Lagos time), never on the delivery date picked.
   const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
@@ -147,7 +181,8 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
     e.preventDefault();
     if (sending || soldOut) return;
     const honeypot = (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
-    const check = orderSchema().safeParse(values);
+    const payload = { ...values, boxAddress: split ? boxes : undefined, otherAddresses: otherList };
+    const check = orderSchema().safeParse(payload);
     if (!check.success && !honeypot) {
       focusFirstError.current = true;
       setErrors(fieldErrors(check.error));
@@ -160,7 +195,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
       const res = await fetch("/api/gift/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, submissionId: submissionId.current, formStartedAt, website: honeypot }),
+        body: JSON.stringify({ ...payload, submissionId: submissionId.current, formStartedAt, website: honeypot }),
       });
       const data = (await res.json().catch(() => null)) as { ok: boolean; token?: string; errors?: Errors } | null;
       if (data?.ok && data.token) {
@@ -418,6 +453,107 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
           )}
         </fieldset>
 
+        {/* Several boxes, several addresses */}
+        {canSplit && (
+          <fieldset className="space-y-5">
+            <legend className="mb-4 text-xl font-extrabold tracking-tight">Where do the boxes go?</legend>
+            <fieldset data-field="boxAddress" tabIndex={-1} className="focus:outline-none">
+              <legend className={LABEL}>Deliver all boxes to the same address?</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {[true, false].map((yes) => (
+                  <label key={String(yes)} className="flex cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line px-2 py-3 text-center font-bold has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                    <input type="radio" name="sameAddress" checked={sameAddress === yes} onChange={() => setSameAddress(yes)} className="sr-only" />
+                    {yes ? "Yes" : "No"}
+                  </label>
+                ))}
+              </div>
+              <FieldError id={`${uid}-boxAddress-error`} message={errors.boxAddress} />
+            </fieldset>
+            {split && (
+              <div className="space-y-3">
+                <p className="text-sm text-muted">Box 1 goes to the address above. Choose where each other box goes.</p>
+                {boxes.map((b, i) =>
+                  i === 0 ? null : (
+                    <div key={i} className="flex items-center gap-3">
+                      <label htmlFor={`${uid}-box-${i}`} className="w-16 shrink-0 font-bold">Box {i + 1}</label>
+                      <select id={`${uid}-box-${i}`} className={INPUT.replace("mt-1.5 ", "")} value={b} onChange={(e) => setBox(i, Number(e.target.value))}>
+                        {Array.from({ length: Math.max(...boxes.slice(0, i)) }, (_, j) => j + 1).map((n) => (
+                          <option key={n} value={n}>Same as box {boxes.indexOf(n) + 1}</option>
+                        ))}
+                        <option value={Math.max(...boxes.slice(0, i)) + 1}>A different address</option>
+                      </select>
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
+            {split &&
+              otherList.map((o, i) => {
+                const n = i + 2;
+                const k = (name: string) => `otherAddresses.${i}.${name}`;
+                const e = (name: string) => errors[k(name)];
+                const warn = christmasWarning({ area: o.deliveryArea || null });
+                const fld = (name: keyof Other) => ({ id: `${uid}-${k(name)}`, "data-field": k(name), "aria-invalid": e(name) ? true : undefined });
+                const ErrLine = ({ name }: { name: string }) => <FieldError id={`${uid}-${k(name)}-error`} message={e(name)} />;
+                return (
+                  <fieldset key={n} className="space-y-4 rounded-[14px] border-[1.5px] border-line p-4">
+                    <legend className="px-1 text-lg font-extrabold">Address {n} ({boxesAt(n)} {boxesAt(n) === 1 ? "box" : "boxes"})</legend>
+                    <div>
+                      <label htmlFor={`${uid}-${k("recipientName")}`} className={LABEL}>Recipient&apos;s full name</label>
+                      <input {...fld("recipientName")} type="text" autoComplete="off" className={INPUT} value={o.recipientName} onChange={(ev) => setOther(i, { recipientName: ev.target.value })} />
+                      <ErrLine name="recipientName" />
+                    </div>
+                    <div>
+                      <label htmlFor={`${uid}-${k("recipientPhone")}`} className={LABEL}>Recipient&apos;s phone</label>
+                      <input {...fld("recipientPhone")} type="tel" inputMode="tel" autoComplete="off" placeholder="0801 234 5678" className={INPUT} value={o.recipientPhone} onChange={(ev) => setOther(i, { recipientPhone: ev.target.value })} />
+                      <ErrLine name="recipientPhone" />
+                    </div>
+                    <div>
+                      <label htmlFor={`${uid}-${k("deliveryAddress")}`} className={LABEL}>Full delivery address</label>
+                      <textarea {...fld("deliveryAddress")} rows={3} maxLength={300} autoComplete="off" className={INPUT} value={o.deliveryAddress} onChange={(ev) => setOther(i, { deliveryAddress: ev.target.value })} />
+                      <ErrLine name="deliveryAddress" />
+                    </div>
+                    <div>
+                      <label htmlFor={`${uid}-${k("deliveryArea")}`} className={LABEL}>Delivery area</label>
+                      <select {...fld("deliveryArea")} className={INPUT} value={o.deliveryArea} onChange={(ev) => setOther(i, { deliveryArea: ev.target.value as DeliveryArea | "" })}>
+                        <option value="">Choose an area</option>
+                        {AREAS.map((a) => (
+                          <option key={a.value} value={a.value}>{a.label}</option>
+                        ))}
+                      </select>
+                      <ErrLine name="deliveryArea" />
+                    </div>
+                    {o.deliveryArea === "outside-lagos" && (
+                      <div>
+                        <label htmlFor={`${uid}-${k("state")}`} className={LABEL}>State</label>
+                        <select {...fld("state")} className={INPUT} value={o.state} onChange={(ev) => setOther(i, { state: ev.target.value })}>
+                          <option value="">Choose a state</option>
+                          {OUTSIDE_LAGOS_STATES.map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                        <ErrLine name="state" />
+                      </div>
+                    )}
+                    {o.deliveryArea === "abroad" && (
+                      <div>
+                        <label htmlFor={`${uid}-${k("country")}`} className={LABEL}>Country</label>
+                        <input {...fld("country")} type="text" maxLength={60} className={INPUT} value={o.country} onChange={(ev) => setOther(i, { country: ev.target.value })} />
+                        <ErrLine name="country" />
+                      </div>
+                    )}
+                    <div>
+                      <label htmlFor={`${uid}-${k("preferredDeliveryDate")}`} className={LABEL}>Preferred delivery date</label>
+                      <input {...fld("preferredDeliveryDate")} type="date" min={today} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
+                      <ErrLine name="preferredDeliveryDate" />
+                    </div>
+                    {warn && <p role="status" className={warn.tone === "warn" ? "rounded-xl border-[1.5px] border-amber-400 bg-amber-50 px-4 py-3 font-medium text-amber-950" : "rounded-xl bg-tile px-4 py-3 text-ink"}>{warn.text}</p>}
+                  </fieldset>
+                );
+              })}
+          </fieldset>
+        )}
+
         {/* Card */}
         <fieldset className="space-y-5">
           <legend className="mb-4 text-xl font-extrabold tracking-tight">The card</legend>
@@ -474,7 +610,22 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
           )}
           <div aria-live="polite">
             {pricing && tier ? (
-              <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} bulkMinBoxes={prices.bulkMinBoxes} boxPrice={tier.boxPrice} />
+              <>
+                <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} bulkMinBoxes={prices.bulkMinBoxes} boxPrice={tier.boxPrice} />
+                {split && !pricing.corporate && (
+                  <ul className="mt-3 space-y-1 text-sm">
+                    {pricing.deliveryFees.map((fee, i) => {
+                      const area = i === 0 ? values.deliveryArea : otherList[i - 1]?.deliveryArea;
+                      return (
+                        <li key={i} className="flex justify-between gap-3">
+                          <span>Address {i + 1}: {boxesAt(i + 1)} {boxesAt(i + 1) === 1 ? "box" : "boxes"}, {area ? AREAS.find((a) => a.value === area)?.label : "area not chosen"}</span>
+                          <span className="font-bold">{!area ? "" : fee === null ? "To be confirmed" : fee === 0 ? "Free" : naira(fee)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </>
             ) : !tier ? (
               <p className="text-muted">Choose a gift tier to see the price.</p>
             ) : (

@@ -8,7 +8,7 @@ import { bulkUnitPrice, DEFAULT_GIFT_PRICES, GIFT, giftOpenAt, NIGERIAN_STATES, 
 describe("calculateOrder: The ₦59K Gift", () => {
   it("1 box in Lagos: 59,000, free delivery", () => {
     const r = calculateOrder({ quantity: 1, deliveryArea: "lagos", tier: "59k" });
-    assert.deepEqual(r, { unitPrice: 59_000, boxSubtotal: 59_000, deliveryFee: 0, total: 59_000, quoteNeeded: false, corporate: false, bulkApplied: false });
+    assert.deepEqual(r, { unitPrice: 59_000, boxSubtotal: 59_000, deliveryFee: 0, total: 59_000, quoteNeeded: false, corporate: false, bulkApplied: false, deliveryFees: [0] });
   });
 
   it("2 boxes outside Lagos: 118,000 + 10,000 = 128,000", () => {
@@ -28,7 +28,7 @@ describe("calculateOrder: The ₦59K Gift", () => {
 
   it("10 boxes in Lagos: 53,100 each, 531,000, corporate, quote needed, no fee or total", () => {
     const r = calculateOrder({ quantity: 10, deliveryArea: "lagos", tier: "59k" });
-    assert.deepEqual(r, { unitPrice: 53_100, boxSubtotal: 531_000, deliveryFee: null, total: null, quoteNeeded: true, corporate: true, bulkApplied: true });
+    assert.deepEqual(r, { unitPrice: 53_100, boxSubtotal: 531_000, deliveryFee: null, total: null, quoteNeeded: true, corporate: true, bulkApplied: true, deliveryFees: [null] });
   });
 
   it("10 boxes outside Lagos: quote needed, the 10,000 fee is not added", () => {
@@ -63,7 +63,7 @@ describe("calculateOrder: The Signature Gift", () => {
   });
 
   it("1 box in Lagos: 99,000, free delivery", () => {
-    assert.deepEqual(sig(1, "lagos"), { unitPrice: 99_000, boxSubtotal: 99_000, deliveryFee: 0, total: 99_000, quoteNeeded: false, corporate: false, bulkApplied: false });
+    assert.deepEqual(sig(1, "lagos"), { unitPrice: 99_000, boxSubtotal: 99_000, deliveryFee: 0, total: 99_000, quoteNeeded: false, corporate: false, bulkApplied: false, deliveryFees: [0] });
   });
 
   it("3 boxes outside Lagos: 297,000 + 10,000 flat = 307,000 (the same fee as The ₦59K Gift)", () => {
@@ -82,7 +82,7 @@ describe("calculateOrder: The Signature Gift", () => {
 
   it("10 boxes: 89,100 each = 891,000, corporate, delivery quoted (no fee, no total) in Lagos and outside", () => {
     for (const area of ["lagos", "outside-lagos"] as const) {
-      assert.deepEqual(sig(10, area), { unitPrice: 89_100, boxSubtotal: 891_000, deliveryFee: null, total: null, quoteNeeded: true, corporate: true, bulkApplied: true });
+      assert.deepEqual(sig(10, area), { unitPrice: 89_100, boxSubtotal: 891_000, deliveryFee: null, total: null, quoteNeeded: true, corporate: true, bulkApplied: true, deliveryFees: [null] });
     }
   });
 

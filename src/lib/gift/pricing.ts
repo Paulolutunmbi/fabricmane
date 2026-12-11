@@ -17,6 +17,8 @@ export interface OrderPricing {
   /** 10 or more boxes. */
   corporate: boolean;
   bulkApplied: boolean;
+  /** The fee of each delivery address, in order (0 Lagos, the flat fee outside Lagos, null abroad or quoted). */
+  deliveryFees: (number | null)[];
 }
 
 /**
@@ -24,17 +26,21 @@ export interface OrderPricing {
  * owner's current delivery fee and bulk discount (admin "Gift prices"), the same for both tiers.
  */
 export function calculateOrder(
-  { quantity, deliveryArea, tier }: { quantity: number; deliveryArea: DeliveryArea; tier: GiftTierId },
+  { quantity, deliveryArea, tier, deliveries }: { quantity: number; deliveryArea: DeliveryArea; tier: GiftTierId; deliveries?: { area: DeliveryArea }[] },
   prices: GiftPrices = DEFAULT_GIFT_PRICES,
 ): OrderPricing {
   const settings = { ...prices, boxPrice: GIFT.tiers[tier].boxPrice };
   const corporate = quantity >= settings.bulkMinBoxes;
   const unitPrice = corporate ? bulkUnitPrice(settings) : settings.boxPrice;
   const boxSubtotal = unitPrice * quantity;
-  const quoteNeeded = corporate || deliveryArea === "abroad";
-  const deliveryFee = quoteNeeded ? null : deliveryArea === "lagos" ? 0 : settings.outsideLagosFee;
+  // One entry per delivery address. A bulk order is one address, quoted by hand. Lagos is free, each address outside
+  // Lagos adds the flat fee, and any address abroad makes the whole delivery fee "to be confirmed".
+  const areas = corporate || !deliveries?.length ? [deliveryArea] : deliveries.map((d) => d.area);
+  const deliveryFees = areas.map((a) => (corporate || a === "abroad" ? null : a === "lagos" ? 0 : settings.outsideLagosFee));
+  const quoteNeeded = corporate || deliveryFees.some((x) => x === null);
+  const deliveryFee = quoteNeeded ? null : deliveryFees.reduce<number>((sum, x) => sum + (x ?? 0), 0);
   const total = deliveryFee === null ? null : boxSubtotal + deliveryFee;
-  return { unitPrice, boxSubtotal, deliveryFee, total, quoteNeeded, corporate, bulkApplied: corporate };
+  return { unitPrice, boxSubtotal, deliveryFee, total, quoteNeeded, corporate, bulkApplied: corporate, deliveryFees };
 }
 
 /** "₦59,000". Written by hand (not toLocaleString) so the server and every browser print exactly the same text. */

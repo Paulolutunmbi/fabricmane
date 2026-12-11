@@ -73,6 +73,29 @@ const personName = (what: string) =>
 export const DELIVERY_AREAS = ["lagos", "outside-lagos", "abroad"] as const satisfies readonly DeliveryArea[];
 
 /** Fields of the order form, as typed by the buyer (before the conditional checks). */
+const addressText = z
+  .string({ error: "Enter the full delivery address." })
+  .transform((v) => v.replace(/\s*\r?\n\s*/g, ", ").replace(CONTROL_ALL, "").replace(/\s+/g, " ").trim())
+  .pipe(
+    z
+      .string()
+      .min(10, "Enter the full delivery address (at least 10 characters).")
+      .max(300, "The address can be at most 300 characters."),
+  );
+
+const dateText = z.string({ error: "Choose a preferred delivery date." }).transform((v) => v.trim());
+
+/** One extra delivery address (addresses 2, 3, ... of an order whose boxes go to different places). */
+const otherAddress = z.object({
+  recipientName: personName("recipient's full name"),
+  recipientPhone: phone,
+  deliveryAddress: addressText,
+  deliveryArea: z.enum(DELIVERY_AREAS, { error: "Choose Lagos, Outside Lagos or Abroad." }),
+  state: z.string().optional().default("").transform(cleanLine),
+  country: z.string().optional().default("").transform(cleanLine),
+  preferredDeliveryDate: dateText,
+});
+
 const fields = z.object({
   buyerName: personName("buyer's full name"),
   buyerPhone: phone,
@@ -90,19 +113,15 @@ const fields = z.object({
     .max(GIFT.maxBoxes, `You can order at most ${GIFT.maxBoxes} boxes.`),
   recipientName: personName("recipient's full name"),
   recipientPhone: phone,
-  deliveryAddress: z
-    .string({ error: "Enter the full delivery address." })
-    .transform((v) => v.replace(/\s*\r?\n\s*/g, ", ").replace(CONTROL_ALL, "").replace(/\s+/g, " ").trim())
-    .pipe(
-      z
-        .string()
-        .min(10, "Enter the full delivery address (at least 10 characters).")
-        .max(300, "The address can be at most 300 characters."),
-    ),
+  deliveryAddress: addressText,
   deliveryArea: z.enum(DELIVERY_AREAS, { error: "Choose Lagos, Outside Lagos or Abroad." }),
   state: z.string().optional().default("").transform(cleanLine),
   country: z.string().optional().default("").transform(cleanLine),
   preferredDeliveryDate: z.string({ error: "Choose a preferred delivery date." }).transform((v) => v.trim()),
+  /** Several boxes, several addresses: addresses 2..n (address 1 is the fields above). */
+  otherAddresses: z.array(otherAddress).max(GIFT.maxBoxes).optional().default([]),
+  /** For each box (in order), the 1-based number of the address it goes to. Missing = all boxes to address 1. */
+  boxAddress: z.array(z.coerce.number().int()).max(GIFT.maxBoxes).optional(),
   cardMessage: z
     .string()
     .optional()
@@ -142,31 +161,75 @@ export function orderSchema(now: Date = new Date()) {
         ctx.addIssue({ code: "custom", path: ["giftOption"], message: "Choose one of the gifts." });
       }
     }
-    const state = String(o.state ?? "");
-    const country = String(o.country ?? "");
-    if (o.deliveryArea === "outside-lagos" && !OUTSIDE_LAGOS_STATES.includes(state)) {
-      ctx.addIssue({ code: "custom", path: ["state"], message: "Choose the state for delivery." });
-    }
-    if (o.deliveryArea === "abroad" && (country.length < 2 || country.length > 60)) {
-      ctx.addIssue({ code: "custom", path: ["country"], message: "Enter the country for delivery." });
-    }
-    const date = String(o.preferredDeliveryDate ?? "");
-    if (!isIsoDate(date)) {
-      ctx.addIssue({ code: "custom", path: ["preferredDeliveryDate"], message: "Choose a preferred delivery date." });
-    } else if (date < lagosToday(now)) {
-      ctx.addIssue({ code: "custom", path: ["preferredDeliveryDate"], message: "Choose a date from today onwards." });
-    } else if (date > GIFT.latestDeliveryDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["preferredDeliveryDate"],
-        message: `Choose a date on or before ${formatDay(GIFT.latestDeliveryDate, true)}.`,
-      });
-    }
+    checkAddress(o, ctx, [], now);
+    (o.otherAddresses ?? []).forEach((a, i) => checkAddress(a, ctx, ["otherAddresses", i], now));
+    checkAssignment(o, ctx);
   }, { when: () => true }).transform((o) => ({
     ...o,
-    state: o.deliveryArea === "lagos" ? "Lagos" : o.deliveryArea === "abroad" ? o.country : o.state,
-    country: o.deliveryArea === "abroad" ? o.country : "",
+    ...place(o),
+    otherAddresses: o.otherAddresses.map((a) => ({ ...a, ...place(a) })),
+    boxAddress: boxAddressOf(o),
   }));
+}
+
+type AddressLike = { deliveryArea: DeliveryArea; state?: string; country?: string; preferredDeliveryDate?: string };
+type Ctx = { addIssue: (i: { code: "custom"; path: (string | number)[]; message: string }) => void };
+
+/** "State" as stored: the state, "Lagos", or the country abroad. */
+function place(a: { deliveryArea: DeliveryArea; state?: string; country?: string }) {
+  return {
+    state: a.deliveryArea === "lagos" ? "Lagos" : a.deliveryArea === "abroad" ? (a.country ?? "") : (a.state ?? ""),
+    country: a.deliveryArea === "abroad" ? (a.country ?? "") : "",
+  };
+}
+
+function checkAddress(o: AddressLike, ctx: Ctx, prefix: (string | number)[], now: Date) {
+  const add = (field: string, message: string) => ctx.addIssue({ code: "custom", path: [...prefix, field], message });
+  const state = String(o.state ?? "");
+  const country = String(o.country ?? "");
+  if (o.deliveryArea === "outside-lagos" && !OUTSIDE_LAGOS_STATES.includes(state)) add("state", "Choose the state for delivery.");
+  if (o.deliveryArea === "abroad" && (country.length < 2 || country.length > 60)) add("country", "Enter the country for delivery.");
+  const date = String(o.preferredDeliveryDate ?? "");
+  if (!isIsoDate(date)) add("preferredDeliveryDate", "Choose a preferred delivery date.");
+  else if (date < lagosToday(now)) add("preferredDeliveryDate", "Choose a date from today onwards.");
+  else if (date > GIFT.latestDeliveryDate) add("preferredDeliveryDate", `Choose a date on or before ${formatDay(GIFT.latestDeliveryDate, true)}.`);
+}
+
+/**
+ * The box-to-address rules: every box maps to exactly one address, addresses are numbered 1..n in order of first
+ * use, no address is empty, there are never more addresses than boxes, and a bulk order (10+ boxes, quoted by hand)
+ * has one address. Without `boxAddress`, all boxes go to address 1 and no other address may be sent.
+ */
+export function assignmentError(quantity: number, bulkMin: number, boxAddress: number[] | undefined, extra: number): string | null {
+  const n = extra + 1;
+  if (!boxAddress) return extra === 0 ? null : "Say which address each box goes to.";
+  if (boxAddress.length !== quantity) return "Say which address each box goes to.";
+  if (n > quantity) return "There cannot be more addresses than boxes.";
+  if (quantity >= bulkMin && n > 1) return `Orders of ${bulkMin} or more boxes go to one address. We will arrange the rest with you on WhatsApp.`;
+  const used = new Set<number>();
+  for (const a of boxAddress) {
+    if (!Number.isInteger(a) || a < 1 || a > n) return "Every box must go to one of your addresses.";
+    used.add(a);
+  }
+  if (used.size !== n) return "Every address needs at least one box.";
+  let seen = 0;
+  for (const a of boxAddress) {
+    if (a > seen + 1) return "Please number the addresses in the order the boxes use them.";
+    seen = Math.max(seen, a);
+  }
+  return null;
+}
+
+function checkAssignment(o: { quantity?: number; boxAddress?: number[]; otherAddresses?: unknown[] }, ctx: Ctx) {
+  const q = Number(o.quantity);
+  if (!Number.isInteger(q)) return;
+  const err = assignmentError(q, GIFT.bulkMinBoxes, o.boxAddress, (o.otherAddresses ?? []).length);
+  if (err) ctx.addIssue({ code: "custom", path: ["boxAddress"], message: err });
+}
+
+/** The assignment with the default filled in (all boxes to address 1). */
+function boxAddressOf(o: { quantity: number; boxAddress?: number[] }): number[] {
+  return o.boxAddress ?? Array.from({ length: o.quantity }, () => 1);
 }
 
 export type OrderData = z.output<ReturnType<typeof orderSchema>>;
@@ -176,7 +239,7 @@ export type OrderField = keyof OrderFormInput;
 export function fieldErrors(error: z.ZodError): Partial<Record<OrderField | "form", string>> {
   const out: Partial<Record<string, string>> = {};
   for (const issue of error.issues) {
-    const key = typeof issue.path[0] === "string" ? issue.path[0] : "form";
+    const key = issue.path[0] === "otherAddresses" ? issue.path.join(".") : typeof issue.path[0] === "string" ? issue.path[0] : "form";
     out[key] ??= issue.message;
   }
   return out as Partial<Record<OrderField | "form", string>>;

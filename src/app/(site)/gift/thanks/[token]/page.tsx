@@ -9,7 +9,8 @@ import { attempt } from "@/lib/attempt";
 import { confirmationWhatsApp } from "@/lib/gift/messages";
 import { getConfirmation } from "@/lib/gift/orders";
 import { getGiftPrices } from "@/lib/gift/prices";
-import { GIFT } from "@/lib/gift/settings";
+import { naira } from "@/lib/gift/pricing";
+import { AREA_LABELS, GIFT } from "@/lib/gift/settings";
 
 /**
  * Gift order confirmation: /gift/thanks/<token>. The token is 24 random bytes, never the (guessable) order reference.
@@ -57,6 +58,18 @@ async function Confirmation({ params }: Props) {
           {tier.name}: {order.giftOption}
         </h2>
         <OrderSummary quantity={order.quantity} pricing={{ ...order, bulkApplied: order.corporate }} variant="confirmation" bulkMinBoxes={bulkMinBoxes} boxPrice={tier.boxPrice} />
+        {order.deliveries.length > 1 && (
+          <ul className="mt-4 space-y-1 text-sm">
+            {order.deliveries.map((d) => (
+              <li key={d.number} className="flex justify-between gap-3">
+                <span>
+                  Address {d.number}: {d.boxes} {d.boxes === 1 ? "box" : "boxes"}, {AREA_LABELS[d.area]}
+                </span>
+                <span className="font-bold">{d.fee === null ? "To be confirmed" : d.fee === 0 ? "Free" : naira(d.fee)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="bank-heading" className="mt-8 rounded-[14px] bg-tile px-4 py-5 sm:px-6">

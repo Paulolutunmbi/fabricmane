@@ -6,7 +6,7 @@
  */
 import "./lib/config";
 import { GIFT } from "../src/lib/gift/settings";
-import { columnLetter, missingHeaders, readHeaders, readPaidBoxes, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
+import { columnLetter, deliveriesTarget, missingDeliveryHeaders, missingHeaders, readHeaders, readPaidBoxes, readSpreadsheetInfo, sheetTarget } from "../src/lib/gift/sheets";
 
 const TOTAL = Object.keys(GIFT.sheetColumns).length;
 const { ref: REF, giftTier: TIER } = GIFT.sheetColumns;
@@ -36,6 +36,16 @@ async function main() {
       // Not an error (columns are found by name), only a note that the layout differs from the template.
       console.log(`  Note: "${TIER}" is in column ${columnLetter(tier)}, not right after "${REF}" (${columnLetter(ref)}).`);
     }
+    if (missing.length) ok = false;
+  }
+  for (const t of [deliveriesTarget()!, deliveriesTarget(true)!]) {
+    if (!info.tabs.includes(t.tab)) {
+      console.log(`Tab "${t.tab}": MISSING (create it with: npx tsx scripts/gift-add-deliveries-tabs.ts --yes)`);
+      ok = false;
+      continue;
+    }
+    const missing = missingDeliveryHeaders(await readHeaders(t));
+    console.log(`Tab "${t.tab}": ${missing.length ? `missing headers: ${missing.join(", ")}` : `all ${Object.keys(GIFT.deliveryColumns).length} headers found`}`);
     if (missing.length) ok = false;
   }
   if (!ok) {

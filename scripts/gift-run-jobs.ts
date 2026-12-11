@@ -13,7 +13,8 @@ runJobs(liveDeps(), { dryRun })
   .then((s) => {
     console.log(dryRun ? "DRY RUN (nothing changed):" : "Done:");
     for (const a of s.actions) console.log(`  ${a}`);
-    const { actions: _a, ...counts } = s;
+    const counts: Partial<typeof s> = { ...s };
+    delete counts.actions;
     console.log(JSON.stringify(counts));
   })
   .catch((e) => { console.error(e instanceof Error ? e.message : e); process.exitCode = 1; })

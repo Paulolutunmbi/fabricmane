@@ -4,7 +4,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { connectDb } from "../db";
-import { GiftOrder, giftTestMode, nextGiftRef, type IGiftOrder } from "./GiftOrder";
+import { deliveriesOf, GiftOrder, giftTestMode, nextGiftRef, type IDelivery, type IGiftOrder } from "./GiftOrder";
 import { calculateOrder } from "./pricing";
 import { getGiftPrices } from "./prices";
 import { GIFT, type GiftTierId } from "./settings";
@@ -40,7 +40,14 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
   const existing = await findBySubmission(meta.submissionId);
   if (existing) return existing;
 
-  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea, tier: data.giftTier }, await getGiftPrices());
+  const addresses = [data, ...data.otherAddresses];
+  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea, tier: data.giftTier, deliveries: addresses.map((a) => ({ area: a.deliveryArea })) }, await getGiftPrices());
+  const deliveries: IDelivery[] = addresses.map((a, i) => ({
+    number: i + 1,
+    boxes: data.boxAddress.filter((n) => n === i + 1).length,
+    recipientName: a.recipientName, recipientPhone: a.recipientPhone, deliveryAddress: a.deliveryAddress, deliveryArea: a.deliveryArea,
+    state: a.state, preferredDeliveryDate: a.preferredDeliveryDate, deliveryFee: pricing.deliveryFees[i] ?? null, cardMessage: data.cardMessage,
+  }));
   const test = giftTestMode();
   const ref = await nextGiftRef(test);
   const token = randomBytes(24).toString("base64url");
@@ -75,6 +82,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     sheetSyncedAt: null,
     sheetError: null,
     sheetClaimedAt: null,
+    deliveries,
     receivedEmailSentAt: null,
     confirmationEmailSentAt: null,
     reminderSentAt: null,
@@ -108,13 +116,15 @@ export interface ConfirmationData {
   total: number | null;
   quoteNeeded: boolean;
   corporate: boolean;
+  /** Per delivery address: boxes, area and fee (no names, addresses or phones). Only shown when there are several. */
+  deliveries: { number: number; boxes: number; area: IGiftOrder["deliveryArea"]; fee: number | null }[];
 }
 
 export async function getConfirmation(token: string): Promise<ConfirmationData | null> {
   if (!TOKEN_PATTERN.test(token)) return null;
   await connectDb();
   const d = await GiftOrder.findOne({ token })
-    .select({ ref: 1, giftTier: 1, giftOption: 1, quantity: 1, unitPrice: 1, boxSubtotal: 1, deliveryArea: 1, state: 1, deliveryFee: 1, total: 1, quoteNeeded: 1, corporate: 1 })
+    .select({ ref: 1, giftTier: 1, giftOption: 1, quantity: 1, unitPrice: 1, boxSubtotal: 1, deliveryArea: 1, state: 1, deliveryFee: 1, total: 1, quoteNeeded: 1, corporate: 1, deliveries: 1, recipientName: 1, recipientPhone: 1, deliveryAddress: 1, preferredDeliveryDate: 1, cardMessage: 1 })
     .lean();
   if (!d) return null;
   return {
@@ -130,5 +140,6 @@ export async function getConfirmation(token: string): Promise<ConfirmationData |
     total: d.total ?? null,
     quoteNeeded: d.quoteNeeded,
     corporate: d.corporate,
+    deliveries: deliveriesOf(d).map((x) => ({ number: x.number, boxes: x.boxes, area: x.deliveryArea, fee: x.deliveryFee ?? null })),
   };
 }

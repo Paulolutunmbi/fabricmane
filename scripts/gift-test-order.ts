@@ -23,11 +23,18 @@ async function main() {
   const tier = arg("tier", "signature") as "59k" | "signature";
   const area = arg("area", "outside-lagos");
   const option = TIER_LIST.find((t) => t.id === tier)!.options[0].name;
+  // --addrs lagos,outside-lagos : one box per address (quantity is raised to the number of addresses)
+  const addrs = arg("addrs", "").split(",").filter(Boolean);
+  const more = addrs.slice(1).map((a) => ({
+    recipientName: "Second Recipient", recipientPhone: "08011112222", deliveryAddress: "5 Another Road, Somewhere", deliveryArea: a,
+    state: a === "lagos" ? "Lagos" : "FCT (Abuja)", country: a === "abroad" ? "Ghana" : "", preferredDeliveryDate: "2026-12-30",
+  }));
   const parsed = orderSchema().parse({
+    otherAddresses: more, boxAddress: addrs.length > 1 ? Array.from({ length: Math.max(Number(arg("qty", "2")), addrs.length) }, (_, i) => Math.min(i + 1, addrs.length)) : undefined,
     buyerName: "Test Buyer", buyerPhone: "08012345678", buyerEmail: process.env.GIFT_TEST_EMAIL_TO || "test@example.com",
-    giftTier: tier, giftOption: option, quantity: Number(arg("qty", "2")),
+    giftTier: tier, giftOption: option, quantity: Math.max(Number(arg("qty", "2")), addrs.length),
     recipientName: "Test Recipient", recipientPhone: "08098765432", deliveryAddress: "12 Example Street, Ibadan",
-    deliveryArea: area, state: area === "lagos" ? "Lagos" : "Oyo", preferredDeliveryDate: "2026-12-30", cardMessage: "Test card",
+    deliveryArea: addrs[0] ?? area, state: (addrs[0] ?? area) === "lagos" ? "Lagos" : "Oyo", preferredDeliveryDate: "2026-12-30", cardMessage: "Test card",
   });
   await connectDb();
   const saved = await saveGiftOrder(parsed, { submissionId: randomUUID(), ipHash: "test" });
