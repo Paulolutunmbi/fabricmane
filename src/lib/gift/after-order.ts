@@ -5,6 +5,7 @@
  */
 import { connectDb } from "../db";
 import { GiftOrder } from "./GiftOrder";
+import { sendOrderEmail } from "./customer-emails";
 import { notifyNewOrder } from "./notify";
 import type { SavedOrder } from "./orders";
 import { syncOrderToSheet, syncUnsentOrders } from "./sheets";
@@ -21,6 +22,7 @@ async function emailStep(order: SavedOrder): Promise<void> {
   await connectDb();
   const doc = await GiftOrder.findById(order.id).lean();
   if (doc) await notifyNewOrder(doc);
+  await sendOrderEmail(order.id, "received"); // the customer's "order received" email (never throws)
 }
 
 export async function afterOrder(order: SavedOrder): Promise<void> {

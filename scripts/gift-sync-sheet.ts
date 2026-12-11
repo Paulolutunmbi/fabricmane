@@ -1,7 +1,7 @@
 /**
  * Sends every real gift order that is not in the Google Sheet yet (no sheetSyncedAt), oldest first, and prints how many.
  *   npx tsx scripts/gift-sync-sheet.ts
- * Checks first that the tab has all 24 headers (including "Gift tier"): if one is missing nothing is sent, because every
+ * Checks first that the tab has all 26 headers (including "Gift tier", "Confirmation email sent" and "Reminder sent"): if one is missing nothing is sent, because every
  * row would fail. Uses GIFT_SHEET_ID / GIFT_SHEET_TAB from .env.local; in test mode (GIFT_TEST_MODE=1) it sends test orders to GIFT_SHEET_TAB_TEST instead. Each order is sent once: re-running it never duplicates a row it already sent.
  */
 import "./lib/config";

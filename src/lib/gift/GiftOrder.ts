@@ -41,6 +41,12 @@ export interface IGiftOrder {
   sheetError: string | null;
   /** Set while one request is sending this order to the Sheet (stops two requests sending it twice). */
   sheetClaimedAt: Date | null;
+  /** Customer emails: when each was sent (set atomically BEFORE sending, cleared if sending fails). */
+  receivedEmailSentAt: Date | null;
+  confirmationEmailSentAt: Date | null;
+  reminderSentAt: Date | null;
+  /** The last email error (empty when the last attempt worked). */
+  emailError: string | null;
   /** HMAC of the buyer's IP with a server secret (never the raw IP). */
   ipHash: string;
   createdAt: Date;
@@ -79,6 +85,10 @@ const GiftOrderSchema = new Schema<IGiftOrder>(
     sheetSyncedAt: { type: Date, default: null },
     sheetError: { type: String, default: null },
     sheetClaimedAt: { type: Date, default: null },
+    receivedEmailSentAt: { type: Date, default: null },
+    confirmationEmailSentAt: { type: Date, default: null },
+    reminderSentAt: { type: Date, default: null },
+    emailError: { type: String, default: null },
     ipHash: { type: String, default: "" },
   },
   { timestamps: true },

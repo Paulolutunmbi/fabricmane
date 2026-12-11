@@ -141,7 +141,7 @@ export const GIFT = {
   fulfilmentStatus: { new: "New" },
 
   /**
-   * Row-1 header names in the Google Sheet (24). Columns are found by these names, never by position. Listed in the
+   * Row-1 header names in the Google Sheet (26). Columns are found by these names, never by position. Listed in the
    * template's order: "Gift tier" sits right after "Order ref" (added by scripts/gift-add-tier-column.ts).
    */
   sheetColumns: {
@@ -169,6 +169,9 @@ export const GIFT = {
     paymentStatus: "Payment status",
     fulfilmentStatus: "Fulfilment status",
     notes: "Notes",
+    /** Appended at the END of the headers (no formula shifts). Stamped by the website with the send time (Lagos). */
+    confirmationEmailSent: "Confirmation email sent",
+    reminderSent: "Reminder sent",
   },
   /** Shown in the Sheet for a quote order's Delivery fee and Total. */
   toBeConfirmed: "To be confirmed",

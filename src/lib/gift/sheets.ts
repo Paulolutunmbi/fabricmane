@@ -126,6 +126,7 @@ type SheetOrder = Pick<
   | "ref" | "giftTier" | "createdAt" | "buyerName" | "buyerPhone" | "buyerEmail" | "giftOption" | "quantity" | "unitPrice" | "boxSubtotal"
   | "deliveryArea" | "state" | "deliveryFee" | "total" | "corporate" | "recipientName" | "recipientPhone" | "deliveryAddress"
   | "preferredDeliveryDate" | "cardMessage" | "ambassadorCode" | "paymentStatus" | "fulfilmentStatus" | "notes"
+  | "confirmationEmailSentAt" | "reminderSentAt"
 >;
 
 /** The values of one order by column key (numbers stay numbers; a quote order's fee and total say "To be confirmed"). */
@@ -155,6 +156,8 @@ export function sheetValues(o: SheetOrder): Record<SheetColumnKey, string | numb
     paymentStatus: o.paymentStatus,
     fulfilmentStatus: o.fulfilmentStatus,
     notes: o.notes,
+    confirmationEmailSent: o.confirmationEmailSentAt ? lagosDateTime(o.confirmationEmailSentAt) : "",
+    reminderSent: o.reminderSentAt ? lagosDateTime(o.reminderSentAt) : "",
   };
 }
 

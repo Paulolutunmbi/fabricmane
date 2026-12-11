@@ -1,6 +1,6 @@
 /**
  * Read-only check of the gift orders Sheet: confirms the service account can open it, lists its tabs, and lists
- * any missing column headers in the orders tab (and in the "Test orders" tab when there is one): all 24, including
+ * any missing column headers in the orders tab (and in the "Test orders" tab when there is one): all 26, including
  * "Gift tier", which should sit right after "Order ref". Also prints the "boxes left" number (both tiers together).
  *   npx tsx scripts/gift-sheet-check.ts
  */

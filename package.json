@@ -28,6 +28,7 @@
     "jose": "^6.2.13",
     "mongoose": "^9.11.2",
     "next": "16.4.6",
+    "nodemailer": "^10.6.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sharp": "^0.35.6",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

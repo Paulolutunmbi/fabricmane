@@ -8,6 +8,8 @@ const HEADERS = Object.values(GIFT.sheetColumns);
 
 const order = {
   ref: "TEST-0001",
+  confirmationEmailSentAt: null as Date | null,
+  reminderSentAt: null as Date | null,
   giftTier: "59k" as "59k" | "signature",
   createdAt: new Date("2026-12-10T13:32:00Z"),
   buyerName: "Ada Obi",
@@ -38,7 +40,7 @@ describe("Sheet rows", () => {
     const shuffled = ["Extra", ...[...HEADERS].reverse()];
     const row = buildRow(sheetValues(order), shuffled, "Orders");
     const at = (h: string) => row[shuffled.indexOf(h)];
-    assert.equal(row.length, 25);
+    assert.equal(row.length, 27);
     assert.equal(at("Extra"), "");
     assert.equal(at("Order ref"), "TEST-0001");
     assert.equal(at("Gift tier"), "The ₦59K Gift");
@@ -64,7 +66,7 @@ describe("Sheet rows", () => {
     assert.deepEqual(row.slice(0, 2), ["TEST-0001", "The Signature Gift"]);
     assert.equal(row[HEADERS.indexOf("Gift option")], "Signature 2");
     assert.equal(row[HEADERS.indexOf("Unit price")], 99_000);
-    assert.equal(row.length, 24);
+    assert.equal(row.length, 26);
   });
 
   it("an order saved before the tiers (no giftTier) is written as The ₦59K Gift", () => {
@@ -78,8 +80,8 @@ describe("Sheet rows", () => {
     assert.throws(() => buildRow(sheetValues(order), old, "Orders"), /Missing column header in tab "Orders": Gift tier/);
   });
 
-  it("24 headers in the template order, column letters", () => {
-    assert.equal(HEADERS.length, 24);
+  it("26 headers in the template order, column letters", () => {
+    assert.equal(HEADERS.length, 26);
     assert.deepEqual(HEADERS.slice(0, 3), ["Order ref", "Gift tier", "Date and time"]);
     assert.equal(HEADERS.indexOf("Quantity"), 7); // column H (was G)
     assert.equal(HEADERS.indexOf("Payment status"), 21); // column V (was U)
