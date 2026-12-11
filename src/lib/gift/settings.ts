@@ -26,7 +26,6 @@ import { SIGNATURE_OPTIONS } from "./signature-options";
 
 export type DeliveryArea = "lagos" | "outside-lagos" | "abroad";
 
-export const GIFT_OPTION_NAMES = ["The Matriarch", "The Celebrant", "The Grace", "The New Dawn"] as const;
 /** A fabric option's name, from either tier (The ₦59K Gift below, The Signature Gift in signature-options.ts). */
 export type GiftOptionName = string;
 
@@ -118,8 +117,6 @@ export const GIFT = {
   endsAt: "2026-12-24T23:59:59+01:00",
 
   tiers: TIERS,
-  /** The ₦59K Gift's box price (the same number as tiers["59k"].boxPrice). */
-  boxPrice: TIERS["59k"].boxPrice,
   bulkMinBoxes: 10,
   bulkDiscountPercent: 10,
   /** Boxes in the whole campaign, shared by both tiers (owner to confirm whether each tier gets its own limit). */
@@ -134,8 +131,6 @@ export const GIFT = {
   /** Campaign WhatsApp, digits only (no plus sign) for wa.me links. Not the business number in WHATSAPP_NUMBER. */
   whatsappNumber: "2348130473996",
   bank: { bankName: "Polaris Bank", accountName: "Trisync Limited", accountNumber: "4010006505" },
-
-  options: OPTIONS,
 
   paymentStatus: { awaitingPayment: "Awaiting payment", awaitingQuote: "Awaiting delivery quote", paid: "Paid" },
   fulfilmentStatus: { new: "New" },
@@ -188,8 +183,6 @@ export const DEFAULT_GIFT_PRICES: GiftPrices = {
   bulkDiscountPercent: GIFT.bulkDiscountPercent,
 };
 
-/** The full pricing input for calculateOrder: the fixed box price plus the owner's current prices. */
-export const pricingWith = (prices: GiftPrices) => ({ boxPrice: GIFT.boxPrice, ...prices });
 export type SheetColumnKey = keyof GiftSettings["sheetColumns"];
 
 /** Labels for the delivery area, as shown on the site and written in the Sheet "Delivery area" column. */
@@ -206,9 +199,19 @@ export const NIGERIAN_STATES = [
 /** States for "Outside Lagos" (Lagos excluded): 35 states plus FCT. */
 export const OUTSIDE_LAGOS_STATES: string[] = NIGERIAN_STATES.filter((s) => s !== "Lagos");
 
-/** Bulk price per box, e.g. 59,000 with 10% off = 53,100. */
-export function bulkUnitPrice(settings: Pick<GiftSettings, "boxPrice" | "bulkDiscountPercent"> = GIFT): number {
-  return Math.round((settings.boxPrice * (100 - settings.bulkDiscountPercent)) / 100);
+/** Bulk price per box, e.g. 59,000 with 10% off = 53,100; 99,000 with 10% off = 89,100. */
+export function bulkUnitPrice({ boxPrice, bulkDiscountPercent }: { boxPrice: number; bulkDiscountPercent: number }): number {
+  return Math.round((boxPrice * (100 - bulkDiscountPercent)) / 100);
+}
+
+/** True for a known tier id ("59k" or "signature"). */
+export function isGiftTierId(value: unknown): value is GiftTierId {
+  return typeof value === "string" && (GIFT_TIER_IDS as readonly string[]).includes(value);
+}
+
+/** True when `optionName` is EXACTLY the name of one of this tier's fabric options. */
+export function tierHasOption(tier: GiftTierId, optionName: string): boolean {
+  return TIERS[tier].options.some((o) => o.name === optionName);
 }
 
 /** True while the campaign is switched on and its end date has not passed. */

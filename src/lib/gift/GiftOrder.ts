@@ -1,9 +1,9 @@
 import mongoose, { Schema, type Model } from "mongoose";
 import { Counter } from "../Counter";
-import type { DeliveryArea, GiftOptionName } from "./settings";
+import type { DeliveryArea, GiftOptionName, GiftTierId } from "./settings";
 
 /**
- * One "₦59K Gift" order. MongoDB is the source of truth: every order is saved here first; the Google Sheet row and
+ * One gift order (The ₦59K Gift or The Signature Gift). MongoDB is the source of truth: every order is saved here first; the Google Sheet row and
  * the email are sent afterwards and may fail without losing the order (see sheetSyncedAt / sheetError).
  * Indexes are created by `npx tsx scripts/gift-setup-indexes.ts` (the web app never builds indexes).
  */
@@ -15,6 +15,8 @@ export interface IGiftOrder {
   buyerName: string;
   buyerPhone: string;
   buyerEmail: string;
+  /** "59k" or "signature". Orders saved before the Signature tier existed have none and are "59k" (schema default). */
+  giftTier: GiftTierId;
   giftOption: GiftOptionName;
   quantity: number;
   unitPrice: number;
@@ -54,6 +56,7 @@ const GiftOrderSchema = new Schema<IGiftOrder>(
     buyerName: { type: String, required: true },
     buyerPhone: { type: String, required: true },
     buyerEmail: { type: String, required: true },
+    giftTier: { type: String, default: "59k" },
     giftOption: { type: String, required: true },
     quantity: { type: Number, required: true },
     unitPrice: { type: Number, required: true },

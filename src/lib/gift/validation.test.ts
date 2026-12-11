@@ -1,6 +1,7 @@
 /** Run: npm run test:gift */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { TIER_LIST } from "./settings";
 import { fieldErrors, normalisePhone, orderSchema, type OrderFormInput } from "./validation";
 
 const NOW = new Date("2026-12-10T10:00:00+01:00");
@@ -10,6 +11,7 @@ function valid(over: Partial<OrderFormInput> = {}): OrderFormInput {
     buyerName: "Ada Obi",
     buyerPhone: "0801 234 5678",
     buyerEmail: "ada@example.com",
+    giftTier: "59k",
     giftOption: "The Grace",
     quantity: 1,
     recipientName: "Ngozi Obi",
@@ -98,9 +100,36 @@ describe("orderSchema", () => {
     assert.ok(errors(valid({ preferredDeliveryDate: "" })).preferredDeliveryDate);
   });
 
-  it("gift option must be one of the 4 names exactly", () => {
-    assert.ok(errors(valid({ giftOption: "The grace" as never })).giftOption);
-    assert.ok(errors(valid({ giftOption: "The Queen" as never })).giftOption);
+  it("gift option must be one of the tier's names exactly", () => {
+    assert.ok(errors(valid({ giftOption: "The grace" })).giftOption);
+    assert.ok(errors(valid({ giftOption: "The Queen" })).giftOption);
+    assert.ok(errors(valid({ giftOption: "" })).giftOption);
+  });
+
+  it("gift tier is required and must be 59k or signature", () => {
+    assert.ok(errors(valid({ giftTier: undefined as never })).giftTier);
+    assert.ok(errors(valid({ giftTier: "premium" as never })).giftTier);
+    assert.equal(orderSchema(NOW).parse(valid({ giftTier: "signature", giftOption: "Signature 3" })).giftTier, "signature");
+  });
+
+  it("refuses a fabric option that belongs to the other tier", () => {
+    const sigWith59k = errors(valid({ giftTier: "59k", giftOption: "Signature 1" }));
+    assert.equal(sigWith59k.giftOption, "Choose one of the 4 gifts of The ₦59K Gift.");
+    const k59WithSig = errors(valid({ giftTier: "signature", giftOption: "The Grace" }));
+    assert.equal(k59WithSig.giftOption, "Choose one of the 4 gifts of The Signature Gift.");
+    assert.equal(errors(valid({ giftTier: "signature", giftOption: "Signature 4" })).giftOption, undefined);
+  });
+
+  it("every option of every tier is accepted with its own tier", () => {
+    for (const t of TIER_LIST) for (const o of t.options) assert.equal(errors(valid({ giftTier: t.id, giftOption: o.name })).giftOption, undefined, `${t.id} ${o.name}`);
+  });
+
+  it("prices sent by the browser are dropped: only the tier id reaches the server", () => {
+    const r = orderSchema(NOW).parse({ ...valid({ giftTier: "signature", giftOption: "Signature 1" }), unitPrice: 1, total: 1, boxPrice: 1 }) as Record<string, unknown>;
+    assert.equal(r.unitPrice, undefined);
+    assert.equal(r.total, undefined);
+    assert.equal(r.boxPrice, undefined);
+    assert.equal(r.giftTier, "signature");
   });
 
   it("ambassador code: letters and numbers only, up to 20", () => {

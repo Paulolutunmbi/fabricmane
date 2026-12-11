@@ -5,7 +5,8 @@ import { GIFT, type DeliveryArea } from "./settings";
 
 /** The corporate line on /gift: "Ordering 10 or more? ..." */
 export function corporateEnquiryLink(bulkMinBoxes: number = GIFT.bulkMinBoxes): string {
-  return waLink(GIFT.whatsappNumber, `Hi Fabricmane, I'd like to order ${bulkMinBoxes} or more ₦59K Gift boxes.`);
+  // WORDING: owner to confirm (covers both tiers now)
+  return waLink(GIFT.whatsappNumber, `Hi Fabricmane, I'd like to order ${bulkMinBoxes} or more gift boxes.`);
 }
 
 /** The button on the confirmation page: its label and wa.me link (digits only, message encoded). */

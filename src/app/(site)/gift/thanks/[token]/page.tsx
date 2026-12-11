@@ -35,9 +35,10 @@ async function Confirmation({ params }: Props) {
   const { bulkMinBoxes } = await getGiftPrices();
   const whatsapp = confirmationWhatsApp(order);
   const { bank } = GIFT;
+  const tier = GIFT.tiers[order.giftTier];
   return (
     <>
-      <p className="text-sm font-bold text-brand">{GIFT.name}</p>
+      <p className="text-sm font-bold text-brand">{tier.name}</p>
       {/* WORDING: owner to confirm (heading and "Pay by bank transfer") */}
       <h1 className="mt-1 text-3xl sm:text-4xl">Thank you. Your order is in.</h1>
 
@@ -53,9 +54,9 @@ async function Confirmation({ params }: Props) {
 
       <section aria-labelledby="summary-heading" className="mt-8">
         <h2 id="summary-heading" className="mb-3 text-xl">
-          {order.giftOption}
+          {tier.name}: {order.giftOption}
         </h2>
-        <OrderSummary quantity={order.quantity} pricing={{ ...order, bulkApplied: order.corporate }} variant="confirmation" bulkMinBoxes={bulkMinBoxes} />
+        <OrderSummary quantity={order.quantity} pricing={{ ...order, bulkApplied: order.corporate }} variant="confirmation" bulkMinBoxes={bulkMinBoxes} boxPrice={tier.boxPrice} />
       </section>
 
       <section aria-labelledby="bank-heading" className="mt-8 rounded-[14px] bg-tile px-4 py-5 sm:px-6">

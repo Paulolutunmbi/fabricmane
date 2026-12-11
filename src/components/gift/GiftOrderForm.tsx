@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { calculateOrder, christmasWarning } from "@/lib/gift/pricing";
-import { GIFT, OUTSIDE_LAGOS_STATES, pricingWith, type DeliveryArea, type GiftOptionName, type GiftPrices } from "@/lib/gift/settings";
+import { naira } from "@/lib/gift/pricing";
+import { GIFT, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea, type GiftOptionName, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
 import { CHOOSE_GIFT_EVENT, type ChooseGiftDetail } from "./ChooseGiftButton";
 import { OrderSummary } from "./OrderSummary";
@@ -12,7 +13,8 @@ type Values = {
   buyerName: string;
   buyerPhone: string;
   buyerEmail: string;
-  giftOption: GiftOptionName | "";
+  giftTier: GiftTierId | "";
+  giftOption: GiftOptionName;
   quantity: string;
   recipientName: string;
   recipientPhone: string;
@@ -30,6 +32,7 @@ const EMPTY: Values = {
   buyerName: "",
   buyerPhone: "",
   buyerEmail: "",
+  giftTier: "",
   giftOption: "",
   quantity: "1",
   recipientName: "",
@@ -45,7 +48,7 @@ const EMPTY: Values = {
 
 /** DOM order of the fields: the first one with an error gets the focus. */
 const FIELD_ORDER: OrderField[] = [
-  "buyerName", "buyerPhone", "buyerEmail", "giftOption", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
+  "buyerName", "buyerPhone", "buyerEmail", "giftTier", "giftOption", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
   "deliveryArea", "state", "country", "preferredDeliveryDate", "cardMessage", "ambassadorCode",
 ];
 
@@ -92,12 +95,12 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
     submissionId.current ||= newSubmissionId();
   }, []);
 
-  // "Choose this gift" on a card selects it here and brings the form into view.
+  // "Choose this gift" on a card selects its tier and option here and brings the form into view.
   useEffect(() => {
     function onChoose(e: Event) {
-      const { name } = (e as CustomEvent<ChooseGiftDetail>).detail;
-      setValues((v) => ({ ...v, giftOption: name }));
-      setErrors((er) => ({ ...er, giftOption: undefined }));
+      const { tier, name } = (e as CustomEvent<ChooseGiftDetail>).detail;
+      setValues((v) => ({ ...v, giftTier: tier, giftOption: name }));
+      setErrors((er) => ({ ...er, giftTier: undefined, giftOption: undefined }));
       const select = document.getElementById(`${uid}-giftOption`);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("order")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -125,9 +128,17 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
     if (errors[key as OrderField]) setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
+  /** A new tier keeps the chosen option only if that tier has it (it never does: the names differ). */
+  const chooseTier = (tier: GiftTierId) => {
+    setValues((v) => ({ ...v, giftTier: tier, giftOption: v.giftOption && tierHasOption(tier, v.giftOption) ? v.giftOption : "" }));
+    if (errors.giftTier) setErrors((er) => ({ ...er, giftTier: undefined }));
+  };
+  const tier = values.giftTier ? GIFT.tiers[values.giftTier] : null;
+
   const qty = Number(values.quantity);
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
-  const pricing = qtyValid ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos" }, pricingWith(prices)) : null;
+  // Shown only: the server prices the order again from the tier.
+  const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id }, prices) : null;
   const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
 
@@ -215,11 +226,40 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
         {/* Gift */}
         <fieldset className="space-y-5">
           <legend className="mb-4 text-xl font-extrabold tracking-tight">Your gift</legend>
+          <fieldset
+            data-field="giftTier"
+            tabIndex={-1}
+            aria-invalid={errors.giftTier ? true : undefined}
+            aria-describedby={errors.giftTier ? `${uid}-giftTier-error` : undefined}
+            className="focus:outline-none"
+          >
+            <legend className={LABEL}>Gift tier</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {TIER_LIST.map((t) => (
+                <label
+                  key={t.id}
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-[1.5px] border-line px-2 py-3 text-center text-sm font-bold transition-colors has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-dark sm:text-base"
+                >
+                  <input
+                    type="radio"
+                    name="giftTier"
+                    value={t.id}
+                    checked={values.giftTier === t.id}
+                    onChange={() => chooseTier(t.id)}
+                    className="sr-only"
+                  />
+                  {t.name}
+                  <span className="font-medium">{naira(t.boxPrice)}</span>
+                </label>
+              ))}
+            </div>
+            {err("giftTier")}
+          </fieldset>
           <div>
             <label htmlFor={`${uid}-giftOption`} className={LABEL}>Gift option</label>
-            <select {...field("giftOption")} className={INPUT} value={values.giftOption} onChange={(e) => set("giftOption", e.target.value as GiftOptionName | "")}>
-              <option value="">Choose a gift</option>
-              {GIFT.options.map((o) => (
+            <select {...field("giftOption")} className={INPUT} value={values.giftOption} onChange={(e) => set("giftOption", e.target.value)}>
+              <option value="">{tier ? "Choose a gift" : "Choose a gift tier first"}</option>
+              {tier?.options.map((o) => (
                 <option key={o.slug} value={o.name}>{o.name}</option>
               ))}
             </select>
@@ -425,10 +465,17 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
         {/* Summary and submit */}
         <section aria-labelledby={`${uid}-summary`} className="rounded-[14px] bg-tile p-4 sm:p-6">
           <h3 id={`${uid}-summary`} className="mb-3 text-xl">Your order</h3>
-          {values.giftOption && <p className="mb-3 font-bold">{values.giftOption}</p>}
+          {tier && (
+            <p className="mb-3 font-bold">
+              {tier.name}
+              {values.giftOption && `: ${values.giftOption}`}
+            </p>
+          )}
           <div aria-live="polite">
-            {pricing ? (
-              <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} bulkMinBoxes={prices.bulkMinBoxes} />
+            {pricing && tier ? (
+              <OrderSummary quantity={qty} pricing={pricing} variant="form" areaPending={!values.deliveryArea} bulkMinBoxes={prices.bulkMinBoxes} boxPrice={tier.boxPrice} />
+            ) : !tier ? (
+              <p className="text-muted">Choose a gift tier to see the price.</p>
             ) : (
               <p className="text-muted">Enter a number of boxes from 1 to {GIFT.maxBoxes}.</p>
             )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { naira } from "@/lib/gift/pricing";
-import { GIFT, bulkUnitPrice, type GiftPrices as Prices } from "@/lib/gift/settings";
+import { TIER_LIST, bulkUnitPrice, type GiftPrices as Prices } from "@/lib/gift/settings";
 
 type Draft = Record<keyof Prices, string>;
 
@@ -14,7 +14,7 @@ const FIELDS: { key: keyof Prices; label: string; hint: string; prefix?: string;
 
 const toDraft = (p: Prices): Draft => ({ outsideLagosFee: String(p.outsideLagosFee), bulkMinBoxes: String(p.bulkMinBoxes), bulkDiscountPercent: String(p.bulkDiscountPercent) });
 
-/** Slide-over for the ₦59K Gift prices: the delivery fee outside Lagos and the bulk discount. */
+/** Slide-over for the gift prices (both tiers): the delivery fee outside Lagos and the bulk discount. */
 export function GiftPrices({ onClose, onNote }: { onClose: () => void; onNote: (message: string) => void }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState<Draft | null>(null);
@@ -46,7 +46,10 @@ export function GiftPrices({ onClose, onNote }: { onClose: () => void; onNote: (
 
   const changed = !!draft && !!saved && FIELDS.some((f) => draft[f.key] !== saved[f.key]);
   const percent = Number(draft?.bulkDiscountPercent);
-  const preview = draft && draft.bulkDiscountPercent !== "" && percent >= 0 && percent <= 90 ? naira(bulkUnitPrice({ boxPrice: GIFT.boxPrice, bulkDiscountPercent: percent })) : null;
+  const preview =
+    draft && draft.bulkDiscountPercent !== "" && percent >= 0 && percent <= 90
+      ? TIER_LIST.map((t) => `${t.name} ${naira(bulkUnitPrice({ boxPrice: t.boxPrice, bulkDiscountPercent: percent }))}`).join(", ")
+      : null;
 
   async function save() {
     if (!draft) return;
@@ -86,7 +89,7 @@ export function GiftPrices({ onClose, onNote }: { onClose: () => void; onNote: (
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">
           <p className="text-sm text-muted">
-            {GIFT.name}: box price {naira(GIFT.boxPrice)}. Changes show on the gift page and apply to new orders straight away. Orders already placed keep their prices.
+            Box prices: {TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")}. The fee and discount below apply to both. Changes show on the gift page and apply to new orders straight away. Orders already placed keep their prices.
           </p>
           {!draft && !error && <p className="mt-6 text-muted">Loading...</p>}
           {draft && (
@@ -112,7 +115,7 @@ export function GiftPrices({ onClose, onNote }: { onClose: () => void; onNote: (
                     {f.suffix && <span className="shrink-0 text-muted">{f.suffix}</span>}
                   </span>
                   <span className="mt-1 block text-xs text-muted">{f.hint}</span>
-                  {f.key === "bulkDiscountPercent" && preview && <span className="mt-1 block text-sm font-medium">Bulk price: {preview} per box</span>}
+                  {f.key === "bulkDiscountPercent" && preview && <span className="mt-1 block text-sm font-medium">Bulk price per box: {preview}</span>}
                 </label>
               ))}
               <button type="submit" disabled={busy || !changed} className="h-12 w-full rounded-full bg-brand font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-50">

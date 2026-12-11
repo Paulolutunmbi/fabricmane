@@ -14,7 +14,7 @@ import type { IGiftOrder } from "./GiftOrder";
 
 type EmailOrder = Pick<
   IGiftOrder,
-  "ref" | "createdAt" | "isTest" | "buyerName" | "buyerPhone" | "giftOption" | "quantity" | "deliveryArea" | "state" | "total" | "corporate"
+  "ref" | "createdAt" | "isTest" | "buyerName" | "buyerPhone" | "giftTier" | "giftOption" | "quantity" | "deliveryArea" | "state" | "total" | "corporate"
 >;
 
 /** The orders Sheet link for the email, from GIFT_SHEET_ID (null when it is not set). */
@@ -26,13 +26,15 @@ export function sheetUrl(id: string | undefined = process.env.GIFT_SHEET_ID): st
 /** Subject and body of the notification. Pure (tested). */
 export function buildNotifyEmail(o: EmailOrder, sheetLink: string | null = sheetUrl()): { subject: string; text: string } {
   const where = o.deliveryArea === "lagos" ? AREA_LABELS.lagos : `${AREA_LABELS[o.deliveryArea]} (${o.state})`;
-  const subject = `${o.isTest ? "[TEST] " : ""}New ${GIFT.name} order ${o.ref}: ${o.quantity} × ${o.giftOption}`;
+  const tier = GIFT.tiers[o.giftTier] ?? GIFT.tiers["59k"];
+  const subject = `${o.isTest ? "[TEST] " : ""}New ${tier.name} order ${o.ref}: ${o.quantity} × ${o.giftOption}`;
   const text = [
-    `New ${GIFT.name} order${o.isTest ? " (TEST)" : ""}`,
+    `New ${tier.name} order${o.isTest ? " (TEST)" : ""}`,
     "",
     `Order ref: ${o.ref}`,
     `Time: ${lagosDateTime(o.createdAt)} (Lagos)`,
     `Buyer: ${o.buyerName}, ${o.buyerPhone}`,
+    `Gift tier: ${tier.name}`,
     `Gift: ${o.giftOption} × ${o.quantity}`,
     `Delivery area: ${where}`,
     `Total: ${o.total === null ? "To be confirmed (quote needed)" : naira(o.total)}`,

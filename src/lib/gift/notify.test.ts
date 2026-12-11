@@ -9,6 +9,7 @@ const base = {
   isTest: false,
   buyerName: "Ada Obi",
   buyerPhone: "+2348012345678",
+  giftTier: "59k" as const,
   giftOption: "The Grace" as const,
   quantity: 2,
   deliveryArea: "outside-lagos" as const,
@@ -21,9 +22,16 @@ describe("notification email", () => {
   it("lists the order essentials", () => {
     const { subject, text } = buildNotifyEmail(base, null);
     assert.match(subject, /GIFT-0001/);
-    for (const part of ["Order ref: GIFT-0001", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
+    for (const part of ["Order ref: GIFT-0001", "Gift tier: The ₦59K Gift", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
       assert.ok(text.includes(part), part);
     }
+  });
+
+  it("Signature order: the tier name in the subject and the body", () => {
+    const { subject, text } = buildNotifyEmail({ ...base, giftTier: "signature", giftOption: "Signature 2" }, null);
+    assert.match(subject, /New The Signature Gift order GIFT-0001: 2 × Signature 2/);
+    assert.ok(text.includes("Gift tier: The Signature Gift"));
+    assert.ok(text.includes("Signature 2 × 2"));
   });
 
   it("always ends with the Sheet link when GIFT_SHEET_ID is set", () => {

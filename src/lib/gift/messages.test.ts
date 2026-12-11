@@ -40,7 +40,7 @@ describe("WhatsApp messages", () => {
   });
 
   it("corporate enquiry on /gift", () => {
-    assert.equal(decode(corporateEnquiryLink()), "Hi Fabricmane, I'd like to order 10 or more ₦59K Gift boxes.");
+    assert.equal(decode(corporateEnquiryLink()), "Hi Fabricmane, I'd like to order 10 or more gift boxes.");
   });
 });
 

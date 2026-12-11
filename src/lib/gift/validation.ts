@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { isIsoDate, formatDay, lagosToday } from "./dates";
-import { GIFT, GIFT_OPTION_NAMES, OUTSIDE_LAGOS_STATES, type DeliveryArea } from "./settings";
+import { GIFT, GIFT_TIER_IDS, isGiftTierId, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea } from "./settings";
 
 export const CARD_MESSAGE_MAX = 250;
 export const AMBASSADOR_MAX = 20;
@@ -80,7 +80,9 @@ const fields = z.object({
     .string({ error: "Enter your email address." })
     .transform((v) => v.trim())
     .pipe(z.email("Enter a valid email address.").max(254, "Enter a valid email address.")),
-  giftOption: z.enum(GIFT_OPTION_NAMES, { error: "Choose one of the 4 gifts." }),
+  giftTier: z.enum(GIFT_TIER_IDS, { error: `Choose ${TIER_LIST.map((t) => t.name).join(" or ")}.` }),
+  /** Checked against the chosen tier's options in orderSchema (exact name). */
+  giftOption: z.string({ error: "Choose a gift." }).min(1, "Choose a gift."),
   quantity: z.coerce
     .number({ error: "Enter the number of boxes." })
     .int("Enter a whole number of boxes.")
@@ -127,6 +129,19 @@ export function orderSchema(now: Date = new Date()) {
   // `when: () => true` runs these checks even when another field already failed, so the buyer sees every error at
   // once. A field that failed may be missing from `o`, hence the String(...) guards.
   return fields.superRefine((o, ctx) => {
+    // The fabric option must belong to the chosen tier (a Signature option with The ₦59K Gift, or the other way
+    // round, is refused, so a buyer can never get a Signature fabric at the 59K price).
+    const option = String(o.giftOption ?? "");
+    if (option) {
+      if (isGiftTierId(o.giftTier)) {
+        if (!tierHasOption(o.giftTier, option)) {
+          const tier = GIFT.tiers[o.giftTier];
+          ctx.addIssue({ code: "custom", path: ["giftOption"], message: `Choose one of the ${tier.options.length} gifts of ${tier.name}.` });
+        }
+      } else if (!TIER_LIST.some((t) => tierHasOption(t.id, option))) {
+        ctx.addIssue({ code: "custom", path: ["giftOption"], message: "Choose one of the gifts." });
+      }
+    }
     const state = String(o.state ?? "");
     const country = String(o.country ?? "");
     if (o.deliveryArea === "outside-lagos" && !OUTSIDE_LAGOS_STATES.includes(state)) {

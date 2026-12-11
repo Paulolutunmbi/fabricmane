@@ -1,9 +1,10 @@
 /**
  * Gift order pricing. Pure and shared: the form shows it live, and the server recalculates every order with it
- * (totals sent by the browser are never trusted). All numbers come from the settings.
+ * (totals sent by the browser are never trusted). The box price comes from the TIER (settings), the delivery fee and
+ * bulk discount from the owner's prices; the browser only ever sends the tier id.
  */
 import { lagosToday } from "./dates";
-import { bulkUnitPrice, GIFT, type DeliveryArea, type GiftSettings } from "./settings";
+import { bulkUnitPrice, DEFAULT_GIFT_PRICES, GIFT, type DeliveryArea, type GiftPrices, type GiftSettings, type GiftTierId } from "./settings";
 
 export interface OrderPricing {
   unitPrice: number;
@@ -18,12 +19,15 @@ export interface OrderPricing {
   bulkApplied: boolean;
 }
 
-type PricingSettings = Pick<GiftSettings, "boxPrice" | "bulkMinBoxes" | "bulkDiscountPercent" | "outsideLagosFee">;
-
+/**
+ * Prices one order. `tier` picks the box price (The ₦59K Gift 59,000, The Signature Gift 99,000); `prices` are the
+ * owner's current delivery fee and bulk discount (admin "Gift prices"), the same for both tiers.
+ */
 export function calculateOrder(
-  { quantity, deliveryArea }: { quantity: number; deliveryArea: DeliveryArea },
-  settings: PricingSettings = GIFT,
+  { quantity, deliveryArea, tier }: { quantity: number; deliveryArea: DeliveryArea; tier: GiftTierId },
+  prices: GiftPrices = DEFAULT_GIFT_PRICES,
 ): OrderPricing {
+  const settings = { ...prices, boxPrice: GIFT.tiers[tier].boxPrice };
   const corporate = quantity >= settings.bulkMinBoxes;
   const unitPrice = corporate ? bulkUnitPrice(settings) : settings.boxPrice;
   const boxSubtotal = unitPrice * quantity;

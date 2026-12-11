@@ -1,13 +1,13 @@
 /**
- * Saving and reading gift orders. Server-side only. Every amount is recalculated here from the settings: the
- * browser's numbers are never used.
+ * Saving and reading gift orders. Server-side only. Every amount is recalculated here from the chosen tier and the
+ * owner's prices: the browser sends only the tier id and the option name (checked to belong together), never a price.
  */
 import { randomBytes } from "node:crypto";
 import { connectDb } from "../db";
 import { GiftOrder, giftTestMode, nextGiftRef, type IGiftOrder } from "./GiftOrder";
 import { calculateOrder } from "./pricing";
 import { getGiftPrices } from "./prices";
-import { GIFT, pricingWith } from "./settings";
+import { GIFT, type GiftTierId } from "./settings";
 import type { OrderData } from "./validation";
 
 export interface SavedOrder {
@@ -40,7 +40,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
   const existing = await findBySubmission(meta.submissionId);
   if (existing) return existing;
 
-  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea }, pricingWith(await getGiftPrices()));
+  const pricing = calculateOrder({ quantity: data.quantity, deliveryArea: data.deliveryArea, tier: data.giftTier }, await getGiftPrices());
   const test = giftTestMode();
   const ref = await nextGiftRef(test);
   const token = randomBytes(24).toString("base64url");
@@ -52,6 +52,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     buyerName: data.buyerName,
     buyerPhone: data.buyerPhone,
     buyerEmail: data.buyerEmail,
+    giftTier: data.giftTier,
     giftOption: data.giftOption,
     quantity: data.quantity,
     unitPrice: pricing.unitPrice,
@@ -91,6 +92,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
 /** Fields the confirmation page may show. No recipient details, no card message, no buyer contact details. */
 export interface ConfirmationData {
   ref: string;
+  giftTier: GiftTierId;
   giftOption: string;
   quantity: number;
   unitPrice: number;
@@ -108,11 +110,12 @@ export async function getConfirmation(token: string): Promise<ConfirmationData |
   if (!TOKEN_PATTERN.test(token)) return null;
   await connectDb();
   const d = await GiftOrder.findOne({ token })
-    .select({ ref: 1, giftOption: 1, quantity: 1, unitPrice: 1, boxSubtotal: 1, deliveryArea: 1, state: 1, deliveryFee: 1, total: 1, quoteNeeded: 1, corporate: 1 })
+    .select({ ref: 1, giftTier: 1, giftOption: 1, quantity: 1, unitPrice: 1, boxSubtotal: 1, deliveryArea: 1, state: 1, deliveryFee: 1, total: 1, quoteNeeded: 1, corporate: 1 })
     .lean();
   if (!d) return null;
   return {
     ref: d.ref,
+    giftTier: d.giftTier ?? "59k",
     giftOption: d.giftOption,
     quantity: d.quantity,
     unitPrice: d.unitPrice,

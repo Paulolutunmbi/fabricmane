@@ -1,6 +1,5 @@
 import type { OrderPricing } from "@/lib/gift/pricing";
 import { naira } from "@/lib/gift/pricing";
-import { GIFT } from "@/lib/gift/settings";
 
 export const QUOTE_NOTE = "Delivery will be quoted separately — we'll confirm on WhatsApp.";
 
@@ -10,6 +9,7 @@ const ROW = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 
  * Itemised amounts of a gift order. Used live in the form (`variant="form"`) and on the confirmation page.
  * A quote order (10+ boxes or abroad) never shows a total: on the confirmation only the box subtotal.
  * `areaPending` (form only): no delivery area chosen yet, so delivery and total wait for it.
+ * `boxPrice`: the tier's price for one box (to work out the bulk discount shown).
  * `bulkMinBoxes`: the owner's current bulk threshold (admin "Gift prices"); the discount shown is worked out from the
  * unit price itself, so it always matches the amounts above it.
  */
@@ -19,14 +19,16 @@ export function OrderSummary({
   variant,
   areaPending = false,
   bulkMinBoxes,
+  boxPrice,
 }: {
   quantity: number;
   pricing: Pick<OrderPricing, "unitPrice" | "boxSubtotal" | "deliveryFee" | "total" | "quoteNeeded" | "bulkApplied">;
   variant: "form" | "confirmation";
   areaPending?: boolean;
   bulkMinBoxes: number;
+  boxPrice: number;
 }) {
-  const bulkPercent = Math.round(100 - (pricing.unitPrice * 100) / GIFT.boxPrice);
+  const bulkPercent = Math.round(100 - (pricing.unitPrice * 100) / boxPrice);
   const quote = pricing.quoteNeeded; // while the area is pending the form prices it as Lagos, so only 10+ boxes quote
   const delivery = areaPending && !quote
     ? "Choose a delivery area"
