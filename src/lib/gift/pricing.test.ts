@@ -106,6 +106,31 @@ describe("calculateOrder: The Signature Gift", () => {
   });
 });
 
+describe("delivery fee rules: the same for both tiers", () => {
+  // [quantity, area, fee, quote]: free in Lagos, 10,000 flat per address outside Lagos, quoted for 10+ or abroad.
+  const cases: [number, "lagos" | "outside-lagos" | "abroad", number | null, boolean][] = [
+    [1, "lagos", 0, false],
+    [9, "lagos", 0, false],
+    [1, "outside-lagos", 10_000, false],
+    [9, "outside-lagos", 10_000, false], // flat per address, not per box
+    [10, "lagos", null, true],
+    [10, "outside-lagos", null, true],
+    [1, "abroad", null, true],
+    [12, "abroad", null, true],
+  ];
+  for (const tier of ["59k", "signature"] as const) {
+    for (const [quantity, area, fee, quote] of cases) {
+      it(`${tier}: ${quantity} box(es) ${area} -> ${fee === null ? "quote" : `fee ${fee}`}`, () => {
+        const r = calculateOrder({ quantity, deliveryArea: area, tier });
+        assert.equal(r.deliveryFee, fee);
+        assert.equal(r.quoteNeeded, quote);
+        assert.equal(r.total, fee === null ? null : r.boxSubtotal + fee);
+        assert.equal(r.unitPrice, quantity >= 10 ? (tier === "59k" ? 53_100 : 89_100) : GIFT.tiers[tier].boxPrice);
+      });
+    }
+  }
+});
+
 describe("christmasWarning: only when the ORDER is placed after the cut-off (Lagos time)", () => {
   const dec10 = new Date("2026-12-10T10:00:00+01:00");
   const dec21 = new Date("2026-12-21T09:00:00+01:00");
