@@ -1,32 +1,50 @@
 import { cacheLife } from "next/cache";
-import { readPaidBoxes, sheetTarget } from "./sheets";
-import { GIFT } from "./settings";
+import { connectDb } from "../db";
+import { GiftOrder, giftTestMode } from "./GiftOrder";
+import { boxesHeld, boxesLeftFrom } from "./lifecycle";
+import { readHeldBoxes, sheetTarget } from "./sheets";
 
 /**
- * Paid boxes from the Sheet, cached for 2 minutes. A failure is cached too (as null) for the same 2 minutes, so a
- * broken or missing Sheet is not asked again on every page view; it is picked up again on its own once it works.
+ * Boxes held according to the database: Paid, plus Awaiting payment and not yet expired. Real orders only (test
+ * orders only in test mode). This is the fallback when the Sheet cannot be read: never "unlimited".
  */
-async function cachedPaidBoxes(id: string, tab: string): Promise<number | null> {
-  "use cache";
-  cacheLife({ stale: 60, revalidate: 120, expire: 600 });
-  try {
-    return await readPaidBoxes({ id, tab });
-  } catch (err) {
-    console.error(`Boxes left unavailable: ${err instanceof Error ? err.message : "error"}`);
-    return null;
-  }
+export async function dbBoxesHeld(now: Date = new Date()): Promise<number> {
+  await connectDb();
+  const rows = await GiftOrder.find({ isTest: giftTestMode() ? true : { $ne: true } })
+    .select({ quantity: 1, paymentStatus: 1, createdAt: 1 })
+    .lean();
+  return boxesHeld(rows, now);
 }
 
-/**
- * Boxes left = max(0, maxBoxes - boxes marked "Paid" in the Sheet). Null when the Sheet is not set up or cannot be
- * read: the page then hides the counter and orders are not blocked. Only this number ever leaves the server.
- */
+/** Boxes held, from the Sheet when it can be read (Tope's edits win), otherwise from the database. Never throws. */
+export async function boxesHeldNow(now: Date = new Date()): Promise<number> {
+  const target = sheetTarget(giftTestMode());
+  if (target) {
+    try {
+      return await readHeldBoxes(target, now);
+    } catch (err) {
+      console.error(`Boxes left: Sheet unreadable, using the database (${err instanceof Error ? err.message : "error"})`);
+    }
+  }
+  return dbBoxesHeld(now);
+}
+
+/** Exact boxes left, not cached: used by the order route to refuse an order that is too big. */
+export async function getBoxesLeftExact(): Promise<number> {
+  return boxesLeftFrom(await boxesHeldNow());
+}
+
+/** Boxes left for the pages, cached for 60 seconds (a failure falls back to the database inside boxesHeldNow). */
+async function cachedBoxesLeft(): Promise<number> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  return boxesLeftFrom(await boxesHeldNow());
+}
+
+/** Boxes left for the pages. Null only if even the database cannot be read (the page then hides the counter). */
 export async function getBoxesLeft(): Promise<number | null> {
-  const target = sheetTarget();
-  if (!target) return null;
   try {
-    const paid = await cachedPaidBoxes(target.id, target.tab);
-    return paid === null ? null : Math.max(0, GIFT.maxBoxes - paid);
+    return await cachedBoxesLeft();
   } catch {
     return null;
   }

@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
-import { getBoxesLeft } from "@/lib/gift/boxes-left";
+import { getBoxesLeftExact } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
 import { giftOpenAt } from "@/lib/gift/settings";
 import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
@@ -73,9 +73,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Boxes left (from the Sheet's "Paid" rows): only enforced when it is known.
-    const left = await getBoxesLeft();
-    if (left !== null && parsed.data.quantity > left) {
+    // Boxes left (Sheet, or the database if the Sheet is unreachable): an order that is too big is refused.
+    const left = await getBoxesLeftExact();
+    if (parsed.data.quantity > left) {
       return fail(left === 0 ? { form: "Sold out: all the gift boxes have been taken." } : { quantity: `Only ${left} ${left === 1 ? "box is" : "boxes are"} left.` }, 409);
     }
 

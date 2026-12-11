@@ -11,7 +11,8 @@
  */
 import { JWT } from "google-auth-library";
 import { connectDb } from "../db";
-import { lagosDateTime } from "./dates";
+import { lagosDateTime, parseLagosDateTime } from "./dates";
+import { boxesHeld } from "./lifecycle";
 import { GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
 import { AREA_LABELS, GIFT, type SheetColumnKey } from "./settings";
 
@@ -334,4 +335,54 @@ export async function sheetsGet(id: string, query = ""): Promise<unknown> {
 /** One batchUpdate with several requests (add tab, formatting, dropdowns...). Throws with a short message. */
 export async function sheetsBatchUpdate(id: string, requests: unknown[]): Promise<unknown> {
   return sheetsFetch(`${API}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests }) });
+}
+
+// ── Reading and updating order rows by Order ref ─────────────────────────────────────────────────────────────
+
+export interface SheetRow {
+  /** 1-based row number in the tab. */
+  rowNumber: number;
+  /** Cell text by header name. */
+  cells: Record<string, string>;
+}
+
+/** Every order row of a tab (rows with an Order ref), cells keyed by header. One headers call plus one values call. */
+export async function readOrderTable(target: SheetTarget): Promise<{ headers: string[]; rows: SheetRow[] }> {
+  const headers = await readHeaders(target);
+  const last = columnLetter(Math.max(headers.length, 1) - 1);
+  const values = await readRange(target, `A2:${last}`);
+  const refAt = headers.indexOf(GIFT.sheetColumns.ref);
+  const rows: SheetRow[] = [];
+  values.forEach((r, i) => {
+    if (refAt === -1 || !String(r[refAt] ?? "").trim()) return;
+    rows.push({ rowNumber: i + 2, cells: Object.fromEntries(headers.map((h, c) => [h, String(r[c] ?? "").trim()])) });
+  });
+  return { headers, rows };
+}
+
+/** Boxes that count against the limit according to the Sheet (Paid, or Awaiting payment and not expired). */
+export async function readHeldBoxes(target: SheetTarget, now: Date = new Date()): Promise<number> {
+  const { rows } = await readOrderTable(target);
+  const c = GIFT.sheetColumns;
+  return boxesHeld(
+    rows.map((r) => ({
+      quantity: Number(r.cells[c.quantity]),
+      paymentStatus: r.cells[c.paymentStatus] ?? "",
+      createdAt: parseLagosDateTime(r.cells[c.createdAt] ?? "") ?? new Date(0), // unreadable date: treated as old, so unpaid ones stop counting
+    })),
+    now,
+  );
+}
+
+/** Writes cells (header name -> value) on the row of one order. Returns false when the ref is not in the tab. */
+export async function updateOrderCells(target: SheetTarget, ref: string, cells: Record<string, string>): Promise<boolean> {
+  const { headers, rows } = await readOrderTable(target);
+  const row = rows.find((r) => r.cells[GIFT.sheetColumns.ref] === ref);
+  if (!row) return false;
+  for (const [header, value] of Object.entries(cells)) {
+    const at = headers.indexOf(header);
+    if (at === -1) throw new Error(`No column "${header}" in tab "${target.tab}"`);
+    await writeRange(target, `${columnLetter(at)}${row.rowNumber}`, [[value]]);
+  }
+  return true;
 }

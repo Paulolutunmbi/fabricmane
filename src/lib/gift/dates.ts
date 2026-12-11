@@ -43,3 +43,11 @@ export function formatDay(iso: string, withYear = false): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]}${withYear ? ` ${y}` : ""}`;
 }
+
+/** The Sheet's "Date and time" text ("2026-12-10 14:32", Lagos time, UTC+1 all year) as a Date; null if it is not that format. */
+export function parseLagosDateTime(text: string): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(text.trim());
+  if (!m || !isIsoDate(m[1])) return null;
+  const d = new Date(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}

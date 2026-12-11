@@ -126,13 +126,18 @@ export const GIFT = {
   cutoffs: { lagos: "2026-12-23", outsideLagos: "2026-12-20" },
   latestDeliveryDate: "2026-12-31",
 
-  /** An unpaid order is held this long. */
+  // ── Hold and release (change them here, nowhere else) ──────────────────────────────────────────────────────
+  /** An unpaid order is held this long: the "pay by" deadline in the emails and on the confirmation page. */
   holdHours: 24,
+  /** The one reminder email goes out once an order has been "Awaiting payment" this long. */
+  reminderAfterHours: 24,
+  /** After this long unpaid the order becomes "Expired" and its boxes are released (24 hours after the reminder). */
+  expireAfterHours: 48,
   /** Campaign WhatsApp, digits only (no plus sign) for wa.me links. Not the business number in WHATSAPP_NUMBER. */
   whatsappNumber: "2348130473996",
   bank: { bankName: "Polaris Bank", accountName: "Trisync Limited", accountNumber: "4010006505" },
 
-  paymentStatus: { awaitingPayment: "Awaiting payment", awaitingQuote: "Awaiting delivery quote", paid: "Paid" },
+  paymentStatus: { awaitingPayment: "Awaiting payment", awaitingQuote: "Awaiting delivery quote", quoteSent: "Quote sent", paid: "Paid", expired: "Expired", cancelled: "Cancelled", refunded: "Refunded" },
   fulfilmentStatus: { new: "New" },
 
   /**
