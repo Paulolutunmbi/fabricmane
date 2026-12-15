@@ -42,6 +42,13 @@ export interface IFabric {
   batchKey?: string | null; // the sync batch it belongs to, e.g. "2026-W52-mon"
   decommissionedAt?: Date | null; // set when the batch was retired (the record is archived and its image deleted)
   imagesPurgedAt?: Date | null; // set when the Cloudinary image was deleted
+  // People filter (scripts/people-detect.ts and the Drive sync): photos where Cloudinary finds a face are held off the site.
+  hasPerson?: boolean; // true = held out of every storefront query (never deleted; reverse with people-detect --restore)
+  personFaces?: number; // faces Cloudinary found
+  facesCheckedAt?: Date | null; // when detection last ran on this record's image
+  personPrevStatus?: string | null; // status before it was held, put back by --restore
+  personPrevBatchKey?: string | null; // batchKey before it was held (held records have none, see src/lib/people.ts)
+  personCleared?: boolean; // owner said "no person here": detection never flags it again
   createdAt: Date;
   updatedAt: Date;
 }
@@ -89,6 +96,12 @@ const FabricSchema = new Schema<IFabric>(
     batchKey: { type: String, default: null },
     decommissionedAt: { type: Date, default: null },
     imagesPurgedAt: { type: Date, default: null },
+    hasPerson: { type: Boolean, default: false },
+    personFaces: { type: Number, default: 0 },
+    facesCheckedAt: { type: Date, default: null },
+    personPrevStatus: { type: String, default: null },
+    personPrevBatchKey: { type: String, default: null },
+    personCleared: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

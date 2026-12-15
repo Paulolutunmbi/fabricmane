@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import { Fabric } from "../../src/lib/Fabric";
 import { SyncBatch } from "../../src/lib/Sync";
+import { flaggedFabricIds } from "../../src/lib/people";
 
 /**
  * Batch lifecycle, shared by the sync script and the admin page's Publish / Discard buttons.
@@ -13,8 +14,9 @@ export async function publishBatch(key: string, keep: number): Promise<{ publish
   if (!batch) throw new Error(`No sync batch "${key}"`);
   if (batch.status !== "staged") throw new Error(`Batch "${key}" is ${batch.status}, only a staged batch can be published`);
 
+  const held = await flaggedFabricIds(batch.fabricIds); // people-photos stay held back (flag collection and hasPerson)
   const res = await Fabric.updateMany(
-    { fabricId: { $in: batch.fabricIds }, status: "draft" },
+    { fabricId: { $in: batch.fabricIds.filter((id) => !held.has(id)) }, status: "draft", hasPerson: { $ne: true } },
     { $set: { status: "published", newArrival: true } },
   );
   // Only the previous sync batches stop being "new". Older records (no batchKey) are never touched.
