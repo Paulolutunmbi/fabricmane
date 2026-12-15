@@ -1,20 +1,23 @@
 import Link from "next/link";
 import { giftIsLive } from "@/lib/gift/live";
 import { GIFT } from "@/lib/gift/settings";
+import { GIFT_LABEL_A11Y } from "@/lib/gift/label";
+import { GiftLabel } from "./GiftLabel";
 
 /**
- * "The ₦59K Gift" in the main menu (desktop and phone). Shown only while the campaign is live. On narrow phones the
- * visible text drops "The" so the menu stays on one line; the link's accessible name is always the full name.
+ * "The ₦59K | ₦99K Gift" in the main menu (desktop and phone). Shown only while the campaign is live. On narrow phones the
+ * visible text drops "The" so the menu stays on one line; the link's accessible name is always "The ₦59K and ₦99K Gift".
+ * Display only: GIFT.name and the tier names (Sheet, orders, emails) are unchanged.
  */
 export async function GiftNavLink() {
   if (!(await giftIsLive())) return null;
   return (
     <Link
       href="/gift"
-      aria-label={GIFT.name}
+      aria-label={GIFT_LABEL_A11Y}
       className="rounded-full px-2 py-2 font-bold whitespace-nowrap text-brand transition-colors hover:text-brand-dark sm:px-3"
     >
-      <span className="hidden min-[400px]:inline">The </span>₦59K Gift
+      <GiftLabel shortOnPhones />
     </Link>
   );
 }
@@ -23,8 +26,8 @@ export async function GiftNavLink() {
 export async function GiftFooterLink() {
   if (!(await giftIsLive())) return null;
   return (
-    <Link href="/gift" className="transition-colors hover:text-brand">
-      {GIFT.name}
+    <Link href="/gift" aria-label={GIFT_LABEL_A11Y} className="transition-colors hover:text-brand">
+      <GiftLabel />
     </Link>
   );
 }
@@ -33,10 +36,10 @@ export async function GiftFooterLink() {
 export async function GiftBanner() {
   if (!(await giftIsLive())) return null;
   return (
-    <aside aria-label={GIFT.name} className="bg-brand-dark text-white">
+    <aside aria-label={GIFT_LABEL_A11Y} className="bg-brand-dark text-white">
       <div className="wrap flex flex-col items-start gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:py-3">
         <p className="font-bold leading-snug">
-          {GIFT.name}: premium fabric, gift-wrapped and delivered. Only {GIFT.maxBoxes} boxes.
+          <GiftLabel />: premium fabric, gift-wrapped and delivered. Only {GIFT.maxBoxes} boxes.
         </p>
         <Link
           href="/gift"

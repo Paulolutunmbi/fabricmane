@@ -16,6 +16,8 @@ import { getGiftPrices } from "@/lib/gift/prices";
 import { naira, nairaShort } from "@/lib/gift/pricing";
 import { bulkUnitPrice, GIFT, TIER_LIST, type GiftOption, type GiftPrices, type GiftTier } from "@/lib/gift/settings";
 import { signFormStart } from "@/lib/gift/spam";
+import { GIFT_LABEL_TEXT } from "@/lib/gift/label";
+import { GiftLabel } from "@/components/gift/GiftLabel";
 
 const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
 
@@ -23,17 +25,17 @@ const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
 const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box. Only ${GIFT.maxBoxes} boxes.`;
 
 export const metadata: Metadata = {
-  title: GIFT.name,
+  title: GIFT_LABEL_TEXT, // display label only; GIFT.name and the tier names are unchanged
   description: DESCRIPTION,
   alternates: { canonical: "/gift" },
   openGraph: {
-    title: GIFT.name,
+    title: GIFT_LABEL_TEXT,
     description: DESCRIPTION,
     url: "/gift",
     siteName: "The Fabric Mane",
     images: [{ url: "/logos/social/og-image-1200x630.png", width: 1200, height: 630, alt: "The Fabric Mane" }],
   },
-  twitter: { card: "summary_large_image", title: GIFT.name, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: GIFT_LABEL_TEXT, description: DESCRIPTION },
 };
 
 const FABRIC_ID = /^FB-\d{6}$/;
@@ -124,7 +126,7 @@ async function OrderArea({ prices }: { prices: GiftPrices }) {
 function Ended() {
   return (
     <div className="wrap max-w-2xl py-20 text-center">
-      <h1 className="text-4xl sm:text-5xl">{GIFT.name}</h1>
+      <h1 className="text-4xl sm:text-5xl"><GiftLabel /></h1>
       {/* WORDING: owner to confirm */}
       <p className="mx-auto mt-4 max-w-md text-lg text-muted">This campaign has ended. Thank you to everyone who ordered.</p>
       <Link href="/fabrics/all" className="mt-8 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
@@ -145,7 +147,7 @@ export default async function GiftPage() {
         <p className="text-sm font-bold text-brand">
           From {naira(LOWEST_PRICE)} per box · Only {GIFT.maxBoxes} boxes
         </p>
-        <h1 className="mt-2 text-[2.6rem] sm:text-6xl">{GIFT.name}</h1>
+        <h1 className="mt-2 text-[2.6rem] sm:text-6xl"><GiftLabel /></h1>
         <span aria-hidden className="mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
         <p className="mt-6 max-w-xl text-lg text-muted">
           Premium fabric for one outfit, gift-wrapped with a handwritten card carrying your message, delivered to your
