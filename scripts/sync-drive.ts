@@ -28,6 +28,7 @@ import { DEFAULT_MAX_BYTES, requireEnv } from "./lib/config";
 import { configureCloudinary } from "./lib/cloudinary";
 import { uploadBuffer } from "./lib/cloudinary-buffer";
 import { detectFaces, faceCount } from "./lib/faces";
+import { findFlags, holdFabric } from "../src/lib/people";
 import { shrinkToLimit } from "./lib/shrink";
 import { FOLDER_MIME, collectImages, downloadFile, listChildren, type DriveImage } from "./lib/drive";
 import { describePath } from "./lib/folderName";
@@ -173,10 +174,11 @@ async function main(): Promise<void> {
         };
         // People filter: Cloudinary face detection on every new import (a photo that was already in Cloudinary returns no
         // detection on upload, so it is checked with explicit). A photo flagged before, or any photo from a Drive file that
-        // was flagged before, stays flagged; one the owner cleared (people-detect --restore) is never flagged again.
+        // was flagged before (the personflags collection, by Drive file ID or photo hash, including people-detect --flag),
+        // stays flagged; one the owner cleared (people-detect --restore) is not flagged again by detection.
         const faces = up.existing ? await detectFaces(up.public_id) : faceCount(up);
-        const flaggedBefore = existing?.hasPerson || (await Fabric.exists({ driveFileId: img.id, hasPerson: true, personCleared: { $ne: true } }));
-        const hasPerson = !existing?.personCleared && (faces > 0 || Boolean(flaggedBefore));
+        const flags = await findFlags({ driveFileId: img.id, contentHash: hash });
+        const hasPerson = flags.length > 0 || (!existing?.personCleared && (faces > 0 || Boolean(existing?.hasPerson)));
         if (hasPerson) counts.heldPeople++;
         const fields = {
           name: info.name, price: info.price, priceUnit: info.priceUnit, priceSort: pricePerYard(info.price, info.priceUnit),
@@ -189,12 +191,14 @@ async function main(): Promise<void> {
           // Same photo came back after being decommissioned: restock the same record (same FB ID, same URL).
           await Fabric.updateOne({ _id: existing._id }, { $set: { ...fields, images: [image], decommissionedAt: null, imagesPurgedAt: null, deletedAt: null } });
           counts.restocked++;
-          batchFabricIds.add(existing.fabricId);
+          if (hasPerson) await holdFabric(existing.fabricId, "detect"); // held: archived, out of the batch
+          else batchFabricIds.add(existing.fabricId);
         } else {
           const fabricId = await nextFabricId();
           await Fabric.create({ fabricId, ...fields, images: [image] });
           counts.imported++;
-          batchFabricIds.add(fabricId);
+          if (hasPerson) await holdFabric(fabricId, "detect"); // held: archived, out of the batch
+          else batchFabricIds.add(fabricId);
         }
       } catch (err) {
         counts.failed++;

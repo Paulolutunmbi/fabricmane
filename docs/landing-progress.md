@@ -4,3 +4,4 @@
 - 1C Home page check: done 5251996. Every fabric row (tiles, Discover, hero fallback) reads the published, person-free set through PUBLIC_FABRIC; nothing stale found.
 - 3 Testimonial lady removed: done 2cb4e0e. Matched to CP-0019 (DSC_1449); record archived, Cloudinary image kept, out of add-testimonials.ts. Not in the 15 hero looks; DSC_1449 is in the landing-candidates list (not shown on the site).
 - Final checks (15 Dec 2026): type-check, 9 tests, lint (0 errors), next build pass. Not merged into main.
+- Hardening (16 Dec 2026): held = archived + batchKey cleared + personflags collection, so main's older sync can never re-publish; --flag FB-... for missed people; 82 migrated, 82 flags; 13 tests pass. Weekly sync has not run since 8 Dec (no 15 Dec run in GitHub Actions).

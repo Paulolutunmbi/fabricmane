@@ -6,6 +6,9 @@
  *   npx tsx scripts/people-detect.ts --report         # only rewrite reports/people-review.html
  *   npx tsx scripts/people-detect.ts --restore FB-000123 FB-000456   # put these back (and never flag them again)
  *   npx tsx scripts/people-detect.ts --restore --all  # put every flagged record back
+ *   npx tsx scripts/people-detect.ts --flag FB-000123 FB-000456      # hold photos the detection missed
+ * Held = hasPerson, status "archived", batchKey cleared, plus a row in the personflags collection (src/lib/people.ts
+ * explains why: the older sync code can then never re-publish it). The Drive sync respects every flag.
  *   Add --site https://the-live-site to refresh the live site afterwards (needs REVALIDATE_SECRET).
  *
  * Scope: type "fabric" records whose image is still in Cloudinary. Customer photos (testimonials), looks and landing
@@ -19,6 +22,8 @@ import mongoose from "mongoose";
 import { configureCloudinary } from "./lib/cloudinary";
 import { detectFaces } from "./lib/faces";
 import { Fabric } from "../src/lib/Fabric";
+import { PersonFlag } from "../src/lib/PersonFlag";
+import { holdFabric, releaseFabric } from "../src/lib/people";
 import { refreshSite } from "./lib/refreshSite";
 
 const REPORTS = path.resolve("reports");
@@ -71,35 +76,53 @@ async function detect(): Promise<Progress> {
 }
 
 async function apply(progress: Progress): Promise<number> {
-  const now = new Date();
+  const ok = Object.entries(progress).filter(([, r]) => !r.error);
+  // One bulk write for the detection stamps (records never checked before only).
+  await Fabric.bulkWrite(
+    ok.map(([fabricId, r]) => ({ updateOne: { filter: { fabricId, facesCheckedAt: null }, update: { $set: { personFaces: r.faces, facesCheckedAt: new Date(r.at) } } } })),
+  );
   let flagged = 0;
-  for (const [fabricId, r] of Object.entries(progress)) {
-    if (r.error) continue;
-    await Fabric.updateOne({ fabricId }, { $set: { personFaces: r.faces, facesCheckedAt: new Date(r.at) } });
+  for (const [fabricId, r] of ok) {
     if (r.faces < 1) continue;
-    const doc = await Fabric.findOne({ fabricId, hasPerson: { $ne: true }, personCleared: { $ne: true } }).select("status").lean();
-    if (!doc) continue;
-    await Fabric.updateOne(
-      { _id: doc._id },
-      { $set: { hasPerson: true, personPrevStatus: doc.status, status: doc.status === "published" ? "draft" : doc.status, updatedAt: now } },
-    );
-    flagged++;
+    if (!(await Fabric.exists({ fabricId, hasPerson: { $ne: true }, personCleared: { $ne: true } }))) continue;
+    if (await holdFabric(fabricId, "detect")) flagged++;
   }
   return flagged;
 }
 
-async function restore(): Promise<number> {
-  const ids = args.filter((a) => /^FB-\d{6}$/.test(a));
-  if (!ids.length && !args.includes("--all")) throw new Error("Give FB IDs, or --all");
-  const filter = ids.length ? { fabricId: { $in: ids }, hasPerson: true } : { hasPerson: true };
-  const docs = await Fabric.find(filter).select("fabricId personPrevStatus status").lean();
-  for (const d of docs) {
-    await Fabric.updateOne(
-      { _id: d._id },
-      { $set: { hasPerson: false, personCleared: true, status: d.personPrevStatus || d.status, personPrevStatus: null } },
-    );
-    console.log(`  restored ${d.fabricId} -> ${d.personPrevStatus || d.status}`);
+/** --flag FB-...: people the detection missed. Held exactly like detected ones (also overrides an earlier --restore). */
+async function flagExtra(): Promise<number> {
+  const ids = args.filter((x) => /^FB-\d{6}$/.test(x));
+  if (!ids.length) throw new Error("Give FB IDs: --flag FB-000123 FB-000456");
+  let n = 0;
+  for (const id of ids) {
+    if (await holdFabric(id, "manual")) {
+      n++;
+      console.log(`  held ${id}`);
+    } else console.log(`  no fabric ${id}`);
   }
+  return n;
+}
+
+/** Brings every flagged record to the current held state and makes sure each has a flag row (idempotent). */
+async function ensureHeld(): Promise<number> {
+  const docs = await Fabric.find({ hasPerson: true }).select("fabricId status batchKey").lean();
+  const flagged = await PersonFlag.find({ fabricId: { $in: docs.map((d) => d.fabricId) }, clearedAt: null }).select("fabricId").lean();
+  const has = new Set(flagged.map((f) => f.fabricId));
+  let n = 0;
+  for (const d of docs) {
+    if (d.status === "archived" && !d.batchKey && has.has(d.fabricId)) continue;
+    await holdFabric(d.fabricId, "detect");
+    n++;
+  }
+  return n;
+}
+
+async function restore(): Promise<number> {
+  const ids = args.filter((x) => /^FB-\d{6}$/.test(x));
+  if (!ids.length && !args.includes("--all")) throw new Error("Give FB IDs, or --all");
+  const docs = await Fabric.find(ids.length ? { fabricId: { $in: ids }, hasPerson: true } : { hasPerson: true }).select("fabricId").lean();
+  for (const d of docs) console.log(`  restored ${d.fabricId} -> ${await releaseFabric(d.fabricId)}`);
   return docs.length;
 }
 
@@ -108,9 +131,9 @@ const thumb = (url: string) => url.replace("/upload/", "/upload/c_fill,w_240,h_3
 const weekOf = (batchKey?: string | null, folder?: string) => batchKey?.match(/W(\d+)/)?.[1] ?? folder?.match(/Week (\d+)/i)?.[1] ?? "?";
 
 async function writeReport(): Promise<number> {
-  const docs = await Fabric.find({ hasPerson: true }).select("fabricId category batchKey sourceFolder personFaces personPrevStatus images.url").sort({ fabricId: -1 }).lean();
+  const docs = await Fabric.find({ hasPerson: true }).select("fabricId category batchKey personPrevBatchKey sourceFolder personFaces personPrevStatus images.url").sort({ fabricId: -1 }).lean();
   const cells = docs
-    .map((d) => `<figure><a href="${esc(d.images[0]?.url ?? "")}" target="_blank"><img loading="lazy" src="${esc(thumb(d.images[0]?.url ?? ""))}" alt=""></a><figcaption><b>${d.fabricId}</b><br>${esc(d.category || "uncategorised")} · Week ${weekOf(d.batchKey, d.sourceFolder)}<br>${d.personFaces ?? 0} face(s) · was ${esc(d.personPrevStatus ?? "?")}</figcaption></figure>`)
+    .map((d) => `<figure><a href="${esc(d.images[0]?.url ?? "")}" target="_blank"><img loading="lazy" src="${esc(thumb(d.images[0]?.url ?? ""))}" alt=""></a><figcaption><b>${d.fabricId}</b><br>${esc(d.category || "uncategorised")} · Week ${weekOf(d.batchKey ?? d.personPrevBatchKey, d.sourceFolder)}<br>${d.personFaces ?? 0} face(s) · was ${esc(d.personPrevStatus ?? "?")}</figcaption></figure>`)
     .join("\n");
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>People review (${docs.length})</title>
 <style>body{font:14px system-ui,sans-serif;margin:24px;color:#222}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}figure{margin:0}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#eee}figcaption{margin-top:6px;line-height:1.4}</style></head>
@@ -131,6 +154,9 @@ ${cells}
     if (args.includes("--restore")) {
       console.log(`Restored ${await restore()} record(s).`);
       await maybeRefresh();
+    } else if (args.includes("--flag")) {
+      console.log(`Held ${await flagExtra()} record(s).`);
+      await maybeRefresh();
     } else if (!args.includes("--report")) {
       const progress = await detect();
       const errors = Object.values(progress).filter((r) => r.error).length;
@@ -140,6 +166,7 @@ ${cells}
       console.log(`Flagged and unpublished ${await apply(progress)} new record(s).`);
       await maybeRefresh();
     }
+    if (!DRY && !args.includes("--restore")) console.log(`Brought ${await ensureHeld()} older flagged record(s) to the held state.`);
     if (!DRY) console.log(`Review sheet: ${REVIEW} (${await writeReport()} flagged in total)`);
   } finally {
     await mongoose.disconnect();

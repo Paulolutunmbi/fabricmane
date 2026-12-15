@@ -47,6 +47,7 @@ export interface IFabric {
   personFaces?: number; // faces Cloudinary found
   facesCheckedAt?: Date | null; // when detection last ran on this record's image
   personPrevStatus?: string | null; // status before it was held, put back by --restore
+  personPrevBatchKey?: string | null; // batchKey before it was held (held records have none, see src/lib/people.ts)
   personCleared?: boolean; // owner said "no person here": detection never flags it again
   createdAt: Date;
   updatedAt: Date;
@@ -99,6 +100,7 @@ const FabricSchema = new Schema<IFabric>(
     personFaces: { type: Number, default: 0 },
     facesCheckedAt: { type: Date, default: null },
     personPrevStatus: { type: String, default: null },
+    personPrevBatchKey: { type: String, default: null },
     personCleared: { type: Boolean, default: false },
   },
   { timestamps: true }
