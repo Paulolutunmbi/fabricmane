@@ -28,7 +28,8 @@ const DRY = process.argv.includes("--dry-run");
 const PHOTOS = [
   { fabricId: "CP-0017", name: "DSC_2403", driveId: "1wfbszqzqVf-ZdPkVeOmBYgna85QWk-Vk" },
   { fabricId: "CP-0018", name: "DSC_0572", driveId: "1HeQj2gA5xSjOyXFzRmyR5CVxwHxpUosj" },
-  { fabricId: "CP-0019", name: "DSC_1449", driveId: "100YqJ80gKuykWQ_OZgrYAmtuR4QyeO0Y" },
+  // CP-0019 (DSC_1449) removed from the testimonials on 15 Dec 2026 at the owner's request: its record is archived, the
+  // Cloudinary image kept. Do not add it back.
   { fabricId: "CP-0020", name: "DSC_2251", driveId: "1DTFg9HtggQaHaR6ZsXFAQrf7609DU6og" },
 ] as const;
 
