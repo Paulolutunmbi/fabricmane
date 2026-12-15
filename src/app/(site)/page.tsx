@@ -9,7 +9,7 @@ import { TestimonialsSkeleton } from "@/components/Skeletons";
 import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
 import { attempt } from "@/lib/attempt";
-import { getCategoryCounts, getCategoryCovers, getHeroFabrics, getLooks } from "@/lib/fabrics";
+import { getCategoryCounts, getHeroFabrics, getLooks, getSectionImages } from "@/lib/fabrics";
 import { shuffle } from "@/lib/shuffle";
 import { contactLink } from "@/lib/whatsapp";
 
@@ -39,13 +39,33 @@ async function HeroSlideshow() {
   );
 }
 
-async function BrowseByCategory() {
-  const data = await attempt(() => Promise.all([getCategoryCounts(), getCategoryCovers()]));
-  if (!data) return <ErrorState compact title="We could not load the fabric types just now" />;
-  const [{ bySlug, categories }, covers] = data;
+const BROWSE_GRID = "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4";
+
+/** Plain placeholder tiles with the real tiles' 4:5 shape and caption height, so nothing shifts when they arrive. */
+function BrowseFallback() {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-      {categories.filter((r) => bySlug[r.slug] && covers[r.slug]).map((r) => {
+    <ul aria-hidden className={BROWSE_GRID}>
+      {Array.from({ length: 8 }, (_, i) => (
+        <li key={i}>
+          <div className="aspect-[4/5] rounded-[14px] bg-tile" />
+          <div className="mt-2.5 h-[25.5px]" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * One tile per fabric section with today's picture (getSectionImages: changes at midnight Lagos time, never a photo
+ * with a person). A section with no published, person-free fabric is hidden, and shows again when stock returns.
+ */
+async function BrowseByCategory() {
+  const data = await attempt(() => Promise.all([getCategoryCounts(), getSectionImages()]));
+  if (!data) return <ErrorState compact title="We could not load the fabric types just now" />;
+  const [{ bySlug, categories }, { images: covers }] = data;
+  return (
+    <ul className={BROWSE_GRID}>
+      {categories.filter((r) => bySlug[r.slug] && covers[r.slug]).map((r, i) => {
         const cover = covers[r.slug];
         return (
           <li key={r.slug}>
@@ -57,6 +77,7 @@ async function BrowseByCategory() {
                     alt={`${r.label} fabric: ${cover.name || cover.fabricId}`}
                     fill
                     sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
+                    loading={i === 0 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 )}
@@ -153,7 +174,9 @@ export default function Home() {
         <h2 id="browse-heading" className="mb-5 text-2xl sm:text-3xl">
           Browse by fabric
         </h2>
-        <BrowseByCategory />
+        <Suspense fallback={<BrowseFallback />}>
+          <BrowseByCategory />
+        </Suspense>
       </section>
 
       <DiscoverSection />

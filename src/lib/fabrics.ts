@@ -6,6 +6,8 @@ import { Look } from "./Look";
 import { CATEGORY_COVERS, HERO_CATEGORIES } from "./covers";
 import { readCategories, readCategoryLabels, type CategoryItem } from "./categories";
 import { categoryOf } from "./taxonomy";
+import { lagosDay, pickSectionImage, secondsToLagosMidnight } from "./section-image";
+import { eligibleSectionIds } from "./section-eligible";
 import type { SortKey } from "./sort";
 import type { FabricCardData, FabricDetailData, FabricPage, LookData, TestimonialData } from "./fabric-types";
 
@@ -15,7 +17,8 @@ import type { FabricCardData, FabricDetailData, FabricPage, LookData, Testimonia
  */
 export const PAGE_SIZE = 24;
 const FABRIC_ID = /^FB-\d{6}$/;
-const PUBLIC_FABRIC = { type: "fabric", status: "published" } as const;
+// hasPerson: photos with a person in them (Cloudinary face detection) never reach the catalogue, counts or search.
+const PUBLIC_FABRIC = { type: "fabric", status: "published", hasPerson: { $ne: true } } as const;
 
 interface RawFabric {
   fabricId: string;
@@ -215,12 +218,33 @@ async function loadCovers(): Promise<Record<string, FabricCardData>> {
   return covers;
 }
 
-/** Cover photo per category for the home page "Browse by fabric" tiles. */
-export async function getCategoryCovers(): Promise<Record<string, FabricCardData>> {
+/**
+ * Today's picture for each fabric section (home "Browse by fabric" tiles): one of the section's published, person-free
+ * fabrics, chosen by pickSectionImage from the Africa/Lagos date and the slug. The cache lasts until midnight in Lagos
+ * (and is dropped with the "fabrics" tag when the catalogue changes), so the pick is stable all day and changes at
+ * midnight. A section with no eligible fabric has no entry, so it is hidden.
+ */
+export async function getSectionImages(): Promise<{ day: string; images: Record<string, FabricCardData> }> {
   "use cache";
-  cacheLife("hours");
+  const now = new Date();
+  const toMidnight = secondsToLagosMidnight(now);
+  cacheLife({ stale: 300, revalidate: Math.max(300, toMidnight), expire: toMidnight + 86_400 });
   cacheTag("fabrics");
-  return loadCovers();
+  const day = lagosDay(now);
+  await connectDb();
+  const rows = (await Fabric.aggregate([
+    { $match: { ...PUBLIC_FABRIC, category: { $nin: [null, ""] }, "images.0.url": { $exists: true, $ne: "" } } },
+    { $group: { _id: "$category", rows: { $push: { fabricId: "$fabricId", hasPerson: "$hasPerson", image: { $first: "$images.url" } } } } },
+  ])) as { _id: string; rows: { fabricId: string; hasPerson?: boolean; image?: string }[] }[];
+  const picks = rows.map((r) => [r._id, pickSectionImage(eligibleSectionIds(r.rows), r._id, day)] as const).filter((p): p is readonly [string, string] => p[1] !== null);
+  const docs = (await Fabric.find({ fabricId: { $in: picks.map((p) => p[1]) }, ...PUBLIC_FABRIC }).select(CARD_FIELDS).lean()) as unknown as RawFabric[];
+  const byId = new Map((await cards(docs)).map((c) => [c.fabricId, c]));
+  const images: Record<string, FabricCardData> = {};
+  for (const [slug, id] of picks) {
+    const card = byId.get(id);
+    if (card) images[slug] = card;
+  }
+  return { day, images };
 }
 
 /** The newest few fabrics per category, for the Fabrics page sections. */
