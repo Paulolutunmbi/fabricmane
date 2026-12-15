@@ -1,0 +1,4372 @@
+{
+ "FB-000923": {
+  "publicId": "fabricmane/fabrics/34e76af89835aec9c13359e0",
+  "faces": 0,
+  "at": "2026-12-15T21:35:43.217Z"
+ },
+ "FB-000922": {
+  "publicId": "fabricmane/fabrics/45ad21151eb864b528e95af2",
+  "faces": 0,
+  "at": "2026-12-15T21:35:44.344Z"
+ },
+ "FB-000924": {
+  "publicId": "fabricmane/fabrics/09cee1209f23c2ba49fafcb8",
+  "faces": 0,
+  "at": "2026-12-15T21:35:44.350Z"
+ },
+ "FB-000918": {
+  "publicId": "fabricmane/fabrics/42ed40262dea36c0c701fb95",
+  "faces": 0,
+  "at": "2026-12-15T21:35:45.012Z"
+ },
+ "FB-000921": {
+  "publicId": "fabricmane/fabrics/e05da3cfb57f6f077f7b20b1",
+  "faces": 0,
+  "at": "2026-12-15T21:35:46.495Z"
+ },
+ "FB-000917": {
+  "publicId": "fabricmane/fabrics/898dcad5ed604b4b9eb627f1",
+  "faces": 0,
+  "at": "2026-12-15T21:35:46.499Z"
+ },
+ "FB-000920": {
+  "publicId": "fabricmane/fabrics/d380c289ca414b2c03602409",
+  "faces": 0,
+  "at": "2026-12-15T21:35:47.065Z"
+ },
+ "FB-000916": {
+  "publicId": "fabricmane/fabrics/81209ae87c739a9c24b48b88",
+  "faces": 0,
+  "at": "2026-12-15T21:35:47.132Z"
+ },
+ "FB-000919": {
+  "publicId": "fabricmane/fabrics/bf6266b4d8cddd9bc9c15acc",
+  "faces": 0,
+  "at": "2026-12-15T21:35:47.310Z"
+ },
+ "FB-000915": {
+  "publicId": "fabricmane/fabrics/8385e128893a9944c466655b",
+  "faces": 0,
+  "at": "2026-12-15T21:35:48.253Z"
+ },
+ "FB-000914": {
+  "publicId": "fabricmane/fabrics/eae09f10150c6f2e02889d65",
+  "faces": 0,
+  "at": "2026-12-15T21:35:48.867Z"
+ },
+ "FB-000912": {
+  "publicId": "fabricmane/fabrics/6db2b8f9e85663977770b4f3",
+  "faces": 0,
+  "at": "2026-12-15T21:35:49.268Z"
+ },
+ "FB-000911": {
+  "publicId": "fabricmane/fabrics/f618d182f05633f1b7f87188",
+  "faces": 0,
+  "at": "2026-12-15T21:35:49.322Z"
+ },
+ "FB-000908": {
+  "publicId": "fabricmane/fabrics/3f00b2d51515c803b904cd10",
+  "faces": 0,
+  "at": "2026-12-15T21:35:50.103Z"
+ },
+ "FB-000910": {
+  "publicId": "fabricmane/fabrics/175369217e4c0705956b861c",
+  "faces": 0,
+  "at": "2026-12-15T21:35:50.354Z"
+ },
+ "FB-000907": {
+  "publicId": "fabricmane/fabrics/4a3988bba8861a669623972c",
+  "faces": 0,
+  "at": "2026-12-15T21:35:51.878Z"
+ },
+ "FB-000905": {
+  "publicId": "fabricmane/fabrics/398a5152a2ee797c12bab0c9",
+  "faces": 0,
+  "at": "2026-12-15T21:35:53.656Z"
+ },
+ "FB-000906": {
+  "publicId": "fabricmane/fabrics/96cceff885cba15d847cb0bc",
+  "faces": 0,
+  "at": "2026-12-15T21:35:53.737Z"
+ },
+ "FB-000913": {
+  "publicId": "fabricmane/fabrics/c1aef577648c28370c6f0b6a",
+  "faces": 0,
+  "at": "2026-12-15T21:35:54.230Z"
+ },
+ "FB-000902": {
+  "publicId": "fabricmane/fabrics/f64e2e5552f5fc0bee8587df",
+  "faces": 0,
+  "at": "2026-12-15T21:35:55.901Z"
+ },
+ "FB-000903": {
+  "publicId": "fabricmane/fabrics/10134d7d7df7ab8014905d56",
+  "faces": 0,
+  "at": "2026-12-15T21:35:56.016Z"
+ },
+ "FB-000904": {
+  "publicId": "fabricmane/fabrics/4541d5f48654431fe638d20b",
+  "faces": 0,
+  "at": "2026-12-15T21:35:56.104Z"
+ },
+ "FB-000901": {
+  "publicId": "fabricmane/fabrics/32072502b3838931fe3dce4d",
+  "faces": 0,
+  "at": "2026-12-15T21:35:56.577Z"
+ },
+ "FB-000900": {
+  "publicId": "fabricmane/fabrics/478543aa6c8c6df6b5081423",
+  "faces": 0,
+  "at": "2026-12-15T21:35:56.606Z"
+ },
+ "FB-000898": {
+  "publicId": "fabricmane/fabrics/746cc458d090369430480b2a",
+  "faces": 0,
+  "at": "2026-12-15T21:35:57.441Z"
+ },
+ "FB-000899": {
+  "publicId": "fabricmane/fabrics/c017aaa5135c40efa588462a",
+  "faces": 0,
+  "at": "2026-12-15T21:35:57.663Z"
+ },
+ "FB-000897": {
+  "publicId": "fabricmane/fabrics/bdcebb36d74264ff690e5e65",
+  "faces": 0,
+  "at": "2026-12-15T21:35:58.071Z"
+ },
+ "FB-000896": {
+  "publicId": "fabricmane/fabrics/8705e18f3d219b6bee79884d",
+  "faces": 0,
+  "at": "2026-12-15T21:35:58.074Z"
+ },
+ "FB-000893": {
+  "publicId": "fabricmane/fabrics/26e820f8877f45f9a29a33aa",
+  "faces": 0,
+  "at": "2026-12-15T21:35:58.778Z"
+ },
+ "FB-000895": {
+  "publicId": "fabricmane/fabrics/4f1dc7541ee0e066c7d281f5",
+  "faces": 0,
+  "at": "2026-12-15T21:35:58.779Z"
+ },
+ "FB-000891": {
+  "publicId": "fabricmane/fabrics/a0b5dee02c92ff2a49c5c2f6",
+  "faces": 0,
+  "at": "2026-12-15T21:35:59.343Z"
+ },
+ "FB-000892": {
+  "publicId": "fabricmane/fabrics/313d2e39498f73ad858dc6f5",
+  "faces": 0,
+  "at": "2026-12-15T21:35:59.375Z"
+ },
+ "FB-000890": {
+  "publicId": "fabricmane/fabrics/22aaf793c17e7ee2b0372132",
+  "faces": 0,
+  "at": "2026-12-15T21:36:00.066Z"
+ },
+ "FB-000888": {
+  "publicId": "fabricmane/fabrics/06fe8d5a36b7df5120deef4c",
+  "faces": 1,
+  "at": "2026-12-15T21:36:00.651Z"
+ },
+ "FB-000894": {
+  "publicId": "fabricmane/fabrics/99c7b6a55dd3cb973ba1e657",
+  "faces": 0,
+  "at": "2026-12-15T21:36:01.116Z"
+ },
+ "FB-000887": {
+  "publicId": "fabricmane/fabrics/7615644df3c6040566d6e79b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:01.239Z"
+ },
+ "FB-000889": {
+  "publicId": "fabricmane/fabrics/8da094d05e3e434abc82ffea",
+  "faces": 1,
+  "at": "2026-12-15T21:36:01.241Z"
+ },
+ "FB-000909": {
+  "publicId": "fabricmane/fabrics/83098f2a012a4babf8d3bee7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:01.865Z"
+ },
+ "FB-000885": {
+  "publicId": "fabricmane/fabrics/97f55704946749d0cbc5e9f4",
+  "faces": 0,
+  "at": "2026-12-15T21:36:01.866Z"
+ },
+ "FB-000886": {
+  "publicId": "fabricmane/fabrics/2e7498a12291bd9af78b0f20",
+  "faces": 0,
+  "at": "2026-12-15T21:36:02.604Z"
+ },
+ "FB-000884": {
+  "publicId": "fabricmane/fabrics/70a83152d5ff252a936599e0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:03.301Z"
+ },
+ "FB-000882": {
+  "publicId": "fabricmane/fabrics/5df93f9f7547661a73697192",
+  "faces": 0,
+  "at": "2026-12-15T21:36:03.305Z"
+ },
+ "FB-000883": {
+  "publicId": "fabricmane/fabrics/a42620e52a24590cd6764f80",
+  "faces": 0,
+  "at": "2026-12-15T21:36:03.372Z"
+ },
+ "FB-000881": {
+  "publicId": "fabricmane/fabrics/e9a536964f1a806f807a0d7b",
+  "faces": 1,
+  "at": "2026-12-15T21:36:03.630Z"
+ },
+ "FB-000880": {
+  "publicId": "fabricmane/fabrics/cf809956292cc326c254163f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:04.036Z"
+ },
+ "FB-000878": {
+  "publicId": "fabricmane/fabrics/871684cb472adc37607912d3",
+  "faces": 0,
+  "at": "2026-12-15T21:36:04.038Z"
+ },
+ "FB-000875": {
+  "publicId": "fabricmane/fabrics/40bcbe4822f4301c3a2d140e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:04.709Z"
+ },
+ "FB-000876": {
+  "publicId": "fabricmane/fabrics/ffd636649c1e6af49cda2b9c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:04.713Z"
+ },
+ "FB-000879": {
+  "publicId": "fabricmane/fabrics/f86e131e51c36c7af6267012",
+  "faces": 0,
+  "at": "2026-12-15T21:36:04.789Z"
+ },
+ "FB-000877": {
+  "publicId": "fabricmane/fabrics/adf02c6bbec350a5e80ec228",
+  "faces": 0,
+  "at": "2026-12-15T21:36:05.148Z"
+ },
+ "FB-000871": {
+  "publicId": "fabricmane/fabrics/c74d5da20652b68b805e9b94",
+  "faces": 0,
+  "at": "2026-12-15T21:36:06.111Z"
+ },
+ "FB-000873": {
+  "publicId": "fabricmane/fabrics/dc618a97ad6b08cba35316a7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:06.528Z"
+ },
+ "FB-000872": {
+  "publicId": "fabricmane/fabrics/13555d157ad2f388c1b6274a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:06.530Z"
+ },
+ "FB-000874": {
+  "publicId": "fabricmane/fabrics/337ea6db0335ac78cfa6a2ec",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.016Z"
+ },
+ "FB-000870": {
+  "publicId": "fabricmane/fabrics/84eafad05e3754d1c521af95",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.219Z"
+ },
+ "FB-000869": {
+  "publicId": "fabricmane/fabrics/a15ff3ed0a24b4a6069d66cb",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.224Z"
+ },
+ "FB-000868": {
+  "publicId": "fabricmane/fabrics/22196e9d2f521c75c104f0a2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.317Z"
+ },
+ "FB-000864": {
+  "publicId": "fabricmane/fabrics/a60064c88ea053f8d4423e03",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.934Z"
+ },
+ "FB-000867": {
+  "publicId": "fabricmane/fabrics/1214852ba35f9faa2d1df314",
+  "faces": 0,
+  "at": "2026-12-15T21:36:07.937Z"
+ },
+ "FB-000865": {
+  "publicId": "fabricmane/fabrics/be6ee6ededdb889230496106",
+  "faces": 0,
+  "at": "2026-12-15T21:36:08.181Z"
+ },
+ "FB-000866": {
+  "publicId": "fabricmane/fabrics/95d3bb0b73ab102525168e07",
+  "faces": 0,
+  "at": "2026-12-15T21:36:08.261Z"
+ },
+ "FB-000862": {
+  "publicId": "fabricmane/fabrics/331b1eab5c6e4a46721d1866",
+  "faces": 0,
+  "at": "2026-12-15T21:36:08.567Z"
+ },
+ "FB-000863": {
+  "publicId": "fabricmane/fabrics/35c3f4a94e332cd84b107e91",
+  "faces": 0,
+  "at": "2026-12-15T21:36:08.758Z"
+ },
+ "FB-000861": {
+  "publicId": "fabricmane/fabrics/7b0f814eded604d598b751c7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:08.885Z"
+ },
+ "FB-000860": {
+  "publicId": "fabricmane/fabrics/9627a6d31fdf3dbb4549a14a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:09.264Z"
+ },
+ "FB-000859": {
+  "publicId": "fabricmane/fabrics/30dc6dedc5a00d4c2169b519",
+  "faces": 0,
+  "at": "2026-12-15T21:36:09.400Z"
+ },
+ "FB-000858": {
+  "publicId": "fabricmane/fabrics/4a37c7e967f5642f4638ad5d",
+  "faces": 0,
+  "at": "2026-12-15T21:36:09.409Z"
+ },
+ "FB-000857": {
+  "publicId": "fabricmane/fabrics/41429c8ead90e9d136c33c2e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:09.575Z"
+ },
+ "FB-000856": {
+  "publicId": "fabricmane/fabrics/1ab38cd9eb8fb9c58ee0c5e2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:10.217Z"
+ },
+ "FB-000855": {
+  "publicId": "fabricmane/fabrics/66d9de457e1a8643d67f6c9d",
+  "faces": 0,
+  "at": "2026-12-15T21:36:10.220Z"
+ },
+ "FB-000854": {
+  "publicId": "fabricmane/fabrics/b328cff1b9ed00147b8f3316",
+  "faces": 1,
+  "at": "2026-12-15T21:36:10.223Z"
+ },
+ "FB-000853": {
+  "publicId": "fabricmane/fabrics/5dc2a57651e97e64f379a624",
+  "faces": 0,
+  "at": "2026-12-15T21:36:10.422Z"
+ },
+ "FB-000850": {
+  "publicId": "fabricmane/fabrics/99678d3bab68d900d1db710b",
+  "faces": 1,
+  "at": "2026-12-15T21:36:10.942Z"
+ },
+ "FB-000851": {
+  "publicId": "fabricmane/fabrics/0029496403d15ff2492803d9",
+  "faces": 2,
+  "at": "2026-12-15T21:36:11.053Z"
+ },
+ "FB-000849": {
+  "publicId": "fabricmane/fabrics/6bd889f4adb3b3d730037689",
+  "faces": 1,
+  "at": "2026-12-15T21:36:11.309Z"
+ },
+ "FB-000852": {
+  "publicId": "fabricmane/fabrics/4e29c59937ddf6cc1c8293a0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:11.392Z"
+ },
+ "FB-000845": {
+  "publicId": "fabricmane/fabrics/a291bc1d33a19a62bf97fac0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:12.117Z"
+ },
+ "FB-000846": {
+  "publicId": "fabricmane/fabrics/936a59fdcd8b5fb60d2ba6eb",
+  "faces": 0,
+  "at": "2026-12-15T21:36:12.119Z"
+ },
+ "FB-000848": {
+  "publicId": "fabricmane/fabrics/7f43b8fe86a61e16a74e01f2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:12.339Z"
+ },
+ "FB-000847": {
+  "publicId": "fabricmane/fabrics/d9d47689f227c85f76a974ac",
+  "faces": 0,
+  "at": "2026-12-15T21:36:12.693Z"
+ },
+ "FB-000842": {
+  "publicId": "fabricmane/fabrics/7ce19dea7c6a9d5535b35bc5",
+  "faces": 2,
+  "at": "2026-12-15T21:36:13.384Z"
+ },
+ "FB-000841": {
+  "publicId": "fabricmane/fabrics/9863c52af7688c22eef883f8",
+  "faces": 0,
+  "at": "2026-12-15T21:36:14.117Z"
+ },
+ "FB-000844": {
+  "publicId": "fabricmane/fabrics/a11bba82da2668d00affe38a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:14.170Z"
+ },
+ "FB-000840": {
+  "publicId": "fabricmane/fabrics/d2646994aeccfe370c4a8bf5",
+  "faces": 0,
+  "at": "2026-12-15T21:36:14.175Z"
+ },
+ "FB-000843": {
+  "publicId": "fabricmane/fabrics/65dc4b84f5fe4de03c969e2c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:14.378Z"
+ },
+ "FB-000836": {
+  "publicId": "fabricmane/fabrics/d413842ac613a0415a18b840",
+  "faces": 0,
+  "at": "2026-12-15T21:36:15.250Z"
+ },
+ "FB-000837": {
+  "publicId": "fabricmane/fabrics/4c0eac2c4eaa5f975b6cb1e7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:15.614Z"
+ },
+ "FB-000838": {
+  "publicId": "fabricmane/fabrics/5a23d0d4c3889db35c78954f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:15.711Z"
+ },
+ "FB-000839": {
+  "publicId": "fabricmane/fabrics/ce7e525ba2c761a1a5d436c0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:15.713Z"
+ },
+ "FB-000835": {
+  "publicId": "fabricmane/fabrics/f8dbbbe38df54ee8142e17a0",
+  "faces": 1,
+  "at": "2026-12-15T21:36:16.041Z"
+ },
+ "FB-000834": {
+  "publicId": "fabricmane/fabrics/c701d778a79ad919ac69a1b2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:16.314Z"
+ },
+ "FB-000832": {
+  "publicId": "fabricmane/fabrics/d77461bf4452b39e39651c75",
+  "faces": 0,
+  "at": "2026-12-15T21:36:16.603Z"
+ },
+ "FB-000833": {
+  "publicId": "fabricmane/fabrics/e6c9579fae0e8e9be4ae12d5",
+  "faces": 1,
+  "at": "2026-12-15T21:36:16.607Z"
+ },
+ "FB-000828": {
+  "publicId": "fabricmane/fabrics/2ed4584f4da457a9e2b3b91c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:17.482Z"
+ },
+ "FB-000830": {
+  "publicId": "fabricmane/fabrics/fe8436bd5c7fcb594e480cb1",
+  "faces": 0,
+  "at": "2026-12-15T21:36:17.829Z"
+ },
+ "FB-000831": {
+  "publicId": "fabricmane/fabrics/b12aa334447180ffaecc3b96",
+  "faces": 0,
+  "at": "2026-12-15T21:36:17.964Z"
+ },
+ "FB-000827": {
+  "publicId": "fabricmane/fabrics/2a758c053c38475836165a01",
+  "faces": 0,
+  "at": "2026-12-15T21:36:18.181Z"
+ },
+ "FB-000825": {
+  "publicId": "fabricmane/fabrics/322f27461bd8bd584f6330b6",
+  "faces": 0,
+  "at": "2026-12-15T21:36:18.698Z"
+ },
+ "FB-000824": {
+  "publicId": "fabricmane/fabrics/10673ef752c52c05051b4ca6",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.130Z"
+ },
+ "FB-000829": {
+  "publicId": "fabricmane/fabrics/493d300d806c6edb68fdf03f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.132Z"
+ },
+ "FB-000826": {
+  "publicId": "fabricmane/fabrics/63f23922cd29d4b89b1713c4",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.133Z"
+ },
+ "FB-000820": {
+  "publicId": "fabricmane/fabrics/a9ba90bc78563fa5ac65d135",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.660Z"
+ },
+ "FB-000823": {
+  "publicId": "fabricmane/fabrics/8dbe50c38ce79e6fa3212ac6",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.700Z"
+ },
+ "FB-000821": {
+  "publicId": "fabricmane/fabrics/094c106d3cff63c742fb2890",
+  "faces": 0,
+  "at": "2026-12-15T21:36:19.789Z"
+ },
+ "FB-000818": {
+  "publicId": "fabricmane/fabrics/0d2de7c2a5c8f213cb8ea97e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:20.326Z"
+ },
+ "FB-000817": {
+  "publicId": "fabricmane/fabrics/c325a86306b862777da8b9c6",
+  "faces": 0,
+  "at": "2026-12-15T21:36:20.593Z"
+ },
+ "FB-000822": {
+  "publicId": "fabricmane/fabrics/3429ce1c37e238ed7486bdc5",
+  "faces": 0,
+  "at": "2026-12-15T21:36:20.765Z"
+ },
+ "FB-000819": {
+  "publicId": "fabricmane/fabrics/7d704cfedd6c5d110d53fda3",
+  "faces": 0,
+  "at": "2026-12-15T21:36:20.826Z"
+ },
+ "FB-000815": {
+  "publicId": "fabricmane/fabrics/c2dfcaa6543c8ed6425db46a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:21.295Z"
+ },
+ "FB-000814": {
+  "publicId": "fabricmane/fabrics/649261b09c7e892cf1b03b95",
+  "faces": 0,
+  "at": "2026-12-15T21:36:21.452Z"
+ },
+ "FB-000813": {
+  "publicId": "fabricmane/fabrics/b56c496a86fdb677144ddac9",
+  "faces": 0,
+  "at": "2026-12-15T21:36:21.696Z"
+ },
+ "FB-000811": {
+  "publicId": "fabricmane/fabrics/0fd722ec1f47e329e927a81d",
+  "faces": 0,
+  "at": "2026-12-15T21:36:22.053Z"
+ },
+ "FB-000816": {
+  "publicId": "fabricmane/fabrics/1b1300927845676491c51c62",
+  "faces": 0,
+  "at": "2026-12-15T21:36:22.055Z"
+ },
+ "FB-000810": {
+  "publicId": "fabricmane/fabrics/086925e15a61b8cb6d0b5bfc",
+  "faces": 0,
+  "at": "2026-12-15T21:36:22.278Z"
+ },
+ "FB-000812": {
+  "publicId": "fabricmane/fabrics/dd0e5bff031514a91527d4b0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:22.333Z"
+ },
+ "FB-000806": {
+  "publicId": "fabricmane/fabrics/dda5f158abe828b7ece8106b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:23.016Z"
+ },
+ "FB-000809": {
+  "publicId": "fabricmane/fabrics/e5b2e8621d57d643c8ee4d4b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:23.088Z"
+ },
+ "FB-000808": {
+  "publicId": "fabricmane/fabrics/f486146bcbf2245b00c2056a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:23.659Z"
+ },
+ "FB-000805": {
+  "publicId": "fabricmane/fabrics/db91826f4bc672f6539b566b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:23.711Z"
+ },
+ "FB-000807": {
+  "publicId": "fabricmane/fabrics/077dfcc928bb83624e7c2c7b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:23.888Z"
+ },
+ "FB-000804": {
+  "publicId": "fabricmane/fabrics/4b1a5dfc2a5978c34db5fecd",
+  "faces": 0,
+  "at": "2026-12-15T21:36:24.582Z"
+ },
+ "FB-000803": {
+  "publicId": "fabricmane/fabrics/eb2e3284abd23fb40c505118",
+  "faces": 0,
+  "at": "2026-12-15T21:36:24.585Z"
+ },
+ "FB-000799": {
+  "publicId": "fabricmane/fabrics/9d3bdddc716476d0780aeb6d",
+  "faces": 0,
+  "at": "2026-12-15T21:36:25.164Z"
+ },
+ "FB-000801": {
+  "publicId": "fabricmane/fabrics/7f15bd122f6e6ee489cde926",
+  "faces": 0,
+  "at": "2026-12-15T21:36:25.549Z"
+ },
+ "FB-000800": {
+  "publicId": "fabricmane/fabrics/c01b2a5e77583436c8b18a7c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:25.733Z"
+ },
+ "FB-000802": {
+  "publicId": "fabricmane/fabrics/436a1bdf3a4fa5f14625d4b2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:25.735Z"
+ },
+ "FB-000798": {
+  "publicId": "fabricmane/fabrics/755abff9dde03f7f5a6b6e2b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:25.959Z"
+ },
+ "FB-000797": {
+  "publicId": "fabricmane/fabrics/295086fe026b9b3fc964ae4f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:26.192Z"
+ },
+ "FB-000793": {
+  "publicId": "fabricmane/fabrics/0b8079eae5f5764b4b51fe71",
+  "faces": 0,
+  "at": "2026-12-15T21:36:26.901Z"
+ },
+ "FB-000796": {
+  "publicId": "fabricmane/fabrics/e8b8008d3e01af0724e472da",
+  "faces": 0,
+  "at": "2026-12-15T21:36:27.175Z"
+ },
+ "FB-000795": {
+  "publicId": "fabricmane/fabrics/191aade8ed33493ffa387703",
+  "faces": 0,
+  "at": "2026-12-15T21:36:27.382Z"
+ },
+ "FB-000794": {
+  "publicId": "fabricmane/fabrics/43a9e50e5a7295b0c95a69c6",
+  "faces": 0,
+  "at": "2026-12-15T21:36:27.479Z"
+ },
+ "FB-000792": {
+  "publicId": "fabricmane/fabrics/5ebd8ffdbe19f1784b14050c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:27.760Z"
+ },
+ "FB-000790": {
+  "publicId": "fabricmane/fabrics/c97041eca18e4de195652d1b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.113Z"
+ },
+ "FB-000788": {
+  "publicId": "fabricmane/fabrics/64ded213d3f7e2c8d10b416b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.417Z"
+ },
+ "FB-000789": {
+  "publicId": "fabricmane/fabrics/14e466f107fb669731a72e0c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.510Z"
+ },
+ "FB-000791": {
+  "publicId": "fabricmane/fabrics/996a5a201ba3682c0ca5e0de",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.591Z"
+ },
+ "FB-000787": {
+  "publicId": "fabricmane/fabrics/abf60e400b54ca9f2c03a20f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.800Z"
+ },
+ "FB-000786": {
+  "publicId": "fabricmane/fabrics/a7cfc5f73264d52bf5526bfb",
+  "faces": 0,
+  "at": "2026-12-15T21:36:28.972Z"
+ },
+ "FB-000784": {
+  "publicId": "fabricmane/fabrics/5bc8b3e61670188c74cc7953",
+  "faces": 0,
+  "at": "2026-12-15T21:36:29.257Z"
+ },
+ "FB-000781": {
+  "publicId": "fabricmane/fabrics/941c762caad68fc82a31c615",
+  "faces": 0,
+  "at": "2026-12-15T21:36:29.864Z"
+ },
+ "FB-000785": {
+  "publicId": "fabricmane/fabrics/b1e9812f034d5cb487b482ac",
+  "faces": 0,
+  "at": "2026-12-15T21:36:30.102Z"
+ },
+ "FB-000782": {
+  "publicId": "fabricmane/fabrics/44d4c5857ac37db9334d384a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:30.326Z"
+ },
+ "FB-000783": {
+  "publicId": "fabricmane/fabrics/277d91fd5124ef0a385791b2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:30.327Z"
+ },
+ "FB-000779": {
+  "publicId": "fabricmane/fabrics/ae31c7742f0a04ad30f5a278",
+  "faces": 0,
+  "at": "2026-12-15T21:36:30.876Z"
+ },
+ "FB-000777": {
+  "publicId": "fabricmane/fabrics/fefc0bcf0b6bf49cc91afe65",
+  "faces": 0,
+  "at": "2026-12-15T21:36:31.035Z"
+ },
+ "FB-000780": {
+  "publicId": "fabricmane/fabrics/f5b0e3df4f14a596dfacde12",
+  "faces": 0,
+  "at": "2026-12-15T21:36:31.286Z"
+ },
+ "FB-000778": {
+  "publicId": "fabricmane/fabrics/fa788230fa7d08ab4f24e29e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:31.377Z"
+ },
+ "FB-000776": {
+  "publicId": "fabricmane/fabrics/63143398c19d2b2f17be50f1",
+  "faces": 0,
+  "at": "2026-12-15T21:36:31.464Z"
+ },
+ "FB-000775": {
+  "publicId": "fabricmane/fabrics/665480000961834aa12edf22",
+  "faces": 0,
+  "at": "2026-12-15T21:36:31.698Z"
+ },
+ "FB-000772": {
+  "publicId": "fabricmane/fabrics/7ca885e45b2fefcb832e4e8b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:32.091Z"
+ },
+ "FB-000773": {
+  "publicId": "fabricmane/fabrics/66756c264884cc3f7ea63dd5",
+  "faces": 0,
+  "at": "2026-12-15T21:36:32.127Z"
+ },
+ "FB-000774": {
+  "publicId": "fabricmane/fabrics/1dae777659156576358fdc93",
+  "faces": 1,
+  "at": "2026-12-15T21:36:32.224Z"
+ },
+ "FB-000771": {
+  "publicId": "fabricmane/fabrics/454259c2c3269e390f8f4685",
+  "faces": 0,
+  "at": "2026-12-15T21:36:32.423Z"
+ },
+ "FB-000768": {
+  "publicId": "fabricmane/fabrics/7337ba8f66748c21be684fb0",
+  "faces": 0,
+  "at": "2026-12-15T21:36:32.964Z"
+ },
+ "FB-000770": {
+  "publicId": "fabricmane/fabrics/4b47ad7aaba7c5d9f5f664ef",
+  "faces": 0,
+  "at": "2026-12-15T21:36:32.966Z"
+ },
+ "FB-000769": {
+  "publicId": "fabricmane/fabrics/e540a0bea2c7dfa08e1ba345",
+  "faces": 0,
+  "at": "2026-12-15T21:36:33.160Z"
+ },
+ "FB-000767": {
+  "publicId": "fabricmane/fabrics/e29cc6a06f6290d4a99e9e98",
+  "faces": 1,
+  "at": "2026-12-15T21:36:33.499Z"
+ },
+ "FB-000766": {
+  "publicId": "fabricmane/fabrics/0630e0857edd78d8fda641e2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:33.555Z"
+ },
+ "FB-000765": {
+  "publicId": "fabricmane/fabrics/a92c6a3cfead8180a78f4bf2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:33.781Z"
+ },
+ "FB-000763": {
+  "publicId": "fabricmane/fabrics/2596177b010e817bbe089e7a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:34.418Z"
+ },
+ "FB-000764": {
+  "publicId": "fabricmane/fabrics/452e2552b46131377c4ce52f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:34.667Z"
+ },
+ "FB-000761": {
+  "publicId": "fabricmane/fabrics/d3f525a4d75132b1fc7ed88d",
+  "faces": 0,
+  "at": "2026-12-15T21:36:35.020Z"
+ },
+ "FB-000760": {
+  "publicId": "fabricmane/fabrics/d8fa89487f3c537026e0d492",
+  "faces": 0,
+  "at": "2026-12-15T21:36:35.406Z"
+ },
+ "FB-000762": {
+  "publicId": "fabricmane/fabrics/2075f1a49b7d417f5d08a715",
+  "faces": 0,
+  "at": "2026-12-15T21:36:36.025Z"
+ },
+ "FB-000757": {
+  "publicId": "fabricmane/fabrics/e56e758ed7054ac9f77dfdcd",
+  "faces": 1,
+  "at": "2026-12-15T21:36:36.315Z"
+ },
+ "FB-000758": {
+  "publicId": "fabricmane/fabrics/d0e4bed1f88e32e7f00cf58e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:36.679Z"
+ },
+ "FB-000759": {
+  "publicId": "fabricmane/fabrics/d9f9587de641cc4dc1d64801",
+  "faces": 0,
+  "at": "2026-12-15T21:36:36.683Z"
+ },
+ "FB-000755": {
+  "publicId": "fabricmane/fabrics/3c3261e15c0f6ed93b23b2fc",
+  "faces": 0,
+  "at": "2026-12-15T21:36:37.117Z"
+ },
+ "FB-000756": {
+  "publicId": "fabricmane/fabrics/71377953fede453e8e9c6fcd",
+  "faces": 0,
+  "at": "2026-12-15T21:36:37.538Z"
+ },
+ "FB-000754": {
+  "publicId": "fabricmane/fabrics/b1e32c9712ecc95d74f36194",
+  "faces": 1,
+  "at": "2026-12-15T21:36:37.806Z"
+ },
+ "FB-000752": {
+  "publicId": "fabricmane/fabrics/c6f475d13f1e9cf4ac018a74",
+  "faces": 3,
+  "at": "2026-12-15T21:36:37.946Z"
+ },
+ "FB-000753": {
+  "publicId": "fabricmane/fabrics/e0da3d0bd914416530b3d4cd",
+  "faces": 1,
+  "at": "2026-12-15T21:36:38.221Z"
+ },
+ "FB-000751": {
+  "publicId": "fabricmane/fabrics/95da2783255c8471419efc71",
+  "faces": 0,
+  "at": "2026-12-15T21:36:38.300Z"
+ },
+ "FB-000750": {
+  "publicId": "fabricmane/fabrics/0fcf6b7f4551bf77fc672619",
+  "faces": 0,
+  "at": "2026-12-15T21:36:38.493Z"
+ },
+ "FB-000749": {
+  "publicId": "fabricmane/fabrics/e904c278cd0d9ee7592003d9",
+  "faces": 0,
+  "at": "2026-12-15T21:36:38.831Z"
+ },
+ "FB-000747": {
+  "publicId": "fabricmane/fabrics/4a392d01429a42b0d14e7a98",
+  "faces": 5,
+  "at": "2026-12-15T21:36:38.994Z"
+ },
+ "FB-000748": {
+  "publicId": "fabricmane/fabrics/09ad02540eef21f472a2664b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:39.135Z"
+ },
+ "FB-000746": {
+  "publicId": "fabricmane/fabrics/d01d4a15d9b5140963fbfbe0",
+  "faces": 1,
+  "at": "2026-12-15T21:36:39.275Z"
+ },
+ "FB-000745": {
+  "publicId": "fabricmane/fabrics/0163ba252a7674f035a26b16",
+  "faces": 0,
+  "at": "2026-12-15T21:36:39.471Z"
+ },
+ "FB-000743": {
+  "publicId": "fabricmane/fabrics/ade1b54a4bc878ed96e94b6b",
+  "faces": 5,
+  "at": "2026-12-15T21:36:39.841Z"
+ },
+ "FB-000744": {
+  "publicId": "fabricmane/fabrics/e0def1ee523f572596fa84be",
+  "faces": 0,
+  "at": "2026-12-15T21:36:39.934Z"
+ },
+ "FB-000742": {
+  "publicId": "fabricmane/fabrics/300f4b85535638ed7dd9f12a",
+  "faces": 1,
+  "at": "2026-12-15T21:36:40.011Z"
+ },
+ "FB-000740": {
+  "publicId": "fabricmane/fabrics/b4c0fc8552329b70125b3700",
+  "faces": 1,
+  "at": "2026-12-15T21:36:40.654Z"
+ },
+ "FB-000738": {
+  "publicId": "fabricmane/fabrics/dd692b895e50ca7d196f03ab",
+  "faces": 0,
+  "at": "2026-12-15T21:36:40.672Z"
+ },
+ "FB-000739": {
+  "publicId": "fabricmane/fabrics/20dd239ac1c379bb3171e177",
+  "faces": 0,
+  "at": "2026-12-15T21:36:41.009Z"
+ },
+ "FB-000741": {
+  "publicId": "fabricmane/fabrics/c8420d0d6f2307948f2ae419",
+  "faces": 1,
+  "at": "2026-12-15T21:36:41.050Z"
+ },
+ "FB-000737": {
+  "publicId": "fabricmane/fabrics/5909032801c13032586bd011",
+  "faces": 0,
+  "at": "2026-12-15T21:36:41.531Z"
+ },
+ "FB-000736": {
+  "publicId": "fabricmane/fabrics/ec98ffbe4d3c3c0ffeb3bea4",
+  "faces": 0,
+  "at": "2026-12-15T21:36:41.650Z"
+ },
+ "FB-000735": {
+  "publicId": "fabricmane/fabrics/224feb6a93d94fd097c88a3e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:42.100Z"
+ },
+ "FB-000733": {
+  "publicId": "fabricmane/fabrics/7a23414ca0edd3b1e1278169",
+  "faces": 0,
+  "at": "2026-12-15T21:36:42.479Z"
+ },
+ "FB-000732": {
+  "publicId": "fabricmane/fabrics/6a421b48fb5cfcec472d6d82",
+  "faces": 0,
+  "at": "2026-12-15T21:36:42.571Z"
+ },
+ "FB-000731": {
+  "publicId": "fabricmane/fabrics/8cf243630959c440ea4fe327",
+  "faces": 0,
+  "at": "2026-12-15T21:36:42.836Z"
+ },
+ "FB-000734": {
+  "publicId": "fabricmane/fabrics/51f8841e0acbea82f307bb81",
+  "faces": 0,
+  "at": "2026-12-15T21:36:43.355Z"
+ },
+ "FB-000728": {
+  "publicId": "fabricmane/fabrics/ff834a763f0a5e6dc648c611",
+  "faces": 1,
+  "at": "2026-12-15T21:36:43.604Z"
+ },
+ "FB-000730": {
+  "publicId": "fabricmane/fabrics/2c45f8956f5b1270389b92c2",
+  "faces": 0,
+  "at": "2026-12-15T21:36:43.606Z"
+ },
+ "FB-000727": {
+  "publicId": "fabricmane/fabrics/a832d22af6719b5320541185",
+  "faces": 0,
+  "at": "2026-12-15T21:36:44.027Z"
+ },
+ "FB-000726": {
+  "publicId": "fabricmane/fabrics/fcc480f888e13f0c8a05ec5a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:44.273Z"
+ },
+ "FB-000729": {
+  "publicId": "fabricmane/fabrics/edf5dc7acba45f675b2f9cfb",
+  "faces": 1,
+  "at": "2026-12-15T21:36:44.323Z"
+ },
+ "FB-000725": {
+  "publicId": "fabricmane/fabrics/8489155f19baf605a275863b",
+  "faces": 0,
+  "at": "2026-12-15T21:36:45.365Z"
+ },
+ "FB-000722": {
+  "publicId": "fabricmane/fabrics/a0383363ac083ef8dc9b0eda",
+  "faces": 0,
+  "at": "2026-12-15T21:36:46.012Z"
+ },
+ "FB-000724": {
+  "publicId": "fabricmane/fabrics/52ad24b0528f03829c0fbdf8",
+  "faces": 0,
+  "at": "2026-12-15T21:36:46.171Z"
+ },
+ "FB-000721": {
+  "publicId": "fabricmane/fabrics/12d751c94d253a3e25011e36",
+  "faces": 1,
+  "at": "2026-12-15T21:36:46.402Z"
+ },
+ "FB-000720": {
+  "publicId": "fabricmane/fabrics/033c20c56e031f005ed97881",
+  "faces": 1,
+  "at": "2026-12-15T21:36:46.641Z"
+ },
+ "FB-000723": {
+  "publicId": "fabricmane/fabrics/b9de141f0c8e22c67e809613",
+  "faces": 0,
+  "at": "2026-12-15T21:36:46.785Z"
+ },
+ "FB-000717": {
+  "publicId": "fabricmane/fabrics/7f0c06ddb97aa8a904026efa",
+  "faces": 1,
+  "at": "2026-12-15T21:36:47.548Z"
+ },
+ "FB-000716": {
+  "publicId": "fabricmane/fabrics/7a653cc11d77a2dcf3c5b8a4",
+  "faces": 1,
+  "at": "2026-12-15T21:36:48.128Z"
+ },
+ "FB-000715": {
+  "publicId": "fabricmane/fabrics/42ebe8e67acc3a7010e91a84",
+  "faces": 0,
+  "at": "2026-12-15T21:36:49.375Z"
+ },
+ "FB-000714": {
+  "publicId": "fabricmane/fabrics/3f3a5ea399e5dd74469a9156",
+  "faces": 0,
+  "at": "2026-12-15T21:36:50.438Z"
+ },
+ "FB-000712": {
+  "publicId": "fabricmane/fabrics/0b2f53ff99e6d5c48d4106b7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:51.326Z"
+ },
+ "FB-000713": {
+  "publicId": "fabricmane/fabrics/5d6f961739e4e39b1297f487",
+  "faces": 0,
+  "at": "2026-12-15T21:36:51.554Z"
+ },
+ "FB-000710": {
+  "publicId": "fabricmane/fabrics/830fedb8f236444e9907cfa7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:52.498Z"
+ },
+ "FB-000719": {
+  "publicId": "fabricmane/fabrics/98956cf838b2acbb84c089f6",
+  "faces": 1,
+  "at": "2026-12-15T21:36:52.501Z"
+ },
+ "FB-000708": {
+  "publicId": "fabricmane/fabrics/39bf8a280d5b042a2d95e23c",
+  "faces": 0,
+  "at": "2026-12-15T21:36:53.159Z"
+ },
+ "FB-000709": {
+  "publicId": "fabricmane/fabrics/4752f8e1265ea172ed7d8980",
+  "faces": 0,
+  "at": "2026-12-15T21:36:53.516Z"
+ },
+ "FB-000707": {
+  "publicId": "fabricmane/fabrics/a5f83fe9c78507c7ab954ab9",
+  "faces": 1,
+  "at": "2026-12-15T21:36:53.758Z"
+ },
+ "FB-000705": {
+  "publicId": "fabricmane/fabrics/b28bc3ebb3467ebf62b824c8",
+  "faces": 0,
+  "at": "2026-12-15T21:36:54.338Z"
+ },
+ "FB-000706": {
+  "publicId": "fabricmane/fabrics/273ee6eecefec3bdee6d7f9f",
+  "faces": 0,
+  "at": "2026-12-15T21:36:54.517Z"
+ },
+ "FB-000711": {
+  "publicId": "fabricmane/fabrics/62bb2b199dc161f7eb644bea",
+  "faces": 1,
+  "at": "2026-12-15T21:36:54.691Z"
+ },
+ "FB-000704": {
+  "publicId": "fabricmane/fabrics/bcf5f1bb6258efad262e719a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:55.024Z"
+ },
+ "FB-000703": {
+  "publicId": "fabricmane/fabrics/d7afc8f3c6c6bdf058583f45",
+  "faces": 2,
+  "at": "2026-12-15T21:36:55.367Z"
+ },
+ "FB-000702": {
+  "publicId": "fabricmane/fabrics/8043c2822dcde1927e258d4e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:55.369Z"
+ },
+ "FB-000701": {
+  "publicId": "fabricmane/fabrics/eecf9883d0cb1b56c3172a96",
+  "faces": 1,
+  "at": "2026-12-15T21:36:55.614Z"
+ },
+ "FB-000718": {
+  "publicId": "fabricmane/fabrics/01189325df5086c2fcd89de5",
+  "faces": 1,
+  "at": "2026-12-15T21:36:55.849Z"
+ },
+ "FB-000700": {
+  "publicId": "fabricmane/fabrics/ac3e80fb09675bb7bc00c611",
+  "faces": 0,
+  "at": "2026-12-15T21:36:55.912Z"
+ },
+ "FB-000699": {
+  "publicId": "fabricmane/fabrics/fe7db27902e6317fdf692ab7",
+  "faces": 0,
+  "at": "2026-12-15T21:36:55.968Z"
+ },
+ "FB-000697": {
+  "publicId": "fabricmane/fabrics/7305c33cfc7e898938915ea5",
+  "faces": 1,
+  "at": "2026-12-15T21:36:56.532Z"
+ },
+ "FB-000696": {
+  "publicId": "fabricmane/fabrics/170dc68335fcd77ef307d42c",
+  "faces": 1,
+  "at": "2026-12-15T21:36:56.548Z"
+ },
+ "FB-000698": {
+  "publicId": "fabricmane/fabrics/ac7f8c86451952395c9bf4ad",
+  "faces": 1,
+  "at": "2026-12-15T21:36:56.849Z"
+ },
+ "FB-000693": {
+  "publicId": "fabricmane/fabrics/c9e2fe8f20cae6579ead431a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:57.169Z"
+ },
+ "FB-000694": {
+  "publicId": "fabricmane/fabrics/2ebe2f894622f9a572c0037e",
+  "faces": 0,
+  "at": "2026-12-15T21:36:57.171Z"
+ },
+ "FB-000692": {
+  "publicId": "fabricmane/fabrics/76ad5dafd7d431d104bfb3d1",
+  "faces": 0,
+  "at": "2026-12-15T21:36:57.444Z"
+ },
+ "FB-000695": {
+  "publicId": "fabricmane/fabrics/4ae8487e1bf033b436c246db",
+  "faces": 0,
+  "at": "2026-12-15T21:36:57.538Z"
+ },
+ "FB-000690": {
+  "publicId": "fabricmane/fabrics/20c5f1444afd183c150a9e01",
+  "faces": 1,
+  "at": "2026-12-15T21:36:57.884Z"
+ },
+ "FB-000691": {
+  "publicId": "fabricmane/fabrics/c5082162456f75b2375798e5",
+  "faces": 0,
+  "at": "2026-12-15T21:36:57.945Z"
+ },
+ "FB-000688": {
+  "publicId": "fabricmane/fabrics/8e5d9804c7c923cd8667f1f0",
+  "faces": 1,
+  "at": "2026-12-15T21:36:58.138Z"
+ },
+ "FB-000685": {
+  "publicId": "fabricmane/fabrics/04c2494983daccb7c7a39a67",
+  "faces": 0,
+  "at": "2026-12-15T21:36:58.761Z"
+ },
+ "FB-000687": {
+  "publicId": "fabricmane/fabrics/d8091e12c84bb6af02f8593a",
+  "faces": 0,
+  "at": "2026-12-15T21:36:59.091Z"
+ },
+ "FB-000689": {
+  "publicId": "fabricmane/fabrics/ccf3c62ba54dbd597fa14f9c",
+  "faces": 1,
+  "at": "2026-12-15T21:36:59.461Z"
+ },
+ "FB-000686": {
+  "publicId": "fabricmane/fabrics/5c6a7f77e9a84f268abb5007",
+  "faces": 0,
+  "at": "2026-12-15T21:36:59.531Z"
+ },
+ "FB-000681": {
+  "publicId": "fabricmane/fabrics/7a4c1690bfdb23341fb354d2",
+  "faces": 0,
+  "at": "2026-12-15T21:37:01.258Z"
+ },
+ "FB-000683": {
+  "publicId": "fabricmane/fabrics/57847a91419ca9310899f878",
+  "faces": 0,
+  "at": "2026-12-15T21:37:01.260Z"
+ },
+ "FB-000684": {
+  "publicId": "fabricmane/fabrics/1dbccd061454fb575c29cbb7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:01.673Z"
+ },
+ "FB-000682": {
+  "publicId": "fabricmane/fabrics/f151a152cf7c673526751413",
+  "faces": 0,
+  "at": "2026-12-15T21:37:01.752Z"
+ },
+ "FB-000677": {
+  "publicId": "fabricmane/fabrics/f322bf6129262119d8dfc637",
+  "faces": 0,
+  "at": "2026-12-15T21:37:02.494Z"
+ },
+ "FB-000679": {
+  "publicId": "fabricmane/fabrics/05fc840e37a7ad249dd52315",
+  "faces": 0,
+  "at": "2026-12-15T21:37:02.510Z"
+ },
+ "FB-000680": {
+  "publicId": "fabricmane/fabrics/95661b50065b84e19615265e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:02.977Z"
+ },
+ "FB-000676": {
+  "publicId": "fabricmane/fabrics/7182cd2801db613ca1df23e6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:03.464Z"
+ },
+ "FB-000675": {
+  "publicId": "fabricmane/fabrics/03a0ea29652c0966188550ce",
+  "faces": 1,
+  "at": "2026-12-15T21:37:03.468Z"
+ },
+ "FB-000678": {
+  "publicId": "fabricmane/fabrics/14a1c9991c84b732298875dc",
+  "faces": 0,
+  "at": "2026-12-15T21:37:03.472Z"
+ },
+ "FB-000674": {
+  "publicId": "fabricmane/fabrics/913bc3eb0dd7c9b8fb43dcba",
+  "faces": 1,
+  "at": "2026-12-15T21:37:03.620Z"
+ },
+ "FB-000672": {
+  "publicId": "fabricmane/fabrics/bed10f37b36d54a8cbf62b46",
+  "faces": 0,
+  "at": "2026-12-15T21:37:04.364Z"
+ },
+ "FB-000671": {
+  "publicId": "fabricmane/fabrics/604c0e96803fc255efee7a33",
+  "faces": 1,
+  "at": "2026-12-15T21:37:04.576Z"
+ },
+ "FB-000673": {
+  "publicId": "fabricmane/fabrics/1f49eba097f6496aec7929e3",
+  "faces": 2,
+  "at": "2026-12-15T21:37:04.649Z"
+ },
+ "FB-000667": {
+  "publicId": "fabricmane/fabrics/132404d97862c3df6d940b69",
+  "faces": 0,
+  "at": "2026-12-15T21:37:05.498Z"
+ },
+ "FB-000669": {
+  "publicId": "fabricmane/fabrics/6d51a0528b5e828e06b9b11a",
+  "faces": 0,
+  "at": "2026-12-15T21:37:05.500Z"
+ },
+ "FB-000670": {
+  "publicId": "fabricmane/fabrics/2195b60e40810df7e08490b3",
+  "faces": 1,
+  "at": "2026-12-15T21:37:05.604Z"
+ },
+ "FB-000664": {
+  "publicId": "fabricmane/fabrics/bfd4dc386d1b73d75b9fb3f9",
+  "faces": 0,
+  "at": "2026-12-15T21:37:06.424Z"
+ },
+ "FB-000668": {
+  "publicId": "fabricmane/fabrics/34013c9d870020e450726b7b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:06.756Z"
+ },
+ "FB-000663": {
+  "publicId": "fabricmane/fabrics/494ae450c20e1137b9b8fe88",
+  "faces": 0,
+  "at": "2026-12-15T21:37:07.264Z"
+ },
+ "FB-000662": {
+  "publicId": "fabricmane/fabrics/d8542d88eb538456c1254ee8",
+  "faces": 1,
+  "at": "2026-12-15T21:37:07.388Z"
+ },
+ "FB-000666": {
+  "publicId": "fabricmane/fabrics/71358520b4a8f90cb30ebd78",
+  "faces": 0,
+  "at": "2026-12-15T21:37:07.455Z"
+ },
+ "FB-000665": {
+  "publicId": "fabricmane/fabrics/e40687e8945a72f56fc9d4af",
+  "faces": 0,
+  "at": "2026-12-15T21:37:07.523Z"
+ },
+ "FB-000661": {
+  "publicId": "fabricmane/fabrics/7699667072d4cf9f8f22c60f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:07.824Z"
+ },
+ "FB-000659": {
+  "publicId": "fabricmane/fabrics/1f28774dcb0f7ed6f30e8c8d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:08.655Z"
+ },
+ "FB-000657": {
+  "publicId": "fabricmane/fabrics/4f7666df981939418d2b0c47",
+  "faces": 0,
+  "at": "2026-12-15T21:37:08.745Z"
+ },
+ "FB-000658": {
+  "publicId": "fabricmane/fabrics/0a5a795c55de9b7ab268d2b7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:09.741Z"
+ },
+ "FB-000655": {
+  "publicId": "fabricmane/fabrics/1ff2a1774fa4635f5749d8bb",
+  "faces": 0,
+  "at": "2026-12-15T21:37:09.744Z"
+ },
+ "FB-000656": {
+  "publicId": "fabricmane/fabrics/2cb3f73398150e457dca473d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:10.636Z"
+ },
+ "FB-000660": {
+  "publicId": "fabricmane/fabrics/b97e9300904252395c558fbc",
+  "faces": 0,
+  "at": "2026-12-15T21:37:11.044Z"
+ },
+ "FB-000654": {
+  "publicId": "fabricmane/fabrics/92497986429b2ffb9b99cf9b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:11.872Z"
+ },
+ "FB-000653": {
+  "publicId": "fabricmane/fabrics/54b95cd7a12b16923d7ef072",
+  "faces": 0,
+  "at": "2026-12-15T21:37:11.926Z"
+ },
+ "FB-000650": {
+  "publicId": "fabricmane/fabrics/ab79d096debe4ac48addb8e2",
+  "faces": 0,
+  "at": "2026-12-15T21:37:12.972Z"
+ },
+ "FB-000651": {
+  "publicId": "fabricmane/fabrics/f49b90a8fd8432e19349deb6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:13.822Z"
+ },
+ "FB-000649": {
+  "publicId": "fabricmane/fabrics/23bfd420e4afbe3f0f90b80b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:13.823Z"
+ },
+ "FB-000648": {
+  "publicId": "fabricmane/fabrics/eb1c1bacaf9f6f6b4a9fda14",
+  "faces": 0,
+  "at": "2026-12-15T21:37:14.126Z"
+ },
+ "FB-000645": {
+  "publicId": "fabricmane/fabrics/ade3215accd1d910f7cb7e84",
+  "faces": 0,
+  "at": "2026-12-15T21:37:14.875Z"
+ },
+ "FB-000647": {
+  "publicId": "fabricmane/fabrics/da48da138b90e90d5b5b815d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:15.141Z"
+ },
+ "FB-000646": {
+  "publicId": "fabricmane/fabrics/05d5c1b191ca4bdeb302ddc3",
+  "faces": 1,
+  "at": "2026-12-15T21:37:15.765Z"
+ },
+ "FB-000652": {
+  "publicId": "fabricmane/fabrics/24f5ec1a7740d31500a6651c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:20.663Z"
+ },
+ "FB-000644": {
+  "publicId": "fabricmane/fabrics/a7ed903d3389b69e714297a3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:22.013Z"
+ },
+ "FB-000643": {
+  "publicId": "fabricmane/fabrics/8e457d93390d0f896eb0ec55",
+  "faces": 0,
+  "at": "2026-12-15T21:37:22.021Z"
+ },
+ "FB-000640": {
+  "publicId": "fabricmane/fabrics/422941e1b78626f49ead64d6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:22.629Z"
+ },
+ "FB-000639": {
+  "publicId": "fabricmane/fabrics/dfd883b7d4f7fb3af7d6bc31",
+  "faces": 0,
+  "at": "2026-12-15T21:37:22.649Z"
+ },
+ "FB-000638": {
+  "publicId": "fabricmane/fabrics/09730544a7e404492cbbaf61",
+  "faces": 1,
+  "at": "2026-12-15T21:37:23.264Z"
+ },
+ "FB-000637": {
+  "publicId": "fabricmane/fabrics/c92be0971e02cef6314bc6ae",
+  "faces": 0,
+  "at": "2026-12-15T21:37:23.475Z"
+ },
+ "FB-000642": {
+  "publicId": "fabricmane/fabrics/151c4bff46722a6cbd8a9215",
+  "faces": 1,
+  "at": "2026-12-15T21:37:23.927Z"
+ },
+ "FB-000641": {
+  "publicId": "fabricmane/fabrics/d5096f26f9bfafd72f788379",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.026Z"
+ },
+ "FB-000636": {
+  "publicId": "fabricmane/fabrics/8ecba5206ddfcb10961600c3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.028Z"
+ },
+ "FB-000635": {
+  "publicId": "fabricmane/fabrics/9a032c5e225dc47d2066b11c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.207Z"
+ },
+ "FB-000633": {
+  "publicId": "fabricmane/fabrics/daf9f105a912454eb4e8ddb5",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.688Z"
+ },
+ "FB-000634": {
+  "publicId": "fabricmane/fabrics/fa8f281c8d7b9e35f1fca6ca",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.690Z"
+ },
+ "FB-000632": {
+  "publicId": "fabricmane/fabrics/64c266ecfc0dd9ba4df88c74",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.693Z"
+ },
+ "FB-000631": {
+  "publicId": "fabricmane/fabrics/0ed179591638825316431e94",
+  "faces": 0,
+  "at": "2026-12-15T21:37:24.961Z"
+ },
+ "FB-000628": {
+  "publicId": "fabricmane/fabrics/ba6607cc968e033ca312bead",
+  "faces": 0,
+  "at": "2026-12-15T21:37:25.323Z"
+ },
+ "FB-000630": {
+  "publicId": "fabricmane/fabrics/5863e6aa582029e0cab5a620",
+  "faces": 0,
+  "at": "2026-12-15T21:37:25.325Z"
+ },
+ "FB-000627": {
+  "publicId": "fabricmane/fabrics/f457be643a664db879779636",
+  "faces": 0,
+  "at": "2026-12-15T21:37:25.570Z"
+ },
+ "FB-000629": {
+  "publicId": "fabricmane/fabrics/d45a4b26764ae2c2797f4e1e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:25.798Z"
+ },
+ "FB-000625": {
+  "publicId": "fabricmane/fabrics/6ef5eec7f9c7b3b7fef4661b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.073Z"
+ },
+ "FB-000624": {
+  "publicId": "fabricmane/fabrics/705064a05083856440dcf294",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.136Z"
+ },
+ "FB-000626": {
+  "publicId": "fabricmane/fabrics/bfb317f58122205f796ce701",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.138Z"
+ },
+ "FB-000623": {
+  "publicId": "fabricmane/fabrics/0492d9ea50b4b86100b72161",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.439Z"
+ },
+ "FB-000622": {
+  "publicId": "fabricmane/fabrics/8a786745ff3986b0734ec961",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.740Z"
+ },
+ "FB-000620": {
+  "publicId": "fabricmane/fabrics/5108964f36468b595eed737f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.745Z"
+ },
+ "FB-000621": {
+  "publicId": "fabricmane/fabrics/cef8abe317e6cbb7930ac679",
+  "faces": 0,
+  "at": "2026-12-15T21:37:26.757Z"
+ },
+ "FB-000617": {
+  "publicId": "fabricmane/fabrics/2ec7b32e5e00e93a8fda7528",
+  "faces": 0,
+  "at": "2026-12-15T21:37:27.489Z"
+ },
+ "FB-000616": {
+  "publicId": "fabricmane/fabrics/10ae3a3c748dfdc88b04cd17",
+  "faces": 0,
+  "at": "2026-12-15T21:37:27.491Z"
+ },
+ "FB-000619": {
+  "publicId": "fabricmane/fabrics/db241250f6ed0aaa86defa5e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:27.637Z"
+ },
+ "FB-000618": {
+  "publicId": "fabricmane/fabrics/be8c15a2df9985f2002b04b5",
+  "faces": 0,
+  "at": "2026-12-15T21:37:27.665Z"
+ },
+ "FB-000615": {
+  "publicId": "fabricmane/fabrics/607b5cd827311eec83d49b71",
+  "faces": 0,
+  "at": "2026-12-15T21:37:28.100Z"
+ },
+ "FB-000613": {
+  "publicId": "fabricmane/fabrics/aefccefe658e3d701b746a56",
+  "faces": 0,
+  "at": "2026-12-15T21:37:28.380Z"
+ },
+ "FB-000614": {
+  "publicId": "fabricmane/fabrics/1153887483cb81e477e8467a",
+  "faces": 0,
+  "at": "2026-12-15T21:37:29.186Z"
+ },
+ "FB-000609": {
+  "publicId": "fabricmane/fabrics/184c2ceebaf9e01605606d81",
+  "faces": 0,
+  "at": "2026-12-15T21:37:29.853Z"
+ },
+ "FB-000611": {
+  "publicId": "fabricmane/fabrics/8cc64b1a4229a47d1e217f6c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:30.114Z"
+ },
+ "FB-000610": {
+  "publicId": "fabricmane/fabrics/bfe6a32c5d424b12e307e57f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:30.116Z"
+ },
+ "FB-000606": {
+  "publicId": "fabricmane/fabrics/6692cd060c65436d3cf4f2a7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:31.062Z"
+ },
+ "FB-000612": {
+  "publicId": "fabricmane/fabrics/8d5094691e6fe0af07f3e24b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:31.078Z"
+ },
+ "FB-000608": {
+  "publicId": "fabricmane/fabrics/ce5556af82dbf665b87ed1b4",
+  "faces": 0,
+  "at": "2026-12-15T21:37:31.726Z"
+ },
+ "FB-000605": {
+  "publicId": "fabricmane/fabrics/0a43e97010e04adcfb656994",
+  "faces": 0,
+  "at": "2026-12-15T21:37:31.767Z"
+ },
+ "FB-000607": {
+  "publicId": "fabricmane/fabrics/10ab0be9814f785600b8eb9e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:33.046Z"
+ },
+ "FB-000603": {
+  "publicId": "fabricmane/fabrics/424378bca0d4e3aeb1646b53",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.098Z"
+ },
+ "FB-000602": {
+  "publicId": "fabricmane/fabrics/fa49a4a97269e9dfece5c99a",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.268Z"
+ },
+ "FB-000601": {
+  "publicId": "fabricmane/fabrics/6d97604b17695a0bdabe1f39",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.361Z"
+ },
+ "FB-000600": {
+  "publicId": "fabricmane/fabrics/db43d70e8a571c42bc6e82d0",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.940Z"
+ },
+ "FB-000599": {
+  "publicId": "fabricmane/fabrics/67e85e084ab33312ef28a95e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.948Z"
+ },
+ "FB-000604": {
+  "publicId": "fabricmane/fabrics/6d3d883674fee472ea3a0eb5",
+  "faces": 0,
+  "at": "2026-12-15T21:37:34.990Z"
+ },
+ "FB-000598": {
+  "publicId": "fabricmane/fabrics/04d7b8396f2d9dec268b2a8f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:35.083Z"
+ },
+ "FB-000597": {
+  "publicId": "fabricmane/fabrics/0d05d2b42708a0dc7a00a0e3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:35.705Z"
+ },
+ "FB-000596": {
+  "publicId": "fabricmane/fabrics/b0073206592fbf51aaed4eea",
+  "faces": 0,
+  "at": "2026-12-15T21:37:35.894Z"
+ },
+ "FB-000594": {
+  "publicId": "fabricmane/fabrics/041151d4936450581ea14bd6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.028Z"
+ },
+ "FB-000595": {
+  "publicId": "fabricmane/fabrics/b1db982779ab25dcf198d14f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.099Z"
+ },
+ "FB-000593": {
+  "publicId": "fabricmane/fabrics/ce14a48c80344073401cba07",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.438Z"
+ },
+ "FB-000592": {
+  "publicId": "fabricmane/fabrics/29fa1c5c7f07fcfc9b82905e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.700Z"
+ },
+ "FB-000591": {
+  "publicId": "fabricmane/fabrics/9483e8d2b1b372d22ca1df87",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.731Z"
+ },
+ "FB-000590": {
+  "publicId": "fabricmane/fabrics/74d7e4d58f90b4cfb19a9348",
+  "faces": 0,
+  "at": "2026-12-15T21:37:36.884Z"
+ },
+ "FB-000589": {
+  "publicId": "fabricmane/fabrics/978a5749db1d6dae907f8923",
+  "faces": 0,
+  "at": "2026-12-15T21:37:37.471Z"
+ },
+ "FB-000588": {
+  "publicId": "fabricmane/fabrics/69f514f2e4c284633f3495b3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:38.075Z"
+ },
+ "FB-000586": {
+  "publicId": "fabricmane/fabrics/0c5aa44e0acfbc9c43ad68b2",
+  "faces": 0,
+  "at": "2026-12-15T21:37:38.474Z"
+ },
+ "FB-000584": {
+  "publicId": "fabricmane/fabrics/3b1fea5e580bca5a3a331038",
+  "faces": 0,
+  "at": "2026-12-15T21:37:38.774Z"
+ },
+ "FB-000585": {
+  "publicId": "fabricmane/fabrics/6432713909688599598420c6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:38.895Z"
+ },
+ "FB-000587": {
+  "publicId": "fabricmane/fabrics/a2ad78cdbc57b78ceb684950",
+  "faces": 0,
+  "at": "2026-12-15T21:37:38.896Z"
+ },
+ "FB-000583": {
+  "publicId": "fabricmane/fabrics/ddcebc16f68a3c2114f58e26",
+  "faces": 0,
+  "at": "2026-12-15T21:37:39.112Z"
+ },
+ "FB-000581": {
+  "publicId": "fabricmane/fabrics/2509cfefe349393d02292eac",
+  "faces": 0,
+  "at": "2026-12-15T21:37:40.043Z"
+ },
+ "FB-000582": {
+  "publicId": "fabricmane/fabrics/b43d586502b941b28621ce20",
+  "faces": 1,
+  "at": "2026-12-15T21:37:40.631Z"
+ },
+ "FB-000577": {
+  "publicId": "fabricmane/fabrics/a48d2576492a3fa17db8445a",
+  "faces": 0,
+  "at": "2026-12-15T21:37:41.326Z"
+ },
+ "FB-000580": {
+  "publicId": "fabricmane/fabrics/a0b6bd3a01c9450b3f4a0b74",
+  "faces": 0,
+  "at": "2026-12-15T21:37:41.504Z"
+ },
+ "FB-000578": {
+  "publicId": "fabricmane/fabrics/88e8cb673dc305cea30e4740",
+  "faces": 0,
+  "at": "2026-12-15T21:37:42.069Z"
+ },
+ "FB-000576": {
+  "publicId": "fabricmane/fabrics/acae51444285e8732b446bfc",
+  "faces": 0,
+  "at": "2026-12-15T21:37:42.071Z"
+ },
+ "FB-000575": {
+  "publicId": "fabricmane/fabrics/aaa5b1a6ba4460639f400a34",
+  "faces": 0,
+  "at": "2026-12-15T21:37:42.073Z"
+ },
+ "FB-000579": {
+  "publicId": "fabricmane/fabrics/72fb2554ed67065546516548",
+  "faces": 0,
+  "at": "2026-12-15T21:37:42.075Z"
+ },
+ "FB-000573": {
+  "publicId": "fabricmane/fabrics/ceba711ea5af0ac26e6ce0dd",
+  "faces": 0,
+  "at": "2026-12-15T21:37:43.377Z"
+ },
+ "FB-000572": {
+  "publicId": "fabricmane/fabrics/06b1f0d78ea046d8423f4aee",
+  "faces": 0,
+  "at": "2026-12-15T21:37:44.496Z"
+ },
+ "FB-000570": {
+  "publicId": "fabricmane/fabrics/96f3ab1e789932b17326718d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:44.852Z"
+ },
+ "FB-000569": {
+  "publicId": "fabricmane/fabrics/563428b144f8057c9d2371b7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:45.723Z"
+ },
+ "FB-000568": {
+  "publicId": "fabricmane/fabrics/2eb9e2f7bc17abe3ac2e9bfb",
+  "faces": 0,
+  "at": "2026-12-15T21:37:45.725Z"
+ },
+ "FB-000574": {
+  "publicId": "fabricmane/fabrics/005756eb5154b0c8641c0c3f",
+  "faces": 0,
+  "at": "2026-12-15T21:37:45.812Z"
+ },
+ "FB-000571": {
+  "publicId": "fabricmane/fabrics/90d87a335a178f67d73fc01d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:46.480Z"
+ },
+ "FB-000567": {
+  "publicId": "fabricmane/fabrics/bac94a43292fb4a852dace38",
+  "faces": 0,
+  "at": "2026-12-15T21:37:46.936Z"
+ },
+ "FB-000565": {
+  "publicId": "fabricmane/fabrics/ba5907415480c4d523ba1ea8",
+  "faces": 0,
+  "at": "2026-12-15T21:37:46.937Z"
+ },
+ "FB-000566": {
+  "publicId": "fabricmane/fabrics/14a1b40728d57f0e2437b3be",
+  "faces": 0,
+  "at": "2026-12-15T21:37:47.764Z"
+ },
+ "FB-000564": {
+  "publicId": "fabricmane/fabrics/600928d6ced91a7cb080b0d7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:48.411Z"
+ },
+ "FB-000562": {
+  "publicId": "fabricmane/fabrics/76c79711286b33d470983995",
+  "faces": 1,
+  "at": "2026-12-15T21:37:48.413Z"
+ },
+ "FB-000563": {
+  "publicId": "fabricmane/fabrics/2680ac7289ab505cbe0ff288",
+  "faces": 0,
+  "at": "2026-12-15T21:37:48.596Z"
+ },
+ "FB-000561": {
+  "publicId": "fabricmane/fabrics/74b4ecc3e68f9c84e268df80",
+  "faces": 0,
+  "at": "2026-12-15T21:37:48.715Z"
+ },
+ "FB-000560": {
+  "publicId": "fabricmane/fabrics/84b691b6246dbe127913c8f6",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.252Z"
+ },
+ "FB-000558": {
+  "publicId": "fabricmane/fabrics/bf5ac180ccf32376cd6ec4bb",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.253Z"
+ },
+ "FB-000559": {
+  "publicId": "fabricmane/fabrics/c4321b5fcfc705a6ff0c91c8",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.254Z"
+ },
+ "FB-000557": {
+  "publicId": "fabricmane/fabrics/095b24be0eb734f30303b634",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.433Z"
+ },
+ "FB-000555": {
+  "publicId": "fabricmane/fabrics/168fadd69f3cb34be6c0bacd",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.891Z"
+ },
+ "FB-000554": {
+  "publicId": "fabricmane/fabrics/537682229594cfefb85dd3fd",
+  "faces": 0,
+  "at": "2026-12-15T21:37:49.893Z"
+ },
+ "FB-000553": {
+  "publicId": "fabricmane/fabrics/33b9b3a8213b731a42bf301c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:50.083Z"
+ },
+ "FB-000556": {
+  "publicId": "fabricmane/fabrics/404ecb928a3e7affab2da692",
+  "faces": 0,
+  "at": "2026-12-15T21:37:50.119Z"
+ },
+ "FB-000552": {
+  "publicId": "fabricmane/fabrics/9f7ef5bac00ace0bd30740d0",
+  "faces": 0,
+  "at": "2026-12-15T21:37:50.594Z"
+ },
+ "FB-000551": {
+  "publicId": "fabricmane/fabrics/94064dd206f33b5b62f70ae8",
+  "faces": 0,
+  "at": "2026-12-15T21:37:50.597Z"
+ },
+ "FB-000550": {
+  "publicId": "fabricmane/fabrics/4eafe03a4fd6b1d0b350b038",
+  "faces": 1,
+  "at": "2026-12-15T21:37:50.732Z"
+ },
+ "FB-000549": {
+  "publicId": "fabricmane/fabrics/b93f883ae843183b410b02c5",
+  "faces": 0,
+  "at": "2026-12-15T21:37:50.844Z"
+ },
+ "FB-000547": {
+  "publicId": "fabricmane/fabrics/5845a07c57762e8c0f1f7cab",
+  "faces": 0,
+  "at": "2026-12-15T21:37:51.141Z"
+ },
+ "FB-000546": {
+  "publicId": "fabricmane/fabrics/cf83986f984c0f78b8347aaa",
+  "faces": 0,
+  "at": "2026-12-15T21:37:51.324Z"
+ },
+ "FB-000545": {
+  "publicId": "fabricmane/fabrics/e343089a08c09907a1fd490b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:51.472Z"
+ },
+ "FB-000544": {
+  "publicId": "fabricmane/fabrics/ca029b5f243eb1a6436978c8",
+  "faces": 1,
+  "at": "2026-12-15T21:37:51.605Z"
+ },
+ "FB-000542": {
+  "publicId": "fabricmane/fabrics/c8f0bea42a7d7e4da3fabca0",
+  "faces": 0,
+  "at": "2026-12-15T21:37:51.942Z"
+ },
+ "FB-000541": {
+  "publicId": "fabricmane/fabrics/b1bba19792666d1b44d481dc",
+  "faces": 0,
+  "at": "2026-12-15T21:37:52.092Z"
+ },
+ "FB-000540": {
+  "publicId": "fabricmane/fabrics/ab112da4159136c1a390c825",
+  "faces": 0,
+  "at": "2026-12-15T21:37:52.207Z"
+ },
+ "FB-000539": {
+  "publicId": "fabricmane/fabrics/e9b63403010b0f9cc2fa2eae",
+  "faces": 0,
+  "at": "2026-12-15T21:37:52.718Z"
+ },
+ "FB-000537": {
+  "publicId": "fabricmane/fabrics/14a2f2fac3f0fb7d7dedcafb",
+  "faces": 0,
+  "at": "2026-12-15T21:37:53.073Z"
+ },
+ "FB-000536": {
+  "publicId": "fabricmane/fabrics/7f2408c9cecd5843ec5c7618",
+  "faces": 0,
+  "at": "2026-12-15T21:37:53.300Z"
+ },
+ "FB-000543": {
+  "publicId": "fabricmane/fabrics/24d33d2d26e20495c7544f20",
+  "faces": 0,
+  "at": "2026-12-15T21:37:53.449Z"
+ },
+ "FB-000538": {
+  "publicId": "fabricmane/fabrics/e71dc5e03421cf1baa5efbb3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:53.540Z"
+ },
+ "FB-000535": {
+  "publicId": "fabricmane/fabrics/7c1aec719bca36546c72a811",
+  "faces": 0,
+  "at": "2026-12-15T21:37:53.608Z"
+ },
+ "FB-000533": {
+  "publicId": "fabricmane/fabrics/6b97ca5584e415e3d4c7712d",
+  "faces": 0,
+  "at": "2026-12-15T21:37:54.134Z"
+ },
+ "FB-000531": {
+  "publicId": "fabricmane/fabrics/be0ae2879459d30c94fd8e91",
+  "faces": 0,
+  "at": "2026-12-15T21:37:54.384Z"
+ },
+ "FB-000530": {
+  "publicId": "fabricmane/fabrics/0a0736392f99c7cb19970b94",
+  "faces": 0,
+  "at": "2026-12-15T21:37:54.752Z"
+ },
+ "FB-000532": {
+  "publicId": "fabricmane/fabrics/7fc00a0abc6a7055415a9521",
+  "faces": 0,
+  "at": "2026-12-15T21:37:54.959Z"
+ },
+ "FB-000529": {
+  "publicId": "fabricmane/fabrics/ec4973a3963c643122f61509",
+  "faces": 0,
+  "at": "2026-12-15T21:37:54.961Z"
+ },
+ "FB-000534": {
+  "publicId": "fabricmane/fabrics/e5d4e381836879426591ff47",
+  "faces": 0,
+  "at": "2026-12-15T21:37:55.459Z"
+ },
+ "FB-000526": {
+  "publicId": "fabricmane/fabrics/34afc09a6b4faf17b4d54a9b",
+  "faces": 0,
+  "at": "2026-12-15T21:37:56.394Z"
+ },
+ "FB-000525": {
+  "publicId": "fabricmane/fabrics/c25e0b74fb50cca4e75f912e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:56.437Z"
+ },
+ "FB-000527": {
+  "publicId": "fabricmane/fabrics/9fb5fd09610b02e579db8d2c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:56.611Z"
+ },
+ "FB-000528": {
+  "publicId": "fabricmane/fabrics/31736327d2c5c6ccb309d6c3",
+  "faces": 0,
+  "at": "2026-12-15T21:37:56.612Z"
+ },
+ "FB-000524": {
+  "publicId": "fabricmane/fabrics/9af063d59f54eba2d70722d1",
+  "faces": 0,
+  "at": "2026-12-15T21:37:57.061Z"
+ },
+ "FB-000521": {
+  "publicId": "fabricmane/fabrics/2a3dd0320495633012ab96f0",
+  "faces": 0,
+  "at": "2026-12-15T21:37:57.628Z"
+ },
+ "FB-000523": {
+  "publicId": "fabricmane/fabrics/7abeb18c50432c6cdfc41b9c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:57.739Z"
+ },
+ "FB-000520": {
+  "publicId": "fabricmane/fabrics/29be09c6a6668291ddb2e81c",
+  "faces": 0,
+  "at": "2026-12-15T21:37:57.740Z"
+ },
+ "FB-000522": {
+  "publicId": "fabricmane/fabrics/618e798e94eda04415314167",
+  "faces": 0,
+  "at": "2026-12-15T21:37:57.945Z"
+ },
+ "FB-000517": {
+  "publicId": "fabricmane/fabrics/d46703b985036e29ef07f3aa",
+  "faces": 0,
+  "at": "2026-12-15T21:37:58.510Z"
+ },
+ "FB-000518": {
+  "publicId": "fabricmane/fabrics/edd9f643273f1d58ae9477b7",
+  "faces": 0,
+  "at": "2026-12-15T21:37:58.512Z"
+ },
+ "FB-000516": {
+  "publicId": "fabricmane/fabrics/488338d98ba22864e2f5d7a8",
+  "faces": 0,
+  "at": "2026-12-15T21:37:58.725Z"
+ },
+ "FB-000519": {
+  "publicId": "fabricmane/fabrics/ea2e5f5f8abde9eb2e2ac19e",
+  "faces": 0,
+  "at": "2026-12-15T21:37:59.075Z"
+ },
+ "FB-000514": {
+  "publicId": "fabricmane/fabrics/299715810a1b06ed0ed24173",
+  "faces": 0,
+  "at": "2026-12-15T21:37:59.076Z"
+ },
+ "FB-000515": {
+  "publicId": "fabricmane/fabrics/2811ff205f5f73a6f5cb9689",
+  "faces": 0,
+  "at": "2026-12-15T21:37:59.165Z"
+ },
+ "FB-000511": {
+  "publicId": "fabricmane/fabrics/5510730f6cca8cc7858f1d11",
+  "faces": 0,
+  "at": "2026-12-15T21:37:59.997Z"
+ },
+ "FB-000513": {
+  "publicId": "fabricmane/fabrics/3de94ebbcc3b987485adb147",
+  "faces": 0,
+  "at": "2026-12-15T21:38:00.251Z"
+ },
+ "FB-000512": {
+  "publicId": "fabricmane/fabrics/9d9f973fc1cfa85e04a9dd04",
+  "faces": 0,
+  "at": "2026-12-15T21:38:00.591Z"
+ },
+ "FB-000510": {
+  "publicId": "fabricmane/fabrics/0adbec37f9115d416ef157ec",
+  "faces": 0,
+  "at": "2026-12-15T21:38:01.050Z"
+ },
+ "FB-000509": {
+  "publicId": "fabricmane/fabrics/b5b45ce29c294be011fa8819",
+  "faces": 0,
+  "at": "2026-12-15T21:38:01.751Z"
+ },
+ "FB-000507": {
+  "publicId": "fabricmane/fabrics/ae196e8e2b77bb994a2579b4",
+  "faces": 0,
+  "at": "2026-12-15T21:38:02.780Z"
+ },
+ "FB-000506": {
+  "publicId": "fabricmane/fabrics/18a7acda9af6c7f5843375bc",
+  "faces": 0,
+  "at": "2026-12-15T21:38:02.797Z"
+ },
+ "FB-000508": {
+  "publicId": "fabricmane/fabrics/a699327c4cd75c6d2cd1e198",
+  "faces": 0,
+  "at": "2026-12-15T21:38:03.115Z"
+ },
+ "FB-000502": {
+  "publicId": "fabricmane/fabrics/78ff44d8faf9b3d4acc211c9",
+  "faces": 0,
+  "at": "2026-12-15T21:38:03.691Z"
+ },
+ "FB-000504": {
+  "publicId": "fabricmane/fabrics/5c90bf454f4c409ebcb06d36",
+  "faces": 0,
+  "at": "2026-12-15T21:38:03.850Z"
+ },
+ "FB-000500": {
+  "publicId": "fabricmane/fabrics/092c67d95b0b40cc722ec6f1",
+  "faces": 0,
+  "at": "2026-12-15T21:38:04.462Z"
+ },
+ "FB-000505": {
+  "publicId": "fabricmane/fabrics/f53fcfee33119d7a8390a59c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:04.696Z"
+ },
+ "FB-000503": {
+  "publicId": "fabricmane/fabrics/d9c42d366d89f3bf019b0964",
+  "faces": 0,
+  "at": "2026-12-15T21:38:05.248Z"
+ },
+ "FB-000499": {
+  "publicId": "fabricmane/fabrics/b90827b3fe09416847152a7b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:06.228Z"
+ },
+ "FB-000497": {
+  "publicId": "fabricmane/fabrics/0c598829e70ec8c108bfeaa3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:07.926Z"
+ },
+ "FB-000496": {
+  "publicId": "fabricmane/fabrics/da32dcfd7779cc634b6ec664",
+  "faces": 0,
+  "at": "2026-12-15T21:38:08.346Z"
+ },
+ "FB-000498": {
+  "publicId": "fabricmane/fabrics/40d7249e876a4d58fa35e1b3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:08.551Z"
+ },
+ "FB-000493": {
+  "publicId": "fabricmane/fabrics/1be034a02d2d6687e9e648aa",
+  "faces": 0,
+  "at": "2026-12-15T21:38:09.299Z"
+ },
+ "FB-000495": {
+  "publicId": "fabricmane/fabrics/8e2735e96b84ab3cd89e2295",
+  "faces": 0,
+  "at": "2026-12-15T21:38:09.855Z"
+ },
+ "FB-000501": {
+  "publicId": "fabricmane/fabrics/6c7e395eaf1fc21eab08c264",
+  "faces": 0,
+  "at": "2026-12-15T21:38:09.857Z"
+ },
+ "FB-000492": {
+  "publicId": "fabricmane/fabrics/23e98bb97824acbfd9fb41a3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:09.997Z"
+ },
+ "FB-000494": {
+  "publicId": "fabricmane/fabrics/05ac0370e4ff8c7e13842426",
+  "faces": 0,
+  "at": "2026-12-15T21:38:10.037Z"
+ },
+ "FB-000488": {
+  "publicId": "fabricmane/fabrics/b9ae8efceba627954ad253e3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:11.424Z"
+ },
+ "FB-000489": {
+  "publicId": "fabricmane/fabrics/0d740e76ecda6f1b8e9d12c3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:11.637Z"
+ },
+ "FB-000491": {
+  "publicId": "fabricmane/fabrics/da74e56c0a1944689f83e87a",
+  "faces": 0,
+  "at": "2026-12-15T21:38:11.639Z"
+ },
+ "FB-000486": {
+  "publicId": "fabricmane/fabrics/465ac1a22e545ef0c66f6d71",
+  "faces": 0,
+  "at": "2026-12-15T21:38:12.316Z"
+ },
+ "FB-000485": {
+  "publicId": "fabricmane/fabrics/5253b56ad46b5caf970c91b1",
+  "faces": 0,
+  "at": "2026-12-15T21:38:12.453Z"
+ },
+ "FB-000487": {
+  "publicId": "fabricmane/fabrics/9f95246b9dece7b18cf40c10",
+  "faces": 0,
+  "at": "2026-12-15T21:38:12.453Z"
+ },
+ "FB-000484": {
+  "publicId": "fabricmane/fabrics/acdb5ed1bc508b28a5b59edf",
+  "faces": 0,
+  "at": "2026-12-15T21:38:13.246Z"
+ },
+ "FB-000490": {
+  "publicId": "fabricmane/fabrics/c3ab1e36d3c8119a1fcd634f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:16.396Z"
+ },
+ "FB-000480": {
+  "publicId": "fabricmane/fabrics/a111a4af9447d473afc3b4f8",
+  "faces": 0,
+  "at": "2026-12-15T21:38:17.020Z"
+ },
+ "FB-000483": {
+  "publicId": "fabricmane/fabrics/cb721387831f107a75785e6c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:17.021Z"
+ },
+ "FB-000482": {
+  "publicId": "fabricmane/fabrics/1a1f2fdd7e47660fbdc31e32",
+  "faces": 0,
+  "at": "2026-12-15T21:38:17.022Z"
+ },
+ "FB-000478": {
+  "publicId": "fabricmane/fabrics/7c070cfaccd4abd7174ec73e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:17.668Z"
+ },
+ "FB-000479": {
+  "publicId": "fabricmane/fabrics/a0ad8bde005238e142fe776c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:17.670Z"
+ },
+ "FB-000477": {
+  "publicId": "fabricmane/fabrics/46daf9eadc7898a710c82226",
+  "faces": 0,
+  "at": "2026-12-15T21:38:18.027Z"
+ },
+ "FB-000481": {
+  "publicId": "fabricmane/fabrics/591082dce9dd5dca13a0c801",
+  "faces": 0,
+  "at": "2026-12-15T21:38:18.265Z"
+ },
+ "FB-000476": {
+  "publicId": "fabricmane/fabrics/636dc7c956a8d336311a07dd",
+  "faces": 0,
+  "at": "2026-12-15T21:38:18.266Z"
+ },
+ "FB-000475": {
+  "publicId": "fabricmane/fabrics/16435ec6d015e99322bc42f0",
+  "faces": 0,
+  "at": "2026-12-15T21:38:19.114Z"
+ },
+ "FB-000473": {
+  "publicId": "fabricmane/fabrics/c0383b0feef65150ae759e61",
+  "faces": 0,
+  "at": "2026-12-15T21:38:19.690Z"
+ },
+ "FB-000471": {
+  "publicId": "fabricmane/fabrics/7a801546915339cb3dfff420",
+  "faces": 0,
+  "at": "2026-12-15T21:38:19.692Z"
+ },
+ "FB-000472": {
+  "publicId": "fabricmane/fabrics/925fafbbbf6beb06811a2d8e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:19.978Z"
+ },
+ "FB-000470": {
+  "publicId": "fabricmane/fabrics/46dba7f6e392a2eda09a160e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:20.211Z"
+ },
+ "FB-000468": {
+  "publicId": "fabricmane/fabrics/61662e0f38aa45e4381339a0",
+  "faces": 0,
+  "at": "2026-12-15T21:38:20.642Z"
+ },
+ "FB-000474": {
+  "publicId": "fabricmane/fabrics/5d7b0aefbb53fd378071d760",
+  "faces": 0,
+  "at": "2026-12-15T21:38:20.929Z"
+ },
+ "FB-000469": {
+  "publicId": "fabricmane/fabrics/ad4b17c50576539a2e4712db",
+  "faces": 0,
+  "at": "2026-12-15T21:38:21.278Z"
+ },
+ "FB-000466": {
+  "publicId": "fabricmane/fabrics/91c46a07135310b33ff6ca35",
+  "faces": 0,
+  "at": "2026-12-15T21:38:21.280Z"
+ },
+ "FB-000465": {
+  "publicId": "fabricmane/fabrics/d43e718df6dd637c5bbc2565",
+  "faces": 0,
+  "at": "2026-12-15T21:38:21.643Z"
+ },
+ "FB-000463": {
+  "publicId": "fabricmane/fabrics/a57fde6b03b5c249ecd0a089",
+  "faces": 0,
+  "at": "2026-12-15T21:38:21.912Z"
+ },
+ "FB-000464": {
+  "publicId": "fabricmane/fabrics/52285f81268a7073360b5e70",
+  "faces": 0,
+  "at": "2026-12-15T21:38:22.045Z"
+ },
+ "FB-000467": {
+  "publicId": "fabricmane/fabrics/286d6971e7444ce7edcc3d38",
+  "faces": 0,
+  "at": "2026-12-15T21:38:22.372Z"
+ },
+ "FB-000461": {
+  "publicId": "fabricmane/fabrics/b9e8f992df4efcfd26f9c88b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:22.580Z"
+ },
+ "FB-000462": {
+  "publicId": "fabricmane/fabrics/23dd2ec5cedf42867a247481",
+  "faces": 0,
+  "at": "2026-12-15T21:38:22.656Z"
+ },
+ "FB-000460": {
+  "publicId": "fabricmane/fabrics/90fc4b1536c98bf7b1c319b1",
+  "faces": 1,
+  "at": "2026-12-15T21:38:22.831Z"
+ },
+ "FB-000458": {
+  "publicId": "fabricmane/fabrics/14015f78cdccb94cbe0aeb4f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:23.228Z"
+ },
+ "FB-000457": {
+  "publicId": "fabricmane/fabrics/62ccb97023c7743015725c15",
+  "faces": 0,
+  "at": "2026-12-15T21:38:23.231Z"
+ },
+ "FB-000456": {
+  "publicId": "fabricmane/fabrics/306c1e7819ca2a5b79e85940",
+  "faces": 0,
+  "at": "2026-12-15T21:38:23.501Z"
+ },
+ "FB-000455": {
+  "publicId": "fabricmane/fabrics/fb15bfd6431abac6d240ec70",
+  "faces": 0,
+  "at": "2026-12-15T21:38:23.826Z"
+ },
+ "FB-000454": {
+  "publicId": "fabricmane/fabrics/e49d39062f14ffd2b436ac19",
+  "faces": 0,
+  "at": "2026-12-15T21:38:23.877Z"
+ },
+ "FB-000452": {
+  "publicId": "fabricmane/fabrics/19086240d7584b24ee862c20",
+  "faces": 0,
+  "at": "2026-12-15T21:38:24.468Z"
+ },
+ "FB-000453": {
+  "publicId": "fabricmane/fabrics/ab0051a05044068accba0c2c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:25.080Z"
+ },
+ "FB-000451": {
+  "publicId": "fabricmane/fabrics/33a7e5524cd7636da3328f09",
+  "faces": 0,
+  "at": "2026-12-15T21:38:25.651Z"
+ },
+ "FB-000450": {
+  "publicId": "fabricmane/fabrics/2e0109a8b816cf90b4ba9d6b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:26.789Z"
+ },
+ "FB-000449": {
+  "publicId": "fabricmane/fabrics/7e38b1aaae79eb586098db24",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.130Z"
+ },
+ "FB-000459": {
+  "publicId": "fabricmane/fabrics/1dcedc8f2f5f05fac2152ba6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.131Z"
+ },
+ "FB-000448": {
+  "publicId": "fabricmane/fabrics/66481532ff0efcbf49173b13",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.309Z"
+ },
+ "FB-000447": {
+  "publicId": "fabricmane/fabrics/d876df067bb5f3c7bb0df1d6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.751Z"
+ },
+ "FB-000446": {
+  "publicId": "fabricmane/fabrics/465bdaeb6a90e063986dd93e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.932Z"
+ },
+ "FB-000444": {
+  "publicId": "fabricmane/fabrics/745c28e6e8be50c4e6a7c25d",
+  "faces": 0,
+  "at": "2026-12-15T21:38:27.932Z"
+ },
+ "FB-000445": {
+  "publicId": "fabricmane/fabrics/a15ce05bf347841afa1452ed",
+  "faces": 0,
+  "at": "2026-12-15T21:38:28.900Z"
+ },
+ "FB-000440": {
+  "publicId": "fabricmane/fabrics/5611cc2630cfaa4cc1d72436",
+  "faces": 0,
+  "at": "2026-12-15T21:38:29.454Z"
+ },
+ "FB-000443": {
+  "publicId": "fabricmane/fabrics/c1eb1b8ae8e1e56263e9fb1e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:29.461Z"
+ },
+ "FB-000441": {
+  "publicId": "fabricmane/fabrics/45b9d740d2b04fae1875617f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:29.485Z"
+ },
+ "FB-000442": {
+  "publicId": "fabricmane/fabrics/a7967989e97eef879d14d12f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:29.648Z"
+ },
+ "FB-000438": {
+  "publicId": "fabricmane/fabrics/effe395a49bfef132d4d3c64",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.119Z"
+ },
+ "FB-000437": {
+  "publicId": "fabricmane/fabrics/b532f91abc1599884b303942",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.121Z"
+ },
+ "FB-000436": {
+  "publicId": "fabricmane/fabrics/d4cb09f385dff6d374cf4f42",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.219Z"
+ },
+ "FB-000434": {
+  "publicId": "fabricmane/fabrics/bf67c693800ffe6fe77ac24c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.721Z"
+ },
+ "FB-000435": {
+  "publicId": "fabricmane/fabrics/22aacb454e19db42f883ee9d",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.795Z"
+ },
+ "FB-000439": {
+  "publicId": "fabricmane/fabrics/ae95919d5382c9880c032e90",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.883Z"
+ },
+ "FB-000433": {
+  "publicId": "fabricmane/fabrics/3a755202ed65c642c2278d79",
+  "faces": 0,
+  "at": "2026-12-15T21:38:30.942Z"
+ },
+ "FB-000429": {
+  "publicId": "fabricmane/fabrics/44477a8673f67ea6dac0bbc2",
+  "faces": 0,
+  "at": "2026-12-15T21:38:33.052Z"
+ },
+ "FB-000432": {
+  "publicId": "fabricmane/fabrics/b3aefa6743c6c36bc8d35084",
+  "faces": 0,
+  "at": "2026-12-15T21:38:33.056Z"
+ },
+ "FB-000430": {
+  "publicId": "fabricmane/fabrics/6713d06a22c8c5c587fe9235",
+  "faces": 0,
+  "at": "2026-12-15T21:38:33.075Z"
+ },
+ "FB-000428": {
+  "publicId": "fabricmane/fabrics/15b6ceafed8fdd460824434c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:35.039Z"
+ },
+ "FB-000427": {
+  "publicId": "fabricmane/fabrics/c00340db9238b1dfa480f66b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:35.209Z"
+ },
+ "FB-000426": {
+  "publicId": "fabricmane/fabrics/3ddfd20326b804c5ed4e1408",
+  "faces": 0,
+  "at": "2026-12-15T21:38:35.472Z"
+ },
+ "FB-000425": {
+  "publicId": "fabricmane/fabrics/c79d0cb3e9135e78b019b31c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:35.782Z"
+ },
+ "FB-000422": {
+  "publicId": "fabricmane/fabrics/f0ced73b464ee3723a123c3b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:36.420Z"
+ },
+ "FB-000423": {
+  "publicId": "fabricmane/fabrics/847c235fd091d298d5619d26",
+  "faces": 0,
+  "at": "2026-12-15T21:38:37.717Z"
+ },
+ "FB-000421": {
+  "publicId": "fabricmane/fabrics/18ce9feef561816fd2de0438",
+  "faces": 0,
+  "at": "2026-12-15T21:38:37.933Z"
+ },
+ "FB-000420": {
+  "publicId": "fabricmane/fabrics/edce8933bfb539ae364368b9",
+  "faces": 0,
+  "at": "2026-12-15T21:38:38.333Z"
+ },
+ "FB-000419": {
+  "publicId": "fabricmane/fabrics/3bbed9a63a09d1b03a43be57",
+  "faces": 0,
+  "at": "2026-12-15T21:38:38.844Z"
+ },
+ "FB-000418": {
+  "publicId": "fabricmane/fabrics/4338e426dd2896b1da71ab02",
+  "faces": 0,
+  "at": "2026-12-15T21:38:39.039Z"
+ },
+ "FB-000417": {
+  "publicId": "fabricmane/fabrics/07ae566ac8008bcffd61d5bc",
+  "faces": 0,
+  "at": "2026-12-15T21:38:39.584Z"
+ },
+ "FB-000424": {
+  "publicId": "fabricmane/fabrics/b81394175cfaba5ffafb36f1",
+  "faces": 0,
+  "at": "2026-12-15T21:38:39.812Z"
+ },
+ "FB-000416": {
+  "publicId": "fabricmane/fabrics/c0267411eb6274d688811468",
+  "faces": 0,
+  "at": "2026-12-15T21:38:40.404Z"
+ },
+ "FB-000414": {
+  "publicId": "fabricmane/fabrics/503d4958ce582527b02bf2cf",
+  "faces": 0,
+  "at": "2026-12-15T21:38:40.550Z"
+ },
+ "FB-000431": {
+  "publicId": "fabricmane/fabrics/d19c8f77b2856ed7f33aaba5",
+  "faces": 0,
+  "at": "2026-12-15T21:38:41.310Z"
+ },
+ "FB-000411": {
+  "publicId": "fabricmane/fabrics/0b50577c5f53a903241fd194",
+  "faces": 0,
+  "at": "2026-12-15T21:38:41.948Z"
+ },
+ "FB-000412": {
+  "publicId": "fabricmane/fabrics/21353646b9b34ce152485108",
+  "faces": 0,
+  "at": "2026-12-15T21:38:42.185Z"
+ },
+ "FB-000415": {
+  "publicId": "fabricmane/fabrics/a3b3c0adabd22da629143388",
+  "faces": 0,
+  "at": "2026-12-15T21:38:43.196Z"
+ },
+ "FB-000413": {
+  "publicId": "fabricmane/fabrics/23d22e3fef728bc1d7912f97",
+  "faces": 0,
+  "at": "2026-12-15T21:38:43.198Z"
+ },
+ "FB-000409": {
+  "publicId": "fabricmane/fabrics/9a8efc07a1af0ba36b4487b6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:43.532Z"
+ },
+ "FB-000408": {
+  "publicId": "fabricmane/fabrics/78194f03c0b03a30320efed8",
+  "faces": 0,
+  "at": "2026-12-15T21:38:43.844Z"
+ },
+ "FB-000407": {
+  "publicId": "fabricmane/fabrics/c953ffb3186a28c1bc658b75",
+  "faces": 0,
+  "at": "2026-12-15T21:38:44.314Z"
+ },
+ "FB-000406": {
+  "publicId": "fabricmane/fabrics/e7b1b142835c730f8cee57e3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:44.365Z"
+ },
+ "FB-000410": {
+  "publicId": "fabricmane/fabrics/b9d6575cddd06279c03535f2",
+  "faces": 0,
+  "at": "2026-12-15T21:38:44.365Z"
+ },
+ "FB-000405": {
+  "publicId": "fabricmane/fabrics/a8e02f8c68e2bd98a0ae7198",
+  "faces": 0,
+  "at": "2026-12-15T21:38:44.801Z"
+ },
+ "FB-000404": {
+  "publicId": "fabricmane/fabrics/ca82f3851e105f6bb5b5095b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:45.345Z"
+ },
+ "FB-000403": {
+  "publicId": "fabricmane/fabrics/ebf19df97c6eb4b8bae9c14f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:45.930Z"
+ },
+ "FB-000401": {
+  "publicId": "fabricmane/fabrics/8d035e3c4c6888910efa4418",
+  "faces": 0,
+  "at": "2026-12-15T21:38:45.932Z"
+ },
+ "FB-000402": {
+  "publicId": "fabricmane/fabrics/333e7c8001c8e4ad7143718e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:46.083Z"
+ },
+ "FB-000400": {
+  "publicId": "fabricmane/fabrics/968aa1740441530e1bbb129f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:46.333Z"
+ },
+ "FB-000399": {
+  "publicId": "fabricmane/fabrics/875c86fd0e5097ba40e2496e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:46.625Z"
+ },
+ "FB-000398": {
+  "publicId": "fabricmane/fabrics/c294107b99b9281411734e97",
+  "faces": 0,
+  "at": "2026-12-15T21:38:46.626Z"
+ },
+ "FB-000396": {
+  "publicId": "fabricmane/fabrics/a39ccecea07fffe1fdbf26aa",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.044Z"
+ },
+ "FB-000395": {
+  "publicId": "fabricmane/fabrics/9396890ff59f526811c39ab4",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.233Z"
+ },
+ "FB-000394": {
+  "publicId": "fabricmane/fabrics/a6e9bfd4150654956e5b530c",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.424Z"
+ },
+ "FB-000397": {
+  "publicId": "fabricmane/fabrics/163aaf1ed7a64dc9fcd39289",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.595Z"
+ },
+ "FB-000393": {
+  "publicId": "fabricmane/fabrics/565a363f59674628c381d540",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.747Z"
+ },
+ "FB-000392": {
+  "publicId": "fabricmane/fabrics/de71d0f2b5e8395cc28777c0",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.912Z"
+ },
+ "FB-000391": {
+  "publicId": "fabricmane/fabrics/fe3838ece5ab2aaeb9c8ee32",
+  "faces": 0,
+  "at": "2026-12-15T21:38:47.973Z"
+ },
+ "FB-000390": {
+  "publicId": "fabricmane/fabrics/a0a37d05b1f5c44f142faf5d",
+  "faces": 0,
+  "at": "2026-12-15T21:38:48.234Z"
+ },
+ "FB-000389": {
+  "publicId": "fabricmane/fabrics/fd2641a86375284d612961af",
+  "faces": 0,
+  "at": "2026-12-15T21:38:48.370Z"
+ },
+ "FB-000388": {
+  "publicId": "fabricmane/fabrics/14a14fcaf75638535eb06640",
+  "faces": 0,
+  "at": "2026-12-15T21:38:48.562Z"
+ },
+ "FB-000387": {
+  "publicId": "fabricmane/fabrics/d7c9389fca2b446161535843",
+  "faces": 0,
+  "at": "2026-12-15T21:38:48.620Z"
+ },
+ "FB-000385": {
+  "publicId": "fabricmane/fabrics/bd924f206c453a26753fd5ca",
+  "faces": 0,
+  "at": "2026-12-15T21:38:49.142Z"
+ },
+ "FB-000386": {
+  "publicId": "fabricmane/fabrics/a51f077d579f23f58187fe09",
+  "faces": 0,
+  "at": "2026-12-15T21:38:49.871Z"
+ },
+ "FB-000383": {
+  "publicId": "fabricmane/fabrics/255fa1f94f1667a73a9fb0b1",
+  "faces": 0,
+  "at": "2026-12-15T21:38:49.874Z"
+ },
+ "FB-000382": {
+  "publicId": "fabricmane/fabrics/f3521c7a62c915b039cb99b7",
+  "faces": 0,
+  "at": "2026-12-15T21:38:50.413Z"
+ },
+ "FB-000384": {
+  "publicId": "fabricmane/fabrics/6b9d577396a962d6f696f035",
+  "faces": 0,
+  "at": "2026-12-15T21:38:50.417Z"
+ },
+ "FB-000379": {
+  "publicId": "fabricmane/fabrics/8479000160d543d940c8f3c1",
+  "faces": 0,
+  "at": "2026-12-15T21:38:51.172Z"
+ },
+ "FB-000381": {
+  "publicId": "fabricmane/fabrics/8959001c7f35a0b404538c02",
+  "faces": 0,
+  "at": "2026-12-15T21:38:51.465Z"
+ },
+ "FB-000380": {
+  "publicId": "fabricmane/fabrics/0370cad82683bbe505f628eb",
+  "faces": 0,
+  "at": "2026-12-15T21:38:51.473Z"
+ },
+ "FB-000376": {
+  "publicId": "fabricmane/fabrics/bdf8bf5357e07fec1f700a2f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.151Z"
+ },
+ "FB-000375": {
+  "publicId": "fabricmane/fabrics/1f475c5df1479cf90e41e37a",
+  "faces": 1,
+  "at": "2026-12-15T21:38:52.293Z"
+ },
+ "FB-000377": {
+  "publicId": "fabricmane/fabrics/01a48ac55d0641b808bd5573",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.345Z"
+ },
+ "FB-000378": {
+  "publicId": "fabricmane/fabrics/59957f103ce83bac8b5a7466",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.640Z"
+ },
+ "FB-000374": {
+  "publicId": "fabricmane/fabrics/59d7c77a4f833d23e7c61b9b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.832Z"
+ },
+ "FB-000373": {
+  "publicId": "fabricmane/fabrics/5af66c747c09f1dcc6275b2f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.837Z"
+ },
+ "FB-000372": {
+  "publicId": "fabricmane/fabrics/649ea16ff5c26b184a0836e6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:52.979Z"
+ },
+ "FB-000371": {
+  "publicId": "fabricmane/fabrics/83e2cfd77ed2a448f030d8c6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.347Z"
+ },
+ "FB-000369": {
+  "publicId": "fabricmane/fabrics/e3c3faa58833c24f1d6503a6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.349Z"
+ },
+ "FB-000370": {
+  "publicId": "fabricmane/fabrics/c9c784513632e4ef72696b40",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.450Z"
+ },
+ "FB-000368": {
+  "publicId": "fabricmane/fabrics/3aabde913a44526226560177",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.863Z"
+ },
+ "FB-000367": {
+  "publicId": "fabricmane/fabrics/58c244abc29fc5855cf36ed3",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.875Z"
+ },
+ "FB-000366": {
+  "publicId": "fabricmane/fabrics/f231900d67884b9aa6a432ac",
+  "faces": 0,
+  "at": "2026-12-15T21:38:53.940Z"
+ },
+ "FB-000365": {
+  "publicId": "fabricmane/fabrics/31a2092e1d745205bccf0adb",
+  "faces": 0,
+  "at": "2026-12-15T21:38:54.350Z"
+ },
+ "FB-000364": {
+  "publicId": "fabricmane/fabrics/655e41be764a3cd6006cea9f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:54.520Z"
+ },
+ "FB-000362": {
+  "publicId": "fabricmane/fabrics/801ea6ca18fce9872f42af9f",
+  "faces": 1,
+  "at": "2026-12-15T21:38:55.250Z"
+ },
+ "FB-000363": {
+  "publicId": "fabricmane/fabrics/45346785f090675066506454",
+  "faces": 0,
+  "at": "2026-12-15T21:38:55.290Z"
+ },
+ "FB-000360": {
+  "publicId": "fabricmane/fabrics/dadb5be0388332491e16d020",
+  "faces": 0,
+  "at": "2026-12-15T21:38:55.291Z"
+ },
+ "FB-000361": {
+  "publicId": "fabricmane/fabrics/791634db6846ea85f41a71a5",
+  "faces": 1,
+  "at": "2026-12-15T21:38:55.293Z"
+ },
+ "FB-000358": {
+  "publicId": "fabricmane/fabrics/93b978e0799784b649d34583",
+  "faces": 0,
+  "at": "2026-12-15T21:38:55.891Z"
+ },
+ "FB-000357": {
+  "publicId": "fabricmane/fabrics/d39c6198768a8189584c634b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:55.893Z"
+ },
+ "FB-000356": {
+  "publicId": "fabricmane/fabrics/d633382cc127482efb8c70d6",
+  "faces": 0,
+  "at": "2026-12-15T21:38:55.894Z"
+ },
+ "FB-000359": {
+  "publicId": "fabricmane/fabrics/dc09537b0c8ea98028c58764",
+  "faces": 1,
+  "at": "2026-12-15T21:38:56.093Z"
+ },
+ "FB-000353": {
+  "publicId": "fabricmane/fabrics/3a53db74227d1157fa3b04d4",
+  "faces": 0,
+  "at": "2026-12-15T21:38:56.458Z"
+ },
+ "FB-000355": {
+  "publicId": "fabricmane/fabrics/7ac383241f60b7fec9c69fdf",
+  "faces": 0,
+  "at": "2026-12-15T21:38:56.607Z"
+ },
+ "FB-000354": {
+  "publicId": "fabricmane/fabrics/3e7b576c47ae28cdcb4842da",
+  "faces": 0,
+  "at": "2026-12-15T21:38:56.639Z"
+ },
+ "FB-000352": {
+  "publicId": "fabricmane/fabrics/bf5a3d21deb43038d8160905",
+  "faces": 0,
+  "at": "2026-12-15T21:38:56.864Z"
+ },
+ "FB-000351": {
+  "publicId": "fabricmane/fabrics/f1bb7a506963678f62d3b9f2",
+  "faces": 0,
+  "at": "2026-12-15T21:38:57.060Z"
+ },
+ "FB-000349": {
+  "publicId": "fabricmane/fabrics/a93c45889c01cd3b53f71b16",
+  "faces": 0,
+  "at": "2026-12-15T21:38:57.312Z"
+ },
+ "FB-000348": {
+  "publicId": "fabricmane/fabrics/dcb958fc66f79042fb352345",
+  "faces": 0,
+  "at": "2026-12-15T21:38:57.610Z"
+ },
+ "FB-000347": {
+  "publicId": "fabricmane/fabrics/2492659bb080e66abd1a835f",
+  "faces": 0,
+  "at": "2026-12-15T21:38:57.667Z"
+ },
+ "FB-000345": {
+  "publicId": "fabricmane/fabrics/161115ebcc4bd71cfc48277d",
+  "faces": 0,
+  "at": "2026-12-15T21:38:58.374Z"
+ },
+ "FB-000350": {
+  "publicId": "fabricmane/fabrics/5cb31ccaa4a6413b8407ec0b",
+  "faces": 0,
+  "at": "2026-12-15T21:38:58.522Z"
+ },
+ "FB-000346": {
+  "publicId": "fabricmane/fabrics/b10ae7357b80c2788adcd606",
+  "faces": 0,
+  "at": "2026-12-15T21:38:58.895Z"
+ },
+ "FB-000343": {
+  "publicId": "fabricmane/fabrics/619bd67d6735537603e43e02",
+  "faces": 0,
+  "at": "2026-12-15T21:38:58.966Z"
+ },
+ "FB-000342": {
+  "publicId": "fabricmane/fabrics/ff3337d9d766653e199cf705",
+  "faces": 0,
+  "at": "2026-12-15T21:38:59.055Z"
+ },
+ "FB-000344": {
+  "publicId": "fabricmane/fabrics/70e6cfbecdd84d20544a582d",
+  "faces": 0,
+  "at": "2026-12-15T21:38:59.134Z"
+ },
+ "FB-000340": {
+  "publicId": "fabricmane/fabrics/47ca8859e5e34d1c322da182",
+  "faces": 0,
+  "at": "2026-12-15T21:38:59.524Z"
+ },
+ "FB-000341": {
+  "publicId": "fabricmane/fabrics/3d1a71a3e83601343e2d400e",
+  "faces": 0,
+  "at": "2026-12-15T21:38:59.605Z"
+ },
+ "FB-000338": {
+  "publicId": "fabricmane/fabrics/c6fba030aa03829adab28a3c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:00.735Z"
+ },
+ "FB-000339": {
+  "publicId": "fabricmane/fabrics/cb997c918509bc2845aafd2c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:00.960Z"
+ },
+ "FB-000336": {
+  "publicId": "fabricmane/fabrics/307c50e9b5a832d060090a44",
+  "faces": 0,
+  "at": "2026-12-15T21:39:01.261Z"
+ },
+ "FB-000337": {
+  "publicId": "fabricmane/fabrics/6c671f696a1b895e5e4ac882",
+  "faces": 0,
+  "at": "2026-12-15T21:39:01.496Z"
+ },
+ "FB-000335": {
+  "publicId": "fabricmane/fabrics/d617e5d2e94289ebe40d7263",
+  "faces": 0,
+  "at": "2026-12-15T21:39:01.689Z"
+ },
+ "FB-000334": {
+  "publicId": "fabricmane/fabrics/0798d23bc93455438e7fb91a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:01.997Z"
+ },
+ "FB-000332": {
+  "publicId": "fabricmane/fabrics/e6a90240a4bbfe57b952bf1c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:02.545Z"
+ },
+ "FB-000331": {
+  "publicId": "fabricmane/fabrics/2e2fcc3ddd1ad9bf2cfdd66c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:02.738Z"
+ },
+ "FB-000329": {
+  "publicId": "fabricmane/fabrics/992640ea2ae1115d1652ec42",
+  "faces": 0,
+  "at": "2026-12-15T21:39:03.427Z"
+ },
+ "FB-000333": {
+  "publicId": "fabricmane/fabrics/28902073be0bb37b155cfca3",
+  "faces": 0,
+  "at": "2026-12-15T21:39:03.598Z"
+ },
+ "FB-000330": {
+  "publicId": "fabricmane/fabrics/2d4634609135e6668ee4409c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:03.722Z"
+ },
+ "FB-000328": {
+  "publicId": "fabricmane/fabrics/e0b33ff673c30d616e0681a5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:03.938Z"
+ },
+ "FB-000327": {
+  "publicId": "fabricmane/fabrics/5a7be8ad4b6ed4f9de01807b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:04.116Z"
+ },
+ "FB-000326": {
+  "publicId": "fabricmane/fabrics/8b42c449b4b47aaf24e1d585",
+  "faces": 0,
+  "at": "2026-12-15T21:39:04.163Z"
+ },
+ "FB-000324": {
+  "publicId": "fabricmane/fabrics/34b9174b272765f6c65badf5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:04.591Z"
+ },
+ "FB-000325": {
+  "publicId": "fabricmane/fabrics/7d3d23d54ebe8f4dd6df52fa",
+  "faces": 1,
+  "at": "2026-12-15T21:39:04.636Z"
+ },
+ "FB-000320": {
+  "publicId": "fabricmane/fabrics/6304e646f2adef8b820258ec",
+  "faces": 0,
+  "at": "2026-12-15T21:39:05.300Z"
+ },
+ "FB-000323": {
+  "publicId": "fabricmane/fabrics/7c47abd56e6efa1541fd9397",
+  "faces": 0,
+  "at": "2026-12-15T21:39:05.301Z"
+ },
+ "FB-000321": {
+  "publicId": "fabricmane/fabrics/18eb41ddc5f4f682cd0ccee5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:05.980Z"
+ },
+ "FB-000319": {
+  "publicId": "fabricmane/fabrics/6f0bd0c0839d885fcae997cf",
+  "faces": 0,
+  "at": "2026-12-15T21:39:06.517Z"
+ },
+ "FB-000318": {
+  "publicId": "fabricmane/fabrics/48522203ced783b2d59969dd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:06.756Z"
+ },
+ "FB-000317": {
+  "publicId": "fabricmane/fabrics/39689fa0f92097eadee10d69",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.039Z"
+ },
+ "FB-000322": {
+  "publicId": "fabricmane/fabrics/4853ce539e0ee7ff65a2f73a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.085Z"
+ },
+ "FB-000316": {
+  "publicId": "fabricmane/fabrics/afef92d01e321772d8d2f3fd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.190Z"
+ },
+ "FB-000315": {
+  "publicId": "fabricmane/fabrics/14ddc54c3fb9fee103afa6c9",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.498Z"
+ },
+ "FB-000313": {
+  "publicId": "fabricmane/fabrics/088acc55394d5eea18992890",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.703Z"
+ },
+ "FB-000312": {
+  "publicId": "fabricmane/fabrics/81ce826a0c37e22601b956f1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:07.761Z"
+ },
+ "FB-000311": {
+  "publicId": "fabricmane/fabrics/d374563231397963893d86b1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:08.081Z"
+ },
+ "FB-000310": {
+  "publicId": "fabricmane/fabrics/2702bb0b54f3b4bbcaaca2bd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:08.406Z"
+ },
+ "FB-000309": {
+  "publicId": "fabricmane/fabrics/811866cf449694863c91495e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:08.474Z"
+ },
+ "FB-000314": {
+  "publicId": "fabricmane/fabrics/281fe6bcd04b776d20b25935",
+  "faces": 0,
+  "at": "2026-12-15T21:39:08.564Z"
+ },
+ "FB-000308": {
+  "publicId": "fabricmane/fabrics/29031ec332f59e72232940a8",
+  "faces": 0,
+  "at": "2026-12-15T21:39:08.677Z"
+ },
+ "FB-000306": {
+  "publicId": "fabricmane/fabrics/370d5df021d84d1bd1e8b38d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:09.253Z"
+ },
+ "FB-000304": {
+  "publicId": "fabricmane/fabrics/b0d45752e82cc1d2d5c64c72",
+  "faces": 0,
+  "at": "2026-12-15T21:39:09.602Z"
+ },
+ "FB-000305": {
+  "publicId": "fabricmane/fabrics/46fd8da163c0112f62019baf",
+  "faces": 0,
+  "at": "2026-12-15T21:39:09.844Z"
+ },
+ "FB-000303": {
+  "publicId": "fabricmane/fabrics/8bac04dfbf2020ce62b60cc6",
+  "faces": 0,
+  "at": "2026-12-15T21:39:09.996Z"
+ },
+ "FB-000307": {
+  "publicId": "fabricmane/fabrics/113bc73669947af31cdbaaa5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:10.098Z"
+ },
+ "FB-000302": {
+  "publicId": "fabricmane/fabrics/6131cbae00eac8948eb2350f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:10.100Z"
+ },
+ "FB-000298": {
+  "publicId": "fabricmane/fabrics/0eb3d7a33341e058f7186939",
+  "faces": 0,
+  "at": "2026-12-15T21:39:10.681Z"
+ },
+ "FB-000299": {
+  "publicId": "fabricmane/fabrics/04b7f09a5b1ef6a8dd01f952",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.064Z"
+ },
+ "FB-000300": {
+  "publicId": "fabricmane/fabrics/65fac705dcd718731af249cf",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.065Z"
+ },
+ "FB-000301": {
+  "publicId": "fabricmane/fabrics/c0159ddc043f51fa6439d12b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.171Z"
+ },
+ "FB-000297": {
+  "publicId": "fabricmane/fabrics/942f05d850aef49f38561767",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.561Z"
+ },
+ "FB-000295": {
+  "publicId": "fabricmane/fabrics/f5db758da73986be3ffb2acf",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.659Z"
+ },
+ "FB-000294": {
+  "publicId": "fabricmane/fabrics/404fad2cb2d799ab2cb095f8",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.785Z"
+ },
+ "FB-000296": {
+  "publicId": "fabricmane/fabrics/0e7566caea3b029bb2f3487e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:11.851Z"
+ },
+ "FB-000291": {
+  "publicId": "fabricmane/fabrics/df75b600f18496a96e6489a6",
+  "faces": 1,
+  "at": "2026-12-15T21:39:12.603Z"
+ },
+ "FB-000289": {
+  "publicId": "fabricmane/fabrics/11591e4b38e0ee24b1dfdb01",
+  "faces": 0,
+  "at": "2026-12-15T21:39:13.330Z"
+ },
+ "FB-000293": {
+  "publicId": "fabricmane/fabrics/93c941dc56af95bebe711c39",
+  "faces": 0,
+  "at": "2026-12-15T21:39:13.378Z"
+ },
+ "FB-000288": {
+  "publicId": "fabricmane/fabrics/b2eb090a146887e458936be6",
+  "faces": 0,
+  "at": "2026-12-15T21:39:14.135Z"
+ },
+ "FB-000287": {
+  "publicId": "fabricmane/fabrics/ee398fa96cfa1850ff95888d",
+  "faces": 1,
+  "at": "2026-12-15T21:39:14.139Z"
+ },
+ "FB-000290": {
+  "publicId": "fabricmane/fabrics/68a0fe699ee001f1434cb2f1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:14.395Z"
+ },
+ "FB-000292": {
+  "publicId": "fabricmane/fabrics/566ac78919f45f240a5f0449",
+  "faces": 0,
+  "at": "2026-12-15T21:39:14.562Z"
+ },
+ "FB-000285": {
+  "publicId": "fabricmane/fabrics/d974647e01fdefa8e56b1161",
+  "faces": 0,
+  "at": "2026-12-15T21:39:14.763Z"
+ },
+ "FB-000286": {
+  "publicId": "fabricmane/fabrics/3b0e6d2c7e53af45b8e46293",
+  "faces": 0,
+  "at": "2026-12-15T21:39:14.803Z"
+ },
+ "FB-000284": {
+  "publicId": "fabricmane/fabrics/6cd8d933c4557239facb15c9",
+  "faces": 0,
+  "at": "2026-12-15T21:39:15.721Z"
+ },
+ "FB-000283": {
+  "publicId": "fabricmane/fabrics/49662c786fe172304235dc97",
+  "faces": 0,
+  "at": "2026-12-15T21:39:16.415Z"
+ },
+ "FB-000279": {
+  "publicId": "fabricmane/fabrics/559e1c9bf9ed1fb6512f8946",
+  "faces": 0,
+  "at": "2026-12-15T21:39:17.230Z"
+ },
+ "FB-000282": {
+  "publicId": "fabricmane/fabrics/aa8229d3cb3d4ffa2b9a8834",
+  "faces": 0,
+  "at": "2026-12-15T21:39:17.563Z"
+ },
+ "FB-000281": {
+  "publicId": "fabricmane/fabrics/bd71f00170d048592d3b4cf7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:17.849Z"
+ },
+ "FB-000278": {
+  "publicId": "fabricmane/fabrics/64fcb020186e1d4e172f628f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:17.915Z"
+ },
+ "FB-000275": {
+  "publicId": "fabricmane/fabrics/8af701a947eb8f59286799f4",
+  "faces": 0,
+  "at": "2026-12-15T21:39:18.547Z"
+ },
+ "FB-000277": {
+  "publicId": "fabricmane/fabrics/7149409e2e8e98976ad7da97",
+  "faces": 0,
+  "at": "2026-12-15T21:39:18.867Z"
+ },
+ "FB-000274": {
+  "publicId": "fabricmane/fabrics/9129833c50c05500a8079c0d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:19.101Z"
+ },
+ "FB-000272": {
+  "publicId": "fabricmane/fabrics/17f9e4809def43065a099e14",
+  "faces": 0,
+  "at": "2026-12-15T21:39:19.729Z"
+ },
+ "FB-000280": {
+  "publicId": "fabricmane/fabrics/f60045a720fddddc3c4d6701",
+  "faces": 0,
+  "at": "2026-12-15T21:39:19.732Z"
+ },
+ "FB-000273": {
+  "publicId": "fabricmane/fabrics/0b032ab6075ffcc3bdf98995",
+  "faces": 0,
+  "at": "2026-12-15T21:39:19.844Z"
+ },
+ "FB-000276": {
+  "publicId": "fabricmane/fabrics/793fbc7e94b721cad9fe7d74",
+  "faces": 1,
+  "at": "2026-12-15T21:39:19.922Z"
+ },
+ "FB-000271": {
+  "publicId": "fabricmane/fabrics/43a01be18ab6292a7ac6caa8",
+  "faces": 0,
+  "at": "2026-12-15T21:39:20.330Z"
+ },
+ "FB-000269": {
+  "publicId": "fabricmane/fabrics/b2d5a5139db52b87ac397f45",
+  "faces": 0,
+  "at": "2026-12-15T21:39:20.677Z"
+ },
+ "FB-000267": {
+  "publicId": "fabricmane/fabrics/53a5dcfcbcba4852b2b21720",
+  "faces": 0,
+  "at": "2026-12-15T21:39:20.976Z"
+ },
+ "FB-000268": {
+  "publicId": "fabricmane/fabrics/175a92dc6e2e0299563db314",
+  "faces": 0,
+  "at": "2026-12-15T21:39:21.874Z"
+ },
+ "FB-000265": {
+  "publicId": "fabricmane/fabrics/f3bbf2d738fc235f6f431a75",
+  "faces": 0,
+  "at": "2026-12-15T21:39:21.876Z"
+ },
+ "FB-000270": {
+  "publicId": "fabricmane/fabrics/4824fdd42f28ea731e31e14a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:21.892Z"
+ },
+ "FB-000266": {
+  "publicId": "fabricmane/fabrics/32048ed9f5d51f34ddbf8688",
+  "faces": 2,
+  "at": "2026-12-15T21:39:22.459Z"
+ },
+ "FB-000262": {
+  "publicId": "fabricmane/fabrics/ed4b2e987f00da94e9f240fa",
+  "faces": 0,
+  "at": "2026-12-15T21:39:22.462Z"
+ },
+ "FB-000260": {
+  "publicId": "fabricmane/fabrics/0eb119fa054159bc8147792e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:23.178Z"
+ },
+ "FB-000261": {
+  "publicId": "fabricmane/fabrics/53133b25e10c51a858d013fd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:23.223Z"
+ },
+ "FB-000264": {
+  "publicId": "fabricmane/fabrics/9a4553ee2c5c2d8493d1b615",
+  "faces": 0,
+  "at": "2026-12-15T21:39:23.516Z"
+ },
+ "FB-000258": {
+  "publicId": "fabricmane/fabrics/ba19493645e2bd5469a363cb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:23.872Z"
+ },
+ "FB-000259": {
+  "publicId": "fabricmane/fabrics/bcb623efa0cb01de67994ee7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:23.874Z"
+ },
+ "FB-000263": {
+  "publicId": "fabricmane/fabrics/9b5fadc702dd21e196f8b974",
+  "faces": 0,
+  "at": "2026-12-15T21:39:24.142Z"
+ },
+ "FB-000257": {
+  "publicId": "fabricmane/fabrics/618f39d99ba6a184bd4e290e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:24.299Z"
+ },
+ "FB-000255": {
+  "publicId": "fabricmane/fabrics/6b0e1009fd4ff7d17b199ff7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:24.448Z"
+ },
+ "FB-000252": {
+  "publicId": "fabricmane/fabrics/9b418f9765f60543e9e640fc",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.120Z"
+ },
+ "FB-000253": {
+  "publicId": "fabricmane/fabrics/4d8c2dacbbb6e107cbd955f0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.121Z"
+ },
+ "FB-000256": {
+  "publicId": "fabricmane/fabrics/bf58a00e60b88085eb6d575b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.591Z"
+ },
+ "FB-000250": {
+  "publicId": "fabricmane/fabrics/288e0942a15526cb4e4c8916",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.676Z"
+ },
+ "FB-000251": {
+  "publicId": "fabricmane/fabrics/2915f366c07f917f00dd0d82",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.753Z"
+ },
+ "FB-000254": {
+  "publicId": "fabricmane/fabrics/4a5c713b6eee1280b07e7fe4",
+  "faces": 0,
+  "at": "2026-12-15T21:39:25.755Z"
+ },
+ "FB-000248": {
+  "publicId": "fabricmane/fabrics/2f76f09156f8bb0ef9416322",
+  "faces": 0,
+  "at": "2026-12-15T21:39:26.249Z"
+ },
+ "FB-000246": {
+  "publicId": "fabricmane/fabrics/7812f8caf64ff8ddff7ee601",
+  "faces": 0,
+  "at": "2026-12-15T21:39:26.311Z"
+ },
+ "FB-000247": {
+  "publicId": "fabricmane/fabrics/da89f9244fdc6b76db984f6a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:26.481Z"
+ },
+ "FB-000249": {
+  "publicId": "fabricmane/fabrics/cfa28a47ca5baac978f8e988",
+  "faces": 0,
+  "at": "2026-12-15T21:39:26.561Z"
+ },
+ "FB-000245": {
+  "publicId": "fabricmane/fabrics/3c874ed5d6d7d8007d0a5890",
+  "faces": 0,
+  "at": "2026-12-15T21:39:27.246Z"
+ },
+ "FB-000244": {
+  "publicId": "fabricmane/fabrics/f70e832a09f8d3f5cb7bb0d7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:27.327Z"
+ },
+ "FB-000241": {
+  "publicId": "fabricmane/fabrics/ab1a182eee2e6b1e1fc6bbae",
+  "faces": 0,
+  "at": "2026-12-15T21:39:27.979Z"
+ },
+ "FB-000242": {
+  "publicId": "fabricmane/fabrics/a0f0e746bee308126463be63",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.139Z"
+ },
+ "FB-000243": {
+  "publicId": "fabricmane/fabrics/cec7ce469debf3ce73238099",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.140Z"
+ },
+ "FB-000240": {
+  "publicId": "fabricmane/fabrics/34c43afa3b62aa6ccdd83605",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.340Z"
+ },
+ "FB-000239": {
+  "publicId": "fabricmane/fabrics/8c64d875e7d8e3141ce88c0c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.699Z"
+ },
+ "FB-000237": {
+  "publicId": "fabricmane/fabrics/9f03f993b300bb025847086a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.855Z"
+ },
+ "FB-000238": {
+  "publicId": "fabricmane/fabrics/ca6773f8ca34e323dff65f02",
+  "faces": 0,
+  "at": "2026-12-15T21:39:28.856Z"
+ },
+ "FB-000236": {
+  "publicId": "fabricmane/fabrics/d2ab839323d19dd20975142a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.230Z"
+ },
+ "FB-000235": {
+  "publicId": "fabricmane/fabrics/5b520a6bba06e154af35dca0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.234Z"
+ },
+ "FB-000234": {
+  "publicId": "fabricmane/fabrics/8674d4359fd25c87cc00879a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.433Z"
+ },
+ "FB-000233": {
+  "publicId": "fabricmane/fabrics/6d408f43a340e8b4747e3373",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.435Z"
+ },
+ "FB-000232": {
+  "publicId": "fabricmane/fabrics/6f91026406b0bd201e70261c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.794Z"
+ },
+ "FB-000231": {
+  "publicId": "fabricmane/fabrics/dd2bb563915650a5cc479e20",
+  "faces": 0,
+  "at": "2026-12-15T21:39:29.946Z"
+ },
+ "FB-000229": {
+  "publicId": "fabricmane/fabrics/9bcdbffb6951e95c1050e839",
+  "faces": 0,
+  "at": "2026-12-15T21:39:30.010Z"
+ },
+ "FB-000230": {
+  "publicId": "fabricmane/fabrics/3e3b94944a943e80b523686b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:30.136Z"
+ },
+ "FB-000228": {
+  "publicId": "fabricmane/fabrics/d605a6ded8812ce0f78ad673",
+  "faces": 0,
+  "at": "2026-12-15T21:39:30.486Z"
+ },
+ "FB-000226": {
+  "publicId": "fabricmane/fabrics/c2d60fc27562da18010b6430",
+  "faces": 1,
+  "at": "2026-12-15T21:39:30.722Z"
+ },
+ "FB-000227": {
+  "publicId": "fabricmane/fabrics/f3bb1e7962105e654aafa0c1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:30.910Z"
+ },
+ "FB-000224": {
+  "publicId": "fabricmane/fabrics/3aad159f1ba189b6439e7991",
+  "faces": 0,
+  "at": "2026-12-15T21:39:30.976Z"
+ },
+ "FB-000225": {
+  "publicId": "fabricmane/fabrics/71dc5ecf1c485eb1c681a39c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:31.136Z"
+ },
+ "FB-000223": {
+  "publicId": "fabricmane/fabrics/95594194ff64b091790451c7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:31.402Z"
+ },
+ "FB-000222": {
+  "publicId": "fabricmane/fabrics/823ec1dd2abefc4d3da7f97e",
+  "faces": 1,
+  "at": "2026-12-15T21:39:31.590Z"
+ },
+ "FB-000221": {
+  "publicId": "fabricmane/fabrics/219aa693291a35ebdb12d647",
+  "faces": 1,
+  "at": "2026-12-15T21:39:31.596Z"
+ },
+ "FB-000220": {
+  "publicId": "fabricmane/fabrics/e63a93119cbb8fc6686615ac",
+  "faces": 0,
+  "at": "2026-12-15T21:39:31.695Z"
+ },
+ "FB-000218": {
+  "publicId": "fabricmane/fabrics/608687678d98f213f99fa7cb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.130Z"
+ },
+ "FB-000219": {
+  "publicId": "fabricmane/fabrics/49f68ff46184ce4fcdca5082",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.131Z"
+ },
+ "FB-000217": {
+  "publicId": "fabricmane/fabrics/a3d92a6a9621e92ff324a979",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.218Z"
+ },
+ "FB-000216": {
+  "publicId": "fabricmane/fabrics/02732e8a59fd55544a701aee",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.598Z"
+ },
+ "FB-000214": {
+  "publicId": "fabricmane/fabrics/834e8a54db7f55dc71d9562e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.781Z"
+ },
+ "FB-000213": {
+  "publicId": "fabricmane/fabrics/7a3cf531d44b7097bcfd0d90",
+  "faces": 0,
+  "at": "2026-12-15T21:39:32.869Z"
+ },
+ "FB-000215": {
+  "publicId": "fabricmane/fabrics/69d52f12e6217781d6874c14",
+  "faces": 1,
+  "at": "2026-12-15T21:39:33.101Z"
+ },
+ "FB-000212": {
+  "publicId": "fabricmane/fabrics/c07ae223542339a081d0bbda",
+  "faces": 0,
+  "at": "2026-12-15T21:39:33.222Z"
+ },
+ "FB-000211": {
+  "publicId": "fabricmane/fabrics/231eedabd8213a030d2c66e3",
+  "faces": 1,
+  "at": "2026-12-15T21:39:33.392Z"
+ },
+ "FB-000210": {
+  "publicId": "fabricmane/fabrics/e5cf2ce53823f64f39716c6b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:33.505Z"
+ },
+ "FB-000209": {
+  "publicId": "fabricmane/fabrics/f8f83ed14c7abc9a338e0ec3",
+  "faces": 0,
+  "at": "2026-12-15T21:39:33.835Z"
+ },
+ "FB-000208": {
+  "publicId": "fabricmane/fabrics/df097f5663e3741b80b249fb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:33.896Z"
+ },
+ "FB-000207": {
+  "publicId": "fabricmane/fabrics/0dbeec251ab2bf67a3a8a7bb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:34.081Z"
+ },
+ "FB-000206": {
+  "publicId": "fabricmane/fabrics/741f96263acb68b60cad18aa",
+  "faces": 0,
+  "at": "2026-12-15T21:39:34.467Z"
+ },
+ "FB-000205": {
+  "publicId": "fabricmane/fabrics/abd91872091c63af31bc5172",
+  "faces": 0,
+  "at": "2026-12-15T21:39:34.469Z"
+ },
+ "FB-000204": {
+  "publicId": "fabricmane/fabrics/1e10f4acf7fb1ef74b8b60ee",
+  "faces": 0,
+  "at": "2026-12-15T21:39:34.613Z"
+ },
+ "FB-000202": {
+  "publicId": "fabricmane/fabrics/fa7486e179425986b802a5b3",
+  "faces": 1,
+  "at": "2026-12-15T21:39:35.226Z"
+ },
+ "FB-000201": {
+  "publicId": "fabricmane/fabrics/123cd73e5fd0b6212573d50c",
+  "faces": 1,
+  "at": "2026-12-15T21:39:35.228Z"
+ },
+ "FB-000199": {
+  "publicId": "fabricmane/fabrics/6b78c70c2fe8df72021a1ad4",
+  "faces": 1,
+  "at": "2026-12-15T21:39:35.892Z"
+ },
+ "FB-000200": {
+  "publicId": "fabricmane/fabrics/db242b11e5bb59ff3ad06587",
+  "faces": 0,
+  "at": "2026-12-15T21:39:35.945Z"
+ },
+ "FB-000203": {
+  "publicId": "fabricmane/fabrics/655baaa3fa2f3f60f8f2e10a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:36.396Z"
+ },
+ "FB-000196": {
+  "publicId": "fabricmane/fabrics/abc90ef2315bc00ee5387cdd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:36.948Z"
+ },
+ "FB-000198": {
+  "publicId": "fabricmane/fabrics/8976b5615cc3ecb7d9054937",
+  "faces": 1,
+  "at": "2026-12-15T21:39:37.074Z"
+ },
+ "FB-000195": {
+  "publicId": "fabricmane/fabrics/262ea8a514eacad5b9ee0adb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:37.076Z"
+ },
+ "FB-000197": {
+  "publicId": "fabricmane/fabrics/9db2a5df58a55bdb187f19b0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:37.471Z"
+ },
+ "FB-000194": {
+  "publicId": "fabricmane/fabrics/38c905e03f4aca370580545c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:37.680Z"
+ },
+ "FB-000192": {
+  "publicId": "fabricmane/fabrics/b3d090ce228180dc87fe5a3a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:37.744Z"
+ },
+ "FB-000193": {
+  "publicId": "fabricmane/fabrics/2aa536e14e7839752f7e6b8b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:37.777Z"
+ },
+ "FB-000191": {
+  "publicId": "fabricmane/fabrics/fbc407ffca165f18140d00d1",
+  "faces": 1,
+  "at": "2026-12-15T21:39:38.033Z"
+ },
+ "FB-000189": {
+  "publicId": "fabricmane/fabrics/1adad38c0bb46c4c2cbfa950",
+  "faces": 0,
+  "at": "2026-12-15T21:39:38.291Z"
+ },
+ "FB-000188": {
+  "publicId": "fabricmane/fabrics/409d96dfaefb0b45092a859a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:38.365Z"
+ },
+ "FB-000186": {
+  "publicId": "fabricmane/fabrics/779c9b17e85b079382489026",
+  "faces": 1,
+  "at": "2026-12-15T21:39:38.883Z"
+ },
+ "FB-000185": {
+  "publicId": "fabricmane/fabrics/d3e3a5d8d354adb2a91c0afb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:39.041Z"
+ },
+ "FB-000187": {
+  "publicId": "fabricmane/fabrics/6382815c845900bd389e44b5",
+  "faces": 1,
+  "at": "2026-12-15T21:39:39.137Z"
+ },
+ "FB-000184": {
+  "publicId": "fabricmane/fabrics/86dae02102e48c6f87cfbceb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:39.465Z"
+ },
+ "FB-000183": {
+  "publicId": "fabricmane/fabrics/a564c8dec875047c64064412",
+  "faces": 0,
+  "at": "2026-12-15T21:39:39.676Z"
+ },
+ "FB-000181": {
+  "publicId": "fabricmane/fabrics/58f820d6a7146a8b9430be67",
+  "faces": 0,
+  "at": "2026-12-15T21:39:40.094Z"
+ },
+ "FB-000180": {
+  "publicId": "fabricmane/fabrics/131a6c8a410563cd589f43dd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:40.474Z"
+ },
+ "FB-000182": {
+  "publicId": "fabricmane/fabrics/8bbb4138b81e9b9bd7a5b63d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:40.482Z"
+ },
+ "FB-000190": {
+  "publicId": "fabricmane/fabrics/03f1e2efad79ae1abf33e457",
+  "faces": 1,
+  "at": "2026-12-15T21:39:40.500Z"
+ },
+ "FB-000179": {
+  "publicId": "fabricmane/fabrics/823f9fc0a4c02a4bc0b1c65f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:40.773Z"
+ },
+ "FB-000177": {
+  "publicId": "fabricmane/fabrics/fbc96776d176ba4fd972e0a2",
+  "faces": 0,
+  "at": "2026-12-15T21:39:41.586Z"
+ },
+ "FB-000175": {
+  "publicId": "fabricmane/fabrics/43b28d8025f5495c7c53916d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:41.784Z"
+ },
+ "FB-000178": {
+  "publicId": "fabricmane/fabrics/75a2fe3ee87e4c2ea4804c87",
+  "faces": 0,
+  "at": "2026-12-15T21:39:42.309Z"
+ },
+ "FB-000176": {
+  "publicId": "fabricmane/fabrics/13ddb4a5cd2904b0a1c8b336",
+  "faces": 0,
+  "at": "2026-12-15T21:39:42.311Z"
+ },
+ "FB-000174": {
+  "publicId": "fabricmane/fabrics/6caf8134a54416a2ee1537c5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:42.439Z"
+ },
+ "FB-000173": {
+  "publicId": "fabricmane/fabrics/c2637a3b0474e047ce93885e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:42.442Z"
+ },
+ "FB-000172": {
+  "publicId": "fabricmane/fabrics/6ff3949a0a69f1fbeb62563d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:43.058Z"
+ },
+ "FB-000171": {
+  "publicId": "fabricmane/fabrics/88ca99321d7478b81747b28e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:43.101Z"
+ },
+ "FB-000169": {
+  "publicId": "fabricmane/fabrics/af9896790233dae432211c67",
+  "faces": 0,
+  "at": "2026-12-15T21:39:43.697Z"
+ },
+ "FB-000168": {
+  "publicId": "fabricmane/fabrics/2eb9873b0ebce410a93df6e6",
+  "faces": 0,
+  "at": "2026-12-15T21:39:43.767Z"
+ },
+ "FB-000167": {
+  "publicId": "fabricmane/fabrics/0a2b4ba6c5789bf939163ed7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:44.012Z"
+ },
+ "FB-000166": {
+  "publicId": "fabricmane/fabrics/0a50ae939821ba12a25ef8c9",
+  "faces": 1,
+  "at": "2026-12-15T21:39:44.378Z"
+ },
+ "FB-000165": {
+  "publicId": "fabricmane/fabrics/c7f30c94c37d3563a1b56f7b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:44.426Z"
+ },
+ "FB-000170": {
+  "publicId": "fabricmane/fabrics/76156fc13aed32a7940bf148",
+  "faces": 0,
+  "at": "2026-12-15T21:39:44.610Z"
+ },
+ "FB-000164": {
+  "publicId": "fabricmane/fabrics/c64b79a98502beac96191c19",
+  "faces": 0,
+  "at": "2026-12-15T21:39:45.796Z"
+ },
+ "FB-000162": {
+  "publicId": "fabricmane/fabrics/7786d73590495e5d46006244",
+  "faces": 0,
+  "at": "2026-12-15T21:39:46.424Z"
+ },
+ "FB-000161": {
+  "publicId": "fabricmane/fabrics/2568bd8e111c89a179b947f3",
+  "faces": 0,
+  "at": "2026-12-15T21:39:46.576Z"
+ },
+ "FB-000163": {
+  "publicId": "fabricmane/fabrics/4650f522672fba9db2071aaf",
+  "faces": 0,
+  "at": "2026-12-15T21:39:46.752Z"
+ },
+ "FB-000159": {
+  "publicId": "fabricmane/fabrics/5b7a07f90bceb4d5c95fa82f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.207Z"
+ },
+ "FB-000160": {
+  "publicId": "fabricmane/fabrics/958d0559a1ceb6eea725f5d1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.210Z"
+ },
+ "FB-000158": {
+  "publicId": "fabricmane/fabrics/1f76c1e32296002f838b8940",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.322Z"
+ },
+ "FB-000157": {
+  "publicId": "fabricmane/fabrics/6c337aa2dabd2dad4b1263da",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.681Z"
+ },
+ "FB-000154": {
+  "publicId": "fabricmane/fabrics/b4c7f5a4414923d61fa81b2b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.997Z"
+ },
+ "FB-000155": {
+  "publicId": "fabricmane/fabrics/c294d9ee029bf1d9ad36018f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:47.999Z"
+ },
+ "FB-000156": {
+  "publicId": "fabricmane/fabrics/0ff18f7f0d5af5aa8c8b14bd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:48.000Z"
+ },
+ "FB-000152": {
+  "publicId": "fabricmane/fabrics/355cb45b69374130632d1ced",
+  "faces": 0,
+  "at": "2026-12-15T21:39:48.543Z"
+ },
+ "FB-000151": {
+  "publicId": "fabricmane/fabrics/9b9bf766ef5cbbe98bc90e10",
+  "faces": 0,
+  "at": "2026-12-15T21:39:48.825Z"
+ },
+ "FB-000150": {
+  "publicId": "fabricmane/fabrics/368a8205a604fd96d636d54f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.111Z"
+ },
+ "FB-000149": {
+  "publicId": "fabricmane/fabrics/c4e450fa1d4fea79efa03420",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.160Z"
+ },
+ "FB-000153": {
+  "publicId": "fabricmane/fabrics/f974dbdfd12edd602f1179a7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.237Z"
+ },
+ "FB-000147": {
+  "publicId": "fabricmane/fabrics/8e41dd4360f834c3b960a758",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.736Z"
+ },
+ "FB-000148": {
+  "publicId": "fabricmane/fabrics/4f8b024fe4fe3c8f497a718f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.832Z"
+ },
+ "FB-000146": {
+  "publicId": "fabricmane/fabrics/162d33d15d2e58d7b78b8818",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.915Z"
+ },
+ "FB-000145": {
+  "publicId": "fabricmane/fabrics/599f15d98d899ca04c237c2d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:49.917Z"
+ },
+ "FB-000144": {
+  "publicId": "fabricmane/fabrics/f909e13cd6fbce39944528d7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:50.336Z"
+ },
+ "FB-000142": {
+  "publicId": "fabricmane/fabrics/97a931d97c780a69c68fd28b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:50.757Z"
+ },
+ "FB-000141": {
+  "publicId": "fabricmane/fabrics/5a85e8bd84827789a692556f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:50.832Z"
+ },
+ "FB-000143": {
+  "publicId": "fabricmane/fabrics/44218219441756433ff4eb1a",
+  "faces": 0,
+  "at": "2026-12-15T21:39:50.997Z"
+ },
+ "FB-000140": {
+  "publicId": "fabricmane/fabrics/b2fff149f90d233193f3f872",
+  "faces": 0,
+  "at": "2026-12-15T21:39:51.078Z"
+ },
+ "FB-000137": {
+  "publicId": "fabricmane/fabrics/4cbe0552e450b947a1215c3d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:51.667Z"
+ },
+ "FB-000138": {
+  "publicId": "fabricmane/fabrics/66e95cf3aa4dbf8d4404b251",
+  "faces": 0,
+  "at": "2026-12-15T21:39:51.946Z"
+ },
+ "FB-000139": {
+  "publicId": "fabricmane/fabrics/a452c63e0eea4604e5a97665",
+  "faces": 0,
+  "at": "2026-12-15T21:39:51.948Z"
+ },
+ "FB-000136": {
+  "publicId": "fabricmane/fabrics/30f4c82fdd604551091920b0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:52.088Z"
+ },
+ "FB-000135": {
+  "publicId": "fabricmane/fabrics/87f0517141fcf795aae1b377",
+  "faces": 0,
+  "at": "2026-12-15T21:39:52.490Z"
+ },
+ "FB-000134": {
+  "publicId": "fabricmane/fabrics/429f0cc50d2ffcde73aeda3d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:52.700Z"
+ },
+ "FB-000132": {
+  "publicId": "fabricmane/fabrics/a9539594ca30fdcd51c13234",
+  "faces": 0,
+  "at": "2026-12-15T21:39:52.805Z"
+ },
+ "FB-000131": {
+  "publicId": "fabricmane/fabrics/1425a8e78ab5b2d6407bbc69",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.016Z"
+ },
+ "FB-000133": {
+  "publicId": "fabricmane/fabrics/330d79e4f9f274ddfe848b7c",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.017Z"
+ },
+ "FB-000130": {
+  "publicId": "fabricmane/fabrics/0818120598e5e9eb04b76cae",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.442Z"
+ },
+ "FB-000127": {
+  "publicId": "fabricmane/fabrics/dd513b92a578db83aeafb3dc",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.717Z"
+ },
+ "FB-000129": {
+  "publicId": "fabricmane/fabrics/ba77a1ef0ba3e7fa2454d0e4",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.850Z"
+ },
+ "FB-000128": {
+  "publicId": "fabricmane/fabrics/e11678fcd0a7714a5c3ceec0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:53.952Z"
+ },
+ "FB-000126": {
+  "publicId": "fabricmane/fabrics/8a5f6e33ca1eed895cc4214b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:54.041Z"
+ },
+ "FB-000125": {
+  "publicId": "fabricmane/fabrics/567df88ac0c17e3e3c8073bd",
+  "faces": 0,
+  "at": "2026-12-15T21:39:54.488Z"
+ },
+ "FB-000124": {
+  "publicId": "fabricmane/fabrics/0afedb7dc217baaf9075ca62",
+  "faces": 0,
+  "at": "2026-12-15T21:39:54.570Z"
+ },
+ "FB-000121": {
+  "publicId": "fabricmane/fabrics/85a8a74732305c009e476084",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.161Z"
+ },
+ "FB-000122": {
+  "publicId": "fabricmane/fabrics/b7781a6194d4863606eeb20b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.164Z"
+ },
+ "FB-000123": {
+  "publicId": "fabricmane/fabrics/8459dda5ab69ee2f1713eb9b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.210Z"
+ },
+ "FB-000120": {
+  "publicId": "fabricmane/fabrics/857d80d8b041401f507befd4",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.214Z"
+ },
+ "FB-000116": {
+  "publicId": "fabricmane/fabrics/ec3586c7c4080ae4824b82d7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.776Z"
+ },
+ "FB-000117": {
+  "publicId": "fabricmane/fabrics/18b999d94c70bad5def7901d",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.780Z"
+ },
+ "FB-000119": {
+  "publicId": "fabricmane/fabrics/881e91dad4d47181631d17b8",
+  "faces": 1,
+  "at": "2026-12-15T21:39:55.865Z"
+ },
+ "FB-000118": {
+  "publicId": "fabricmane/fabrics/c07657ca0ad69414055f58c0",
+  "faces": 0,
+  "at": "2026-12-15T21:39:55.869Z"
+ },
+ "FB-000115": {
+  "publicId": "fabricmane/fabrics/86731703334dd346a8c31c21",
+  "faces": 0,
+  "at": "2026-12-15T21:39:56.355Z"
+ },
+ "FB-000114": {
+  "publicId": "fabricmane/fabrics/04544da0a757b1da3b2d6234",
+  "faces": 0,
+  "at": "2026-12-15T21:39:56.416Z"
+ },
+ "FB-000113": {
+  "publicId": "fabricmane/fabrics/92c52a9446fe849c27374dd7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:56.418Z"
+ },
+ "FB-000112": {
+  "publicId": "fabricmane/fabrics/1aee5e1cc36fb12127a25bd9",
+  "faces": 0,
+  "at": "2026-12-15T21:39:56.457Z"
+ },
+ "FB-000108": {
+  "publicId": "fabricmane/fabrics/f9bade2688e8f8f9e46adbd7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.000Z"
+ },
+ "FB-000109": {
+  "publicId": "fabricmane/fabrics/4a5538d0901c7a87451b462b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.065Z"
+ },
+ "FB-000111": {
+  "publicId": "fabricmane/fabrics/c013779fdf61a6c66b2f4e57",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.230Z"
+ },
+ "FB-000110": {
+  "publicId": "fabricmane/fabrics/ed8f78600c9edf2b53770ebb",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.655Z"
+ },
+ "FB-000107": {
+  "publicId": "fabricmane/fabrics/dec1b880eb63b11c06cd3b2e",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.658Z"
+ },
+ "FB-000106": {
+  "publicId": "fabricmane/fabrics/948ad438625159b1a2fe7064",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.797Z"
+ },
+ "FB-000105": {
+  "publicId": "fabricmane/fabrics/6ac8017cc4c869fadf10c7b1",
+  "faces": 0,
+  "at": "2026-12-15T21:39:57.882Z"
+ },
+ "FB-000103": {
+  "publicId": "fabricmane/fabrics/d0392d3fd9b8490e12745395",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.266Z"
+ },
+ "FB-000104": {
+  "publicId": "fabricmane/fabrics/7c6d61acfbc2eda9c53396a9",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.337Z"
+ },
+ "FB-000102": {
+  "publicId": "fabricmane/fabrics/cb162c1b4fa64fc62408e5b5",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.400Z"
+ },
+ "FB-000101": {
+  "publicId": "fabricmane/fabrics/99d4c1519ea000211d5df7c3",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.579Z"
+ },
+ "FB-000099": {
+  "publicId": "fabricmane/fabrics/2de9b058f1d2cac04f8245d7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.942Z"
+ },
+ "FB-000100": {
+  "publicId": "fabricmane/fabrics/e4c0492c5554f96688da0dea",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.957Z"
+ },
+ "FB-000098": {
+  "publicId": "fabricmane/fabrics/0d62d723c92148370cae1948",
+  "faces": 0,
+  "at": "2026-12-15T21:39:58.967Z"
+ },
+ "FB-000097": {
+  "publicId": "fabricmane/fabrics/0eb354c5bbf7984309dc16a7",
+  "faces": 0,
+  "at": "2026-12-15T21:39:59.204Z"
+ },
+ "FB-000096": {
+  "publicId": "fabricmane/fabrics/e673e1cb0e0635aaf0212a88",
+  "faces": 0,
+  "at": "2026-12-15T21:39:59.611Z"
+ },
+ "FB-000095": {
+  "publicId": "fabricmane/fabrics/ae033ceb12524c3f3024df9b",
+  "faces": 0,
+  "at": "2026-12-15T21:39:59.613Z"
+ },
+ "FB-000094": {
+  "publicId": "fabricmane/fabrics/e87f61eb4da590fc5c3b496f",
+  "faces": 0,
+  "at": "2026-12-15T21:39:59.978Z"
+ },
+ "FB-000093": {
+  "publicId": "fabricmane/fabrics/f2576294e5a5722e1dcb893b",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.175Z"
+ },
+ "FB-000092": {
+  "publicId": "fabricmane/fabrics/97bdd2db35075c5a3f7b97d1",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.176Z"
+ },
+ "FB-000091": {
+  "publicId": "fabricmane/fabrics/e00f593aefa9889d9b857f98",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.201Z"
+ },
+ "FB-000090": {
+  "publicId": "fabricmane/fabrics/de95672fd105856d5d533b94",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.521Z"
+ },
+ "FB-000089": {
+  "publicId": "fabricmane/fabrics/7a877071ecff6031ecc61caf",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.811Z"
+ },
+ "FB-000088": {
+  "publicId": "fabricmane/fabrics/324c740e611c1a5c7c5f9c71",
+  "faces": 0,
+  "at": "2026-12-15T21:40:00.813Z"
+ },
+ "FB-000087": {
+  "publicId": "fabricmane/fabrics/02c00cf3c056e7d755ee31f2",
+  "faces": 1,
+  "at": "2026-12-15T21:40:01.040Z"
+ },
+ "FB-000086": {
+  "publicId": "fabricmane/fabrics/36b803f0d01608a79f7d7ffd",
+  "faces": 0,
+  "at": "2026-12-15T21:40:02.096Z"
+ },
+ "FB-000085": {
+  "publicId": "fabricmane/fabrics/b4f638a6807f672d41e5c341",
+  "faces": 0,
+  "at": "2026-12-15T21:40:02.928Z"
+ },
+ "FB-000084": {
+  "publicId": "fabricmane/fabrics/52e27f60b0562b184aac61d0",
+  "faces": 0,
+  "at": "2026-12-15T21:40:04.493Z"
+ },
+ "FB-000081": {
+  "publicId": "fabricmane/fabrics/2d8ec5e33aa464ac1e1bbbfa",
+  "faces": 0,
+  "at": "2026-12-15T21:40:05.159Z"
+ },
+ "FB-000082": {
+  "publicId": "fabricmane/fabrics/0c45f9cdbb2f1d9aa37a05a4",
+  "faces": 0,
+  "at": "2026-12-15T21:40:05.210Z"
+ },
+ "FB-000080": {
+  "publicId": "fabricmane/fabrics/df5f9f35d77dd252dcbd254b",
+  "faces": 1,
+  "at": "2026-12-15T21:40:05.465Z"
+ },
+ "FB-000079": {
+  "publicId": "fabricmane/fabrics/827f9de3a7de66898311d8ff",
+  "faces": 0,
+  "at": "2026-12-15T21:40:05.825Z"
+ },
+ "FB-000083": {
+  "publicId": "fabricmane/fabrics/f8edc9cc48a4498e2c0421dd",
+  "faces": 0,
+  "at": "2026-12-15T21:40:05.827Z"
+ },
+ "FB-000077": {
+  "publicId": "fabricmane/fabrics/34e2bb279327f80abc947bdb",
+  "faces": 0,
+  "at": "2026-12-15T21:40:06.093Z"
+ },
+ "FB-000075": {
+  "publicId": "fabricmane/fabrics/5cfbdca304b6150ac9a1d54b",
+  "faces": 0,
+  "at": "2026-12-15T21:40:06.655Z"
+ },
+ "FB-000074": {
+  "publicId": "fabricmane/fabrics/9a4baba2e6a28a520f4cc2d7",
+  "faces": 0,
+  "at": "2026-12-15T21:40:07.026Z"
+ },
+ "FB-000076": {
+  "publicId": "fabricmane/fabrics/baa4f19b36d57dd57259fd9a",
+  "faces": 0,
+  "at": "2026-12-15T21:40:07.071Z"
+ },
+ "FB-000072": {
+  "publicId": "fabricmane/fabrics/52d845b1249833403c8fe7dd",
+  "faces": 0,
+  "at": "2026-12-15T21:40:07.729Z"
+ },
+ "FB-000071": {
+  "publicId": "fabricmane/fabrics/4dacf543486dd629eb1cd527",
+  "faces": 0,
+  "at": "2026-12-15T21:40:09.483Z"
+ },
+ "FB-000070": {
+  "publicId": "fabricmane/fabrics/2a799c467cf391e5effcb229",
+  "faces": 0,
+  "at": "2026-12-15T21:40:09.485Z"
+ },
+ "FB-000073": {
+  "publicId": "fabricmane/fabrics/2993a09da3a2de4e916f44c0",
+  "faces": 0,
+  "at": "2026-12-15T21:40:09.933Z"
+ },
+ "FB-000068": {
+  "publicId": "fabricmane/fabrics/ac3622007097054b6ff7b9e7",
+  "faces": 0,
+  "at": "2026-12-15T21:40:10.095Z"
+ },
+ "FB-000066": {
+  "publicId": "fabricmane/fabrics/ece4030f4939f1d4797ce452",
+  "faces": 0,
+  "at": "2026-12-15T21:40:10.818Z"
+ },
+ "FB-000067": {
+  "publicId": "fabricmane/fabrics/bc8da5197369697b11fc7ca0",
+  "faces": 1,
+  "at": "2026-12-15T21:40:10.896Z"
+ },
+ "FB-000078": {
+  "publicId": "fabricmane/fabrics/10d0fb5961ea47b522163d81",
+  "faces": 0,
+  "at": "2026-12-15T21:40:10.903Z"
+ },
+ "FB-000069": {
+  "publicId": "fabricmane/fabrics/285ed4197e6af6269ffc92ff",
+  "faces": 2,
+  "at": "2026-12-15T21:40:11.153Z"
+ },
+ "FB-000065": {
+  "publicId": "fabricmane/fabrics/ff9f089deaf2256338e272b6",
+  "faces": 0,
+  "at": "2026-12-15T21:40:11.502Z"
+ },
+ "FB-000064": {
+  "publicId": "fabricmane/fabrics/5ade63f283faaa90b186f744",
+  "faces": 0,
+  "at": "2026-12-15T21:40:11.859Z"
+ },
+ "FB-000063": {
+  "publicId": "fabricmane/fabrics/5c3ccca09d0ed8b314e50f79",
+  "faces": 0,
+  "at": "2026-12-15T21:40:11.862Z"
+ },
+ "FB-000062": {
+  "publicId": "fabricmane/fabrics/2694c274a8525a1c1b9d333e",
+  "faces": 0,
+  "at": "2026-12-15T21:40:11.934Z"
+ },
+ "FB-000060": {
+  "publicId": "fabricmane/fabrics/a3f685134cc50638b4c5e954",
+  "faces": 0,
+  "at": "2026-12-15T21:40:12.739Z"
+ },
+ "FB-000059": {
+  "publicId": "fabricmane/fabrics/394b15127a125e43d0927078",
+  "faces": 0,
+  "at": "2026-12-15T21:40:12.913Z"
+ },
+ "FB-000061": {
+  "publicId": "fabricmane/fabrics/5f292276ca457b015bc17761",
+  "faces": 0,
+  "at": "2026-12-15T21:40:12.991Z"
+ },
+ "FB-000057": {
+  "publicId": "fabricmane/fabrics/ba0aac4a34a831a598a9b9fb",
+  "faces": 0,
+  "at": "2026-12-15T21:40:13.381Z"
+ },
+ "FB-000058": {
+  "publicId": "fabricmane/fabrics/62f223965122e6b62be57dec",
+  "faces": 0,
+  "at": "2026-12-15T21:40:13.536Z"
+ },
+ "FB-000056": {
+  "publicId": "fabricmane/fabrics/15721fda4de01097aec4576e",
+  "faces": 0,
+  "at": "2026-12-15T21:40:13.915Z"
+ },
+ "FB-000053": {
+  "publicId": "fabricmane/fabrics/95bd7627a9a3e0cb8a5db323",
+  "faces": 0,
+  "at": "2026-12-15T21:40:14.220Z"
+ },
+ "FB-000052": {
+  "publicId": "fabricmane/fabrics/433faa98642d1f7ac1ee5c64",
+  "faces": 0,
+  "at": "2026-12-15T21:40:14.685Z"
+ },
+ "FB-000055": {
+  "publicId": "fabricmane/fabrics/40b3bdce0dc4c568bf91530e",
+  "faces": 0,
+  "at": "2026-12-15T21:40:14.720Z"
+ },
+ "FB-000050": {
+  "publicId": "fabricmane/fabrics/c3f3b3434eea9041166a6ddf",
+  "faces": 0,
+  "at": "2026-12-15T21:40:15.324Z"
+ },
+ "FB-000054": {
+  "publicId": "fabricmane/fabrics/13816d8a97273b318c8fd927",
+  "faces": 0,
+  "at": "2026-12-15T21:40:15.604Z"
+ },
+ "FB-000051": {
+  "publicId": "fabricmane/fabrics/0c05f638f0276598e8b0d0a8",
+  "faces": 0,
+  "at": "2026-12-15T21:40:15.809Z"
+ }
+}
