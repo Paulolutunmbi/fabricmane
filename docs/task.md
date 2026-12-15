@@ -73,7 +73,7 @@ Last updated: 9 Dec 2026 (The ₦59K Gift campaign built on branch feat/gift-cam
 - [x] Order model, GIFT-/TEST- refs, idempotent `POST /api/gift/orders`, Sheet mirror, email, spam protection
 - [x] Banner, menu and footer links, `/gift` page and form, `/gift/thanks/<token>`
 - [x] HTTP tests with `next start` (no Sheet connected yet); test orders deleted
-- [ ] Owner: Sheet created and shared with the service account; `GIFT_SHEET_ID` in Vercel; optional Resend vars
+- [ ] Owner: Sheet created and shared with the service account; `GIFT_SHEET_ID` in Vercel; optional Brevo email vars
 - [ ] Owner: 4 photos and real fabric IDs in the settings; confirm every `WORDING: owner to confirm` line
 - [ ] Test order on the preview with `GIFT_TEST_MODE=1` (phone layout, copy buttons, date input), delete test rows, unset test mode, merge to main
 - [ ] Browser check on a phone: layout, copy buttons, date picker, "Choose this gift" scroll

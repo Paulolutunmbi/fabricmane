@@ -10,7 +10,7 @@ How it works: the buyer fills in the form on `/gift`, the order is saved in Mong
 4. **Vercel env vars** (Production and Preview):
    - `GIFT_SHEET_ID`: the long ID in the Sheet's URL (between `/d/` and `/edit`).
    - Optional: `GIFT_SHEET_TAB` (default `Orders`), `GIFT_SHEET_TAB_TEST` (default `Test orders`).
-   - Optional email: `RESEND_API_KEY`, `GIFT_NOTIFY_EMAIL` (comma separated), `GIFT_FROM_EMAIL` (default `The Fabric Mane <onboarding@resend.dev>`, which can only send to the Resend account's own email address).
+   - Optional email (Brevo): see "Switching on email later" below. Without it the site works and the admin page offers WhatsApp buttons.
    - Optional: `GIFT_SECRET` (any long random string). Without it `ADMIN_SESSION_SECRET` is used.
 5. **Check the Sheet** locally after adding `GIFT_SHEET_ID` to `.env.local`: `npx tsx scripts/gift-sheet-check.ts` (read only).
 6. **Photos and real fabric IDs**: upload the photos to Cloudinary and put each public ID in `photo`, and the real fabric ID (like `FB-000123`) in `fabricId`: The ₦59K Gift in `src/lib/gift/settings.ts` (placeholders FB-01 to FB-04), The Signature Gift in `src/lib/gift/signature-options.ts` (placeholders "Signature 1" to "Signature 4", FB-S1 to FB-S4, names to replace too). Until then the page shows a plain tile with the gift name.
@@ -82,20 +82,28 @@ In the code nothing reads a column by position: the writer (`sheets.ts` `buildRo
 
 **Delivery fees** (server only): Lagos free; each distinct address outside Lagos adds ₦10,000; any address abroad, or 10+ boxes, means "to be confirmed". 10+ boxes always go to one address.
 
-**Emails** (`mail.ts`, `customer-emails.ts`): Resend if `RESEND_API_KEY` and a verified `GIFT_FROM_EMAIL` (not @resend.dev) are set, otherwise Gmail SMTP (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Three emails: order received (immediately), payment confirmed (when Paid), one reminder (24 h). They never contain the card message, street address or phone numbers. Each has its own sent-at field set before sending, so nothing is sent twice. A failure is stored on the order (`emailError`) and never fails an order. In test mode mail goes only to `GIFT_TEST_EMAIL_TO` (without it nothing is sent).
+**Emails** (`mail.ts`, `customer-emails.ts`): Brevo's HTTP API only (fetch, no SMTP, no SDK). Email is on only when `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` are set; when it is off nothing is sent or stamped, `/admin/gifts` shows "Send confirmation/reminder on WhatsApp" buttons with the same words, and orders still expire at 48 h. Orders placed before `GIFT_EMAILS_START_AT` never get a customer email. Three emails: order received (immediately), payment confirmed (when Paid), one reminder (24 h). They never contain the card message, street address or phone numbers. Each has its own sent-at field set before sending, so nothing is sent twice. A failure is stored on the order (`emailError`) and never fails an order. In test mode mail goes only to `GIFT_TEST_EMAIL_TO` (without it nothing is sent).
 
 **Hourly job** (`POST /api/gift/jobs`, header `Authorization: Bearer <CRON_SECRET>`; locally `npx tsx scripts/gift-run-jobs.ts [--dry-run]`): copies Paid/Expired typed in the Sheet into the database (the Sheet wins), sends confirmations and reminders, expires orders at 48 h. Scheduled by `.github/workflows/gift-jobs.yml` (cron `5 * * * *`, plus manual run). **GitHub only runs schedules from `main`, so it starts after the merge.** No Vercel Cron (Hobby is daily only).
 
 **Admin**: `/admin/gifts` (the "Orders" link in the admin header): mark paid and send confirmation, send reminder, release order, edit name and email. Same login as the rest of the admin.
 
 ### Launch checklist
-- Vercel env (Production): `GIFT_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `GMAIL_USER`, `GMAIL_APP_PASSWORD` (or `RESEND_API_KEY` + verified `GIFT_FROM_EMAIL`), `GIFT_NOTIFY_EMAIL`, `CRON_SECRET` (long random text), `MONGODB_URI`. Optional: `GIFT_REPLY_TO`.
+- Vercel env (Production): `GIFT_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `CRON_SECRET` (long random text), `MONGODB_URI`. Email (optional, can come later): see "Switching on email later".
 - `GIFT_TEST_MODE=1` and `GIFT_TEST_EMAIL_TO` only in **Preview**, never in Production.
 - GitHub repo secrets: `SITE_URL` (e.g. `https://www.fabricmane.com`) and `CRON_SECRET` (same value as Vercel).
 - Run once against the real Sheet: `gift-sheet-check.ts` must say all 26 and 10 headers found.
 - Check the bank details in `settings.ts` (`GIFT.bank`) are the real ones.
 - Send one real test of each email to yourself before launch (not verified in development, see progress file).
 - Merge to `main` so the hourly schedule starts; run the workflow once by hand (Actions > gift-jobs > Run workflow).
+
+### Switching on email later (Brevo)
+1. Create a free Brevo account. In **Senders, Domains & Dedicated IPs** add and verify the sender address (best: authenticate the fabricmane.com domain, DKIM and DMARC records, so mail does not land in spam).
+2. **SMTP & API > API keys**: create a key (starts `xkeysib-`). Keep it secret.
+3. Vercel env (Production; Preview too if you test there): `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (the verified address), `BREVO_SENDER_NAME` (default "The Fabric Mane"), `GIFT_EMAIL_REPLY_TO` (where replies go), `GIFT_NOTIFY_EMAIL` (owner notice per order, comma separated) and `GIFT_EMAILS_START_AT` = the time you switch on, e.g. `2026-12-16T09:00:00+01:00`, so orders already handled on WhatsApp get no email. Redeploy.
+4. Test on Preview with `GIFT_TEST_MODE=1` and `GIFT_TEST_EMAIL_TO` = your own address: place a test order, check the "received" email, mark it paid on `/admin/gifts`, check the confirmation. Then `npx tsx scripts/gift-clear-tests.ts --yes`.
+5. Brevo's free plan allows 300 emails a day: enough for this campaign.
+To switch email off again, remove `BREVO_API_KEY` (the WhatsApp buttons come back).
 
 ### How Tope releases an order
 - Payment arrived: change **Payment status** to **Paid** in the Sheet (the next hourly run sends the confirmation), or press "Mark paid and send confirmation" in `/admin/gifts`.

@@ -1,12 +1,12 @@
 /**
- * One plain-text email per new gift order, through the Resend REST API (fetch, no SDK). Optional: when
- * RESEND_API_KEY or GIFT_NOTIFY_EMAIL is missing it is skipped with one log line. It never throws and never blocks
+ * One plain-text email per new gift order to the owner, through the mail module (Brevo, see mail.ts). Optional: when
+ * email is off or GIFT_NOTIFY_EMAIL is missing it is skipped with one log line. It never throws and never blocks
  * an order. The email holds no recipient address and no card message: it ends with the link to the orders Sheet
  * (built from GIFT_SHEET_ID), where the details are.
  *
- * Env: RESEND_API_KEY, GIFT_NOTIFY_EMAIL (comma separated), GIFT_FROM_EMAIL (default
- * "The Fabric Mane <onboarding@resend.dev>"; onboarding@resend.dev can only send to the Resend account's own email).
+ * Env: BREVO_API_KEY and BREVO_SENDER_EMAIL (mail.ts), GIFT_NOTIFY_EMAIL (comma separated).
  */
+import { emailEnabled, sendMail } from "./mail";
 import { lagosDateTime } from "./dates";
 import { naira } from "./pricing";
 import { AREA_LABELS, GIFT } from "./settings";
@@ -45,32 +45,19 @@ export function buildNotifyEmail(o: EmailOrder, sheetLink: string | null = sheet
   return { subject, text };
 }
 
-/** Sends the notification. Returns the Resend email id, or null when skipped or failed (logged, never thrown). */
+/** Sends the notification through the mail module (Brevo). Returns Brevo's message id, or null when skipped or failed (logged, never thrown). */
 export async function notifyNewOrder(o: EmailOrder): Promise<string | null> {
-  const key = process.env.RESEND_API_KEY?.trim();
   const to = (process.env.GIFT_NOTIFY_EMAIL ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!key || !to.length) {
-    console.log(`Gift order ${o.ref}: email skipped (RESEND_API_KEY or GIFT_NOTIFY_EMAIL not set)`);
+  if (!emailEnabled() || !to.length) {
+    console.log(`Gift order ${o.ref}: email skipped (email is off or GIFT_NOTIFY_EMAIL not set)`);
     return null;
   }
-  const from = process.env.GIFT_FROM_EMAIL?.trim() || "The Fabric Mane <onboarding@resend.dev>";
   const { subject, text } = buildNotifyEmail(o);
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `gift-order-${o.ref}-${o.createdAt.getTime()}` },
-      body: JSON.stringify({ from, to, subject, text }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) {
-      console.error(`Gift order ${o.ref}: email failed (Resend ${res.status})`);
-      return null;
-    }
-    const id = ((await res.json()) as { id?: string }).id ?? null;
-    console.log(`Gift order ${o.ref}: email sent (${id})`);
-    return id;
-  } catch (err) {
-    console.error(`Gift order ${o.ref}: email failed (${err instanceof Error ? err.name : "error"})`);
+  const r = await sendMail({ to, subject, text });
+  if (!r.ok) {
+    console.error(`Gift order ${o.ref}: email failed (${r.error})`);
     return null;
   }
+  console.log(`Gift order ${o.ref}: email sent (${r.messageId})`);
+  return r.messageId;
 }

@@ -1,0 +1,25 @@
+# The ₦59K | ₦99K Gift: owner guide
+
+## What customers see
+- A red banner at the top of the home page, a menu item and a footer link, all reading **The ₦59K | ₦99K Gift**. On small phones the menu shows **₦59K | ₦99K Gift** so it fits on one line.
+- Two gifts on the gift page: **The ₦59K Gift** (₦59,000 a box) and **The Signature Gift** (₦99,000 a box). These two names never change: they are what appears in your Google Sheet, in orders and in emails.
+- Only 100 boxes in total. 10 boxes or more get 10% off, and we confirm the delivery cost on WhatsApp.
+- Delivery: free in Lagos, ₦10,000 outside Lagos, abroad confirmed on WhatsApp. Christmas delivery: order by 20 December outside Lagos and by 23 December in Lagos.
+- The banner, menu item and footer link disappear by themselves after 24 December.
+
+## When an order comes in
+1. It appears in the **Orders** tab of the Google Sheet, and on **/admin/gifts** (the "Orders" link in the admin).
+2. The customer sees the bank details and has **48 hours** to pay. Their boxes are held for them during that time.
+3. When the money arrives, either type **Paid** in the Sheet's Payment status column, or press **Mark paid** on /admin/gifts.
+4. If they have not paid after 24 hours, a reminder is due. After 48 hours the order becomes **Expired** on its own and the boxes go back on sale.
+5. To cancel an order earlier, press **Release / expire order** on /admin/gifts.
+
+## Messages to customers
+- While email is switched off, /admin/gifts shows **Send confirmation on WhatsApp** (on paid orders) and **Send reminder on WhatsApp** (on unpaid orders). Each opens WhatsApp with the message already written: just press send.
+- When email is switched on, the same messages go by email automatically, each one only once. The WhatsApp buttons then disappear.
+- Messages never include the card message, the delivery address or phone numbers.
+
+## Good to know
+- Do not rename the two gifts or the Sheet columns: the site reads them.
+- Orders whose reference starts with **TEST-** are tests. They sit in the "Test orders" tab and never count towards the 100 boxes.
+- Questions or something looks wrong: message Paul.

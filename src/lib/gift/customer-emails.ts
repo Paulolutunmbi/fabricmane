@@ -12,7 +12,23 @@ import { connectDb } from "../db";
 import { formatDay, lagosDateTime } from "./dates";
 import { deliveriesOf, GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
 import { payByTime } from "./lifecycle";
-import { sendMail } from "./mail";
+import { emailEnabled, sendMail } from "./mail";
+
+/**
+ * emailsStartAt guard: orders placed before GIFT_EMAILS_START_AT (an ISO time, set when email is switched on) never get
+ * a customer email, so switching email on later does not email orders that were already handled on WhatsApp.
+ * Unset = no cut-off. An unparseable value blocks every email (safer than mailing old orders).
+ */
+export function emailsStartAt(): Date | null {
+  const raw = (process.env.GIFT_EMAILS_START_AT ?? "").trim();
+  if (!raw) return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? new Date(8.64e15) : d;
+}
+
+export function beforeEmailsStart(createdAt: Date, start: Date | null = emailsStartAt()): boolean {
+  return start !== null && new Date(createdAt).getTime() < start.getTime();
+}
 import { naira } from "./pricing";
 import { GIFT } from "./settings";
 import { sheetTarget, updateOrderCells } from "./sheets";
@@ -129,6 +145,18 @@ export function buildCustomerEmail(kind: EmailKind, o: EmailOrder): { subject: s
   });
 }
 
+/** The email view of a stored order (all deliveries' dates; Lagos only when every box goes to Lagos). */
+export function toEmailOrder(doc: Parameters<typeof deliveriesOf>[0] & Omit<EmailOrder, "deliveryDates" | "deliveryArea">): EmailOrder {
+  const ds = deliveriesOf(doc);
+  return { ...doc, deliveryDates: ds.map((d) => d.preferredDeliveryDate), deliveryArea: ds.every((d) => d.deliveryArea === "lagos") ? "lagos" : "outside-lagos" };
+}
+
+/** While email is off: a WhatsApp chat with the buyer, prefilled with the same words as the email. */
+export function whatsappToBuyer(phone: string, kind: EmailKind, o: EmailOrder): string | null {
+  const digits = phone.replace(/\D/g, "").replace(/^0(?=\d{10}$)/, "234");
+  return digits.length >= 10 ? `https://wa.me/${digits}?text=${encodeURIComponent(buildCustomerEmail(kind, o).text)}` : null;
+}
+
 export type SendOutcome = "sent" | "already-sent" | "skipped" | "failed";
 
 /**
@@ -143,6 +171,8 @@ export async function sendOrderEmail(orderId: string, kind: EmailKind, opts: { f
     if (!peek) return "skipped";
     const testMode = giftTestMode();
     if (peek.isTest !== testMode) return "skipped"; // test mode touches test orders only; production never touches test orders
+    if (!emailEnabled()) return "skipped"; // email off: the admin page offers WhatsApp instead; nothing is stamped
+    if (beforeEmailsStart(peek.createdAt)) return "skipped";
     let to = peek.buyerEmail;
     if (testMode) {
       to = (process.env.GIFT_TEST_EMAIL_TO ?? "").trim();
@@ -155,8 +185,7 @@ export async function sendOrderEmail(orderId: string, kind: EmailKind, opts: { f
     const previous = peek[field] ?? null;
     const claimed = await GiftOrder.findOneAndUpdate(opts.force ? { _id: orderId } : { _id: orderId, [field]: null }, { $set: { [field]: now } }, { returnDocument: "after" }).lean();
     if (!claimed) return "already-sent";
-    const ds = deliveriesOf(claimed);
-    const emailOrder: EmailOrder = { ...claimed, deliveryDates: ds.map((d) => d.preferredDeliveryDate), deliveryArea: ds.every((d) => d.deliveryArea === "lagos") ? "lagos" : "outside-lagos" };
+    const emailOrder = toEmailOrder(claimed);
     const result = await sendMail({ to, ...buildCustomerEmail(kind, emailOrder) });
     if (!result.ok) {
       await GiftOrder.updateOne({ _id: orderId }, { $set: { [field]: opts.force ? previous : null, emailError: `${kind}: ${result.error}`.slice(0, 300) } });

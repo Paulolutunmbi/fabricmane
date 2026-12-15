@@ -21,6 +21,7 @@ const STATUS_COLOUR: Record<string, string> = {
 export function GiftOrders({ base }: { base: string }) {
   const [orders, setOrders] = useState<AdminOrderRow[] | null>(null);
   const [showTest, setShowTest] = useState(false);
+  const [emailOn, setEmailOn] = useState(true);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string; email: string } | null>(null);
@@ -28,9 +29,10 @@ export function GiftOrders({ base }: { base: string }) {
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/admin/gifts${showTest ? "?test=1" : ""}`, { cache: "no-store" });
-      const data = (await res.json()) as { orders?: AdminOrderRow[]; error?: string };
+      const data = (await res.json()) as { orders?: AdminOrderRow[]; emailEnabled?: boolean; error?: string };
       if (!res.ok || !data.orders) throw new Error(data.error);
       setOrders(data.orders);
+      setEmailOn(data.emailEnabled !== false);
     } catch (err) {
       setMessage({ text: err instanceof Error && err.message ? err.message : "Could not load the orders.", ok: false });
     }
@@ -123,12 +125,12 @@ export function GiftOrders({ base }: { base: string }) {
                     onClick={() =>
                       o.confirmationEmailSentAt
                         ? act(o, { action: "mark-paid", force: true }, `The confirmation for ${o.ref} was already sent. Send it AGAIN?`)
-                        : act(o, { action: "mark-paid" }, `Mark ${o.ref} as Paid and email the confirmation to the customer?`)
+                        : act(o, { action: "mark-paid" }, emailOn ? `Mark ${o.ref} as Paid and email the confirmation to the customer?` : `Mark ${o.ref} as Paid? (Email is off: then send the confirmation on WhatsApp.)`)
                     }
                   >
-                    {o.confirmationEmailSentAt ? "Confirmation already sent: send again" : "Mark paid and send confirmation"}
+                    {!emailOn ? "Mark paid" : o.confirmationEmailSentAt ? "Confirmation already sent: send again" : "Mark paid and send confirmation"}
                   </button>
-                  {status === "awaiting payment" && (
+                  {emailOn && status === "awaiting payment" && (
                     <button
                       className={btn}
                       disabled={busy === o.id}
@@ -140,6 +142,16 @@ export function GiftOrders({ base }: { base: string }) {
                     >
                       {o.reminderSentAt ? "Reminder already sent: send again" : "Send reminder now"}
                     </button>
+                  )}
+                  {!emailOn && o.whatsappConfirmation && status === "paid" && (
+                    <a className={btn} href={o.whatsappConfirmation} target="_blank" rel="noopener noreferrer">
+                      Send confirmation on WhatsApp
+                    </a>
+                  )}
+                  {!emailOn && o.whatsappReminder && status === "awaiting payment" && (
+                    <a className={btn} href={o.whatsappReminder} target="_blank" rel="noopener noreferrer">
+                      Send reminder on WhatsApp
+                    </a>
                   )}
                   {status !== "paid" && status !== "expired" && (
                     <button className={btn} disabled={busy === o.id} onClick={() => act(o, { action: "release" }, `Release ${o.ref}? Its ${o.quantity} box(es) become available again and the order shows Expired.`)}>

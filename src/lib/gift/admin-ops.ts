@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { connectDb } from "../db";
-import { sendOrderEmail, type SendOutcome } from "./customer-emails";
+import { sendOrderEmail, toEmailOrder, whatsappToBuyer, type SendOutcome } from "./customer-emails";
 import { GiftOrder, type IGiftOrder } from "./GiftOrder";
 import { isAwaitingPayment, isPaid } from "./lifecycle";
 import { GIFT } from "./settings";
@@ -28,6 +28,9 @@ export interface AdminOrderRow {
   reminderSentAt: string | null;
   emailError: string | null;
   sheetSynced: boolean;
+  /** WhatsApp chats with the buyer carrying the email's words: the owner's way to send them while email is off. */
+  whatsappConfirmation: string | null;
+  whatsappReminder: string | null;
 }
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
@@ -39,6 +42,8 @@ function toRow(d: IGiftOrder & { _id: unknown }): AdminOrderRow {
     paymentStatus: d.paymentStatus, createdAt: new Date(d.createdAt).toISOString(),
     receivedEmailSentAt: iso(d.receivedEmailSentAt), confirmationEmailSentAt: iso(d.confirmationEmailSentAt), reminderSentAt: iso(d.reminderSentAt),
     emailError: d.emailError ?? null, sheetSynced: !!d.sheetSyncedAt,
+    whatsappConfirmation: whatsappToBuyer(d.buyerPhone, "confirmation", toEmailOrder(d)),
+    whatsappReminder: whatsappToBuyer(d.buyerPhone, "reminder", toEmailOrder(d)),
   };
 }
 
@@ -74,7 +79,7 @@ export interface ActionResult {
 const OUTCOME_TEXT: Record<SendOutcome, string> = {
   sent: "email sent",
   "already-sent": "that email was already sent (use Send again to send it a second time)",
-  skipped: "email not sent (a test order outside test mode, or GIFT_TEST_EMAIL_TO is not set)",
+  skipped: "email not sent (email is off, the order is from before GIFT_EMAILS_START_AT, a test order outside test mode, or GIFT_TEST_EMAIL_TO is not set): use the WhatsApp button",
   failed: "the email could not be sent (the error is shown on the order)",
 };
 
