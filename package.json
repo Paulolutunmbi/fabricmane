@@ -18,6 +18,7 @@
     "refresh:site": "tsx scripts/refresh-site.ts",
     "landing:candidates": "tsx scripts/landing-candidates.ts",
     "landing:publish": "tsx scripts/landing-publish.ts",
+    "test:gift": "tsx --test src/lib/gift/*.test.ts",
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {

@@ -1,0 +1,25 @@
+# Hourly gift job: mirrors Payment status edits from the Sheet, sends the payment-confirmed and reminder emails,
+# and expires unpaid orders. Vercel Cron is not used (the Hobby plan only allows daily jobs).
+# NOTE: GitHub only runs scheduled workflows from the default branch (main), so this starts after the merge.
+# Secrets (Settings > Secrets and variables > Actions): SITE_URL (e.g. https://www.example.com, no trailing slash) and CRON_SECRET.
+name: gift-jobs
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the gift job
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "SITE_URL and CRON_SECRET secrets are required"; exit 1; fi
+          code=$(curl -sS -o response.json -w "%{http_code}" --max-time 120 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" "${SITE_URL%/}/api/gift/jobs")
+          cat response.json; echo
+          case "$code" in 2*) ;; *) echo "Job failed with HTTP $code"; exit 1;; esac

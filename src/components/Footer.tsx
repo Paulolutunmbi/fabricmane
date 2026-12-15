@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SocialLinks } from "./SocialLinks";
+import { GiftFooterLink } from "./gift/GiftLinks";
 
 export function Footer() {
   return (
@@ -13,6 +14,7 @@ export function Footer() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/fabrics/all" className="transition-colors hover:text-brand">Fabrics</Link>
           <Link href="/#testimonials" className="transition-colors hover:text-brand">Testimonials</Link>
+          <GiftFooterLink />
         </nav>
       </div>
     </footer>

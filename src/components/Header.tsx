@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { contactLink } from "@/lib/whatsapp";
 import { SearchForm } from "./SearchForm";
+import { GiftNavLink } from "./gift/GiftLinks";
 
 export function Header() {
   const whatsapp = contactLink();
@@ -13,9 +14,10 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm font-medium sm:gap-3 sm:text-base">
-          <Link href="/fabrics/all" className="rounded-full px-3 py-2 transition-colors hover:text-brand">
+          <Link href="/fabrics/all" className="rounded-full px-2 py-2 transition-colors hover:text-brand sm:px-3">
             Fabrics
           </Link>
+          <GiftNavLink />
           <Link href="/#testimonials" className="hidden rounded-full px-3 py-2 transition-colors hover:text-brand sm:block">
             Testimonials
           </Link>
