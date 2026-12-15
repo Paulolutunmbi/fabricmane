@@ -16,7 +16,7 @@ export async function uploadBuffer(buf: Buffer, hash: string, attempts = 3, fold
       return await new Promise<UploadApiResponse>((resolve, reject) => {
         cloudinary.uploader
           .upload_stream(
-            { folder, public_id: hash.slice(0, 24), overwrite: false, resource_type: "image", use_filename: false, unique_filename: false },
+            { folder, public_id: hash.slice(0, 24), overwrite: false, resource_type: "image", use_filename: false, unique_filename: false, faces: true },
             (err, res) => (err || !res ? reject(err ?? new Error("empty Cloudinary response")) : resolve(res)),
           )
           .end(buf);

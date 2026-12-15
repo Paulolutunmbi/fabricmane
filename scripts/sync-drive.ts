@@ -27,6 +27,7 @@ import mongoose from "mongoose";
 import { DEFAULT_MAX_BYTES, requireEnv } from "./lib/config";
 import { configureCloudinary } from "./lib/cloudinary";
 import { uploadBuffer } from "./lib/cloudinary-buffer";
+import { detectFaces, faceCount } from "./lib/faces";
 import { shrinkToLimit } from "./lib/shrink";
 import { FOLDER_MIME, collectImages, downloadFile, listChildren, type DriveImage } from "./lib/drive";
 import { describePath } from "./lib/folderName";
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
   await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
   if (!DRY) configureCloudinary();
 
-  const counts: Record<string, number> = { found: 0, imported: 0, restocked: 0, alreadyKnown: 0, alreadyOnSite: 0, duplicatesInRun: 0, needsReview: 0, failed: 0, videosSkipped: 0, otherSkipped: 0 };
+  const counts: Record<string, number> = { found: 0, imported: 0, restocked: 0, alreadyKnown: 0, alreadyOnSite: 0, duplicatesInRun: 0, needsReview: 0, heldPeople: 0, failed: 0, videosSkipped: 0, otherSkipped: 0 };
   const log = async (outcome: string, key: string, reason = "") => {
     console.log(`[sync] ${outcome}${DRY ? " (dry run)" : ""}: ${reason}`);
     if (!DRY) await SyncLog.create({ trigger: TRIGGER, outcome, key, reason, counts });
@@ -152,7 +153,7 @@ async function main(): Promise<void> {
         const unclearPrice = info.flags.some((f) => f === "price-check" || f === "yard-count-missing");
         const named = info.name !== "" && !unclearPrice;
         if (!named) counts.needsReview++;
-        const existing = await Fabric.findOne({ "images.contentHash": hash }).select("fabricId decommissionedAt").lean();
+        const existing = await Fabric.findOne({ "images.contentHash": hash }).select("fabricId decommissionedAt hasPerson personCleared").lean();
 
         if (existing && !existing.decommissionedAt) {
           counts.alreadyOnSite++; // already in the database (old import, manual upload...): never touched
@@ -170,11 +171,19 @@ async function main(): Promise<void> {
           url: up.secure_url, publicId: up.public_id, width: up.width, height: up.height, format: up.format, bytes: up.bytes,
           originalFilename: img.name, originalPath: `${rootPath}/${where}`, contentHash: hash,
         };
+        // People filter: Cloudinary face detection on every new import (a photo that was already in Cloudinary returns no
+        // detection on upload, so it is checked with explicit). A photo flagged before, or any photo from a Drive file that
+        // was flagged before, stays flagged; one the owner cleared (people-detect --restore) is never flagged again.
+        const faces = up.existing ? await detectFaces(up.public_id) : faceCount(up);
+        const flaggedBefore = existing?.hasPerson || (await Fabric.exists({ driveFileId: img.id, hasPerson: true, personCleared: { $ne: true } }));
+        const hasPerson = !existing?.personCleared && (faces > 0 || Boolean(flaggedBefore));
+        if (hasPerson) counts.heldPeople++;
         const fields = {
           name: info.name, price: info.price, priceUnit: info.priceUnit, priceSort: pricePerYard(info.price, info.priceUnit),
           category: info.category, suggestedCategory: info.suggestedCategory, sourceFolder: [rootPath, ...img.pathNames].join("/"),
           status: named ? ("draft" as const) : ("needs_review" as const), newArrival: false,
           batchKey, driveFileId: img.id, driveMd5: img.md5Checksum ?? "",
+          hasPerson, personFaces: faces, facesCheckedAt: new Date(),
         };
         if (existing) {
           // Same photo came back after being decommissioned: restock the same record (same FB ID, same URL).

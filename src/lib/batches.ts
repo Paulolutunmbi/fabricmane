@@ -14,7 +14,7 @@ export async function publishBatch(key: string, keep: number): Promise<{ publish
   if (batch.status !== "staged") throw new Error(`Batch "${key}" is ${batch.status}, only a staged batch can be published`);
 
   const res = await Fabric.updateMany(
-    { fabricId: { $in: batch.fabricIds }, status: "draft" },
+    { fabricId: { $in: batch.fabricIds }, status: "draft", hasPerson: { $ne: true } }, // people-photos stay held back
     { $set: { status: "published", newArrival: true } },
   );
   // Only the previous sync batches stop being "new". Older records (no batchKey) are never touched.
