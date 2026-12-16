@@ -18,7 +18,7 @@ Website for The Fabric Mane, a Nigerian fabric business. Visitors browse fabric 
    | `NEXT_PUBLIC_SITE_URL` | permanent fabric links inside WhatsApp messages |
    | `GROQ_API_KEY`, `GROQ_MODEL` | the admin assistant (server-side only) |
    | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | admin sign-in. All three required (secret 32+ characters); the admin refuses to work without them. Never committed. |
-   | `ADMIN_HOST` (optional) | admin hostname, default `admin.fabricmane.com` |
+   | `ADMIN_HOST`, `PUBLIC_HOST` (Production) | `admin.fabricmane.com` and `fabricmane.com`. With both set, the admin lives only at https://admin.fabricmane.com/admin (fabricmane.com/admin 308-redirects there, /api/admin is 404 on the public host, the admin host serves nothing else and is noindex). Unset (local, previews): routing as before. |
    | `FABRIC_IMPORT_ROOT` | local folder of fabric photos for the importer |
 
 3. `npm run dev` and open http://localhost:3000. The admin is at http://localhost:3000/admin (or http://admin.localhost:3000 to test the real subdomain behaviour and the installable app).
@@ -56,3 +56,6 @@ scripts/          importer and one-off maintenance scripts (+ scripts/lib)
 public/logos/     brand logo, favicons, social images
 assets-local/     local photos and backups (git-ignored)
 ```
+
+### Admin subdomain (production)
+Production sets `ADMIN_HOST=admin.fabricmane.com` and `PUBLIC_HOST=fabricmane.com`. The admin is then https://admin.fabricmane.com/admin; the session cookie is host-only (no Domain), so signing in on the new host is required once. The installed admin app (PWA) from fabricmane.com/admin no longer works: reinstall it from https://admin.fabricmane.com/admin. `SITE_URL` (GitHub secret for `/api/gift/jobs`) and `NEXT_PUBLIC_SITE_URL` (for `/api/revalidate`) must stay the public host: the admin host answers 404 to every API outside /api/admin.

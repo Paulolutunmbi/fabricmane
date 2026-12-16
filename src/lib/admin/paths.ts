@@ -1,4 +1,6 @@
 /** Hostnames and URL bases of the admin app. Pure functions, safe in proxy, server and client code. */
+import { hostMode } from "./hostRules";
+
 export const DEFAULT_ADMIN_HOST = "admin.fabricmane.com";
 export const SESSION_COOKIE = "fm_admin";
 
@@ -23,7 +25,11 @@ export function isLocalHostname(hostname: string): boolean {
   return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
 }
 
-/** URL base of the admin pages: "" on the admin host (/ and /login), "/admin" on localhost. */
+/**
+ * URL base of the admin pages: "/admin" everywhere, including the admin host in strict mode (ADMIN_HOST and PUBLIC_HOST
+ * set, see hostRules.ts). Only the legacy admin-host mode (env vars unset) serves the pages at the root, so "" there.
+ */
 export function adminBase(hostname: string, _configured?: string): string {
+  if (hostMode(hostname) !== "legacy") return "/admin";
   return isAdminHostname(hostname) ? "" : "/admin";
 }

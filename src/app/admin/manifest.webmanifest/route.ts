@@ -1,11 +1,15 @@
 /** Web app manifest for the admin app only (the storefront has its own and is not installable as the admin). */
-export function GET() {
+import { adminBase } from "@/lib/admin/paths";
+
+/** start_url and scope follow the admin base: /admin (admin subdomain in strict mode, previews, localhost), or / on the legacy admin host. */
+export function GET(request: Request) {
+  const base = adminBase((request.headers.get("host") ?? "").split(":")[0]) || "/";
   const manifest = {
     name: "Fabric Mane Admin",
     short_name: "FM Admin",
     description: "Manage The Fabric Mane by chatting.",
-    start_url: "/",
-    scope: "/",
+    start_url: base,
+    scope: base,
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",
