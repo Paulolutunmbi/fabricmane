@@ -40,7 +40,7 @@ Last updated: 9 Dec 2026 (The ₦59K Gift campaign built on branch feat/gift-cam
 
 ## Phase 3 and 4 — Admin and AI assistant (built as ONE chat-based admin, 29 Oct 2026)
 - [x] Login from env only (ADMIN_USERNAME/PASSWORD/SESSION_SECRET), constant-time compare, signed 30-day cookie, DB-backed rate limit (5 failures / 15 min / IP)
-- [x] admin.fabricmane.com via `src/proxy.ts` (rewrite to /admin; /admin and /api/admin/* are 404 on the public host; noindex); /admin works on localhost
+- [x] admin.fabricmane.com via `src/proxy.ts` + `src/lib/admin/hostRules.ts`: with ADMIN_HOST and PUBLIC_HOST set, admin paths stay /admin/... on the admin host (/ redirects to /admin; public pages go back to fabricmane.com; noindex), fabricmane.com/admin 308-redirects to the admin host, /api/admin/* is 404 on the public host; /admin works on localhost and previews as before
 - [x] Installable PWA (admin only): manifest, hand-written service worker (app shell only, never API or pages), offline page, Install button, iOS hint
 - [x] Groq tool-calling assistant: search/get/create/update/bulk_update/move/delete (soft)/images/site content/home slides/undo, all zod-validated
 - [x] Two-step confirm in code (stored proposal, confirm only via the button or typed "yes", never a model tool); audit log (AdminLog) and undo of the newest change

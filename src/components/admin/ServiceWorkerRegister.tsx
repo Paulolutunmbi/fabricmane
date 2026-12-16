@@ -15,7 +15,11 @@ export function ServiceWorkerRegister({ allowPath }: Props) {
   useEffect(() => {
     const onAdminHost = allowPath || window.location.hostname.startsWith("admin.");
     if (!onAdminHost || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/admin/sw.js", { scope: "/" }).catch(() => {
+    // the worker controls exactly the admin pages: /admin/..., or the whole host on the legacy admin host (pages at /).
+    // sw.js sends Service-Worker-Allowed: / so both scopes are accepted.
+    const path = window.location.pathname;
+    const scope = path === "/admin" || path.startsWith("/admin/") ? "/admin" : "/";
+    navigator.serviceWorker.register("/admin/sw.js", { scope }).catch(() => {
       /* the app works without it; only offline support is lost */
     });
   }, [allowPath]);

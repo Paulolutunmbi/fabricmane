@@ -86,7 +86,7 @@ In the code nothing reads a column by position: the writer (`sheets.ts` `buildRo
 
 **Hourly job** (`POST /api/gift/jobs`, header `Authorization: Bearer <CRON_SECRET>`; locally `npx tsx scripts/gift-run-jobs.ts [--dry-run]`): copies Paid/Expired typed in the Sheet into the database (the Sheet wins), sends confirmations and reminders, expires orders at 48 h. Scheduled by `.github/workflows/gift-jobs.yml` (cron `5 * * * *`, plus manual run). **GitHub only runs schedules from `main`, so it starts after the merge.** No Vercel Cron (Hobby is daily only).
 
-**Admin**: `/admin/gifts` (the "Orders" link in the admin header): mark paid and send confirmation, send reminder, release order, edit name and email. Same login as the rest of the admin.
+**Admin**: `https://admin.fabricmane.com/admin/gifts` (the "Orders" link in the admin header): mark paid and send confirmation, send reminder, release order, edit name and email. Same login as the rest of the admin.
 
 ### Launch checklist
 - Vercel env (Production): `GIFT_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `CRON_SECRET` (long random text), `MONGODB_URI`. Email (optional, can come later): see "Switching on email later".
@@ -101,12 +101,12 @@ In the code nothing reads a column by position: the writer (`sheets.ts` `buildRo
 1. Create a free Brevo account. In **Senders, Domains & Dedicated IPs** add and verify the sender address (best: authenticate the fabricmane.com domain, DKIM and DMARC records, so mail does not land in spam).
 2. **SMTP & API > API keys**: create a key (starts `xkeysib-`). Keep it secret.
 3. Vercel env (Production; Preview too if you test there): `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (the verified address), `BREVO_SENDER_NAME` (default "The Fabric Mane"), `GIFT_EMAIL_REPLY_TO` (where replies go), `GIFT_NOTIFY_EMAIL` (owner notice per order, comma separated) and `GIFT_EMAILS_START_AT` = the time you switch on, e.g. `2026-12-16T09:00:00+01:00`, so orders already handled on WhatsApp get no email. Redeploy.
-4. Test on Preview with `GIFT_TEST_MODE=1` and `GIFT_TEST_EMAIL_TO` = your own address: place a test order, check the "received" email, mark it paid on `/admin/gifts`, check the confirmation. Then `npx tsx scripts/gift-clear-tests.ts --yes`.
+4. Test on Preview with `GIFT_TEST_MODE=1` and `GIFT_TEST_EMAIL_TO` = your own address: place a test order, check the "received" email, mark it paid on `/admin/gifts` (on a preview URL with `ADMIN_ALLOW_PATH=true`; in production https://admin.fabricmane.com/admin/gifts), check the confirmation. Then `npx tsx scripts/gift-clear-tests.ts --yes`.
 5. Brevo's free plan allows 300 emails a day: enough for this campaign.
 To switch email off again, remove `BREVO_API_KEY` (the WhatsApp buttons come back).
 
 ### How Tope releases an order
-- Payment arrived: change **Payment status** to **Paid** in the Sheet (the next hourly run sends the confirmation), or press "Mark paid and send confirmation" in `/admin/gifts`.
+- Payment arrived: change **Payment status** to **Paid** in the Sheet (the next hourly run sends the confirmation), or press "Mark paid and send confirmation" in `https://admin.fabricmane.com/admin/gifts`.
 - Not paid: do nothing (the reminder goes at 24 h and the order expires at 48 h, freeing its boxes), or set **Expired** / press "Release / expire order" to free the boxes now.
 
 ### Retrying failed Sheet syncs

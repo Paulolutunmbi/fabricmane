@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminHostname, isLocalHostname } from "@/lib/admin/paths";
+import { decideHost, hostMode } from "@/lib/admin/hostRules";
 
 /**
+ * Strict mode (ADMIN_HOST and PUBLIC_HOST both set, and the request is for one of those exact hosts; see
+ * src/lib/admin/hostRules.ts): admin paths stay /admin/...; the public host 308-redirects /admin/* to the admin host and
+ * answers 404 for /api/admin/*; the admin host redirects "/" to /admin, serves only /admin/*, /api/admin/* and the
+ * assets those pages need, sends the public shop back to the public host, and marks everything noindex.
+ *
+ * Legacy mode (anything else: env unset, localhost, *.vercel.app previews) is unchanged:
  * Host routing for the admin app (one deployment, two hostnames):
  *  - admin host (ADMIN_HOSTS, ADMIN_HOST, or the default admin.fabricmane.com): every page path is rewritten into
  *    /admin (so "/" is the chat and "/login" the login), API calls to /api/admin/* pass through, and every response
@@ -19,7 +26,20 @@ export function proxy(request: NextRequest) {
     pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/api/admin" || pathname.startsWith("/api/admin/");
   const allowPath = process.env.ADMIN_ALLOW_PATH === "true";
 
-  if (isAdminHostname(hostname)) {
+  const mode = hostMode(hostname);
+  if (mode !== "legacy") {
+    const decision = decideHost(mode, pathname, request.nextUrl.search);
+    let res: NextResponse | null = null;
+    if (decision.action === "redirect") res = NextResponse.redirect(decision.location, 308);
+    else if (decision.action === "notFound") {
+      res = NextResponse.rewrite(new URL("/not-found-admin-hidden", request.url), { status: 404 });
+    } else if (decision.noindex) res = NextResponse.next();
+    if (res) {
+      if (decision.noindex) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return res;
+    }
+    // public host, ordinary page: fall through to the shared rules below
+  } else if (isAdminHostname(hostname)) {
     const url = request.nextUrl.clone();
     const passThrough = isAdminPath || pathname.startsWith("/api/");
     if (!passThrough) url.pathname = pathname === "/" ? "/admin" : `/admin${pathname}`;
@@ -28,7 +48,7 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  if (isAdminPath && !isLocalHostname(hostname) && !allowPath) {
+  if (mode === "legacy" && isAdminPath && !isLocalHostname(hostname) && !allowPath) {
     return NextResponse.rewrite(new URL("/not-found-admin-hidden", request.url), { status: 404 });
   }
 
