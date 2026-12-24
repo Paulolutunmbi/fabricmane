@@ -80,7 +80,7 @@ describe("sendOrderEmail with a mocked Brevo and database", () => {
   const order = {
     _id: "o1", ref: "GIFT-0999", isTest: false, buyerName: "Ada Obi", buyerEmail: "ada@example.com", buyerPhone: "+2348012345678",
     giftTier: "59k", giftOption: "The Grace", quantity: 1, total: 59_000, quoteNeeded: false, paymentStatus: "Awaiting payment",
-    createdAt: new Date("2026-12-10T10:00:00Z"), deliveryArea: "lagos", state: "Lagos", preferredDeliveryDate: "2026-12-20",
+    createdAt: new Date("2026-12-10T10:00:00Z"), deliveryArea: "lagos", state: "Lagos", preferredDeliveryDate: "2026-12-30",
     confirmationEmailSentAt: null as Date | null, emailError: null,
   };
   let updates: Record<string, unknown>[] = [];

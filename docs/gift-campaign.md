@@ -30,7 +30,8 @@ Everything else is in one file, `src/lib/gift/settings.ts`:
 | Box price of each tier (59,000 and 99,000) | `boxPrice` in `TIERS` |
 | Tier names and descriptions | `name`, `description` in `TIERS` |
 | The Signature Gift's fabric options | `src/lib/gift/signature-options.ts` |
-| Christmas cut-offs | `cutoffs.lagos`, `cutoffs.outsideLagos` |
+| Delivery dates a buyer can pick | `firstDeliveryDate`, `latestDeliveryDate` |
+| Promo lines (they repeat the dates in words) | `promo` |
 | Number of boxes (shared by both tiers for now) | `maxBoxes` |
 | A renamed Sheet header | `sheetColumns` |
 

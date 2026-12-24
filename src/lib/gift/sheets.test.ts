@@ -27,7 +27,7 @@ const order = {
   recipientName: "Ngozi Obi",
   recipientPhone: "+447700900123",
   deliveryAddress: "+1 Baker Street, London",
-  preferredDeliveryDate: "2026-12-20",
+  preferredDeliveryDate: "2026-12-30",
   cardMessage: "=1+1",
   ambassadorCode: "TOLU59",
   paymentStatus: "Awaiting delivery quote",

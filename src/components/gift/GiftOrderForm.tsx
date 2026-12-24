@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { calculateOrder, christmasWarning } from "@/lib/gift/pricing";
-import { naira } from "@/lib/gift/pricing";
+import { ABROAD_DELIVERY_NOTE, calculateOrder, naira } from "@/lib/gift/pricing";
 import { GIFT, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea, type GiftOptionName, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
 import { CHOOSE_GIFT_EVENT, type ChooseGiftDetail } from "./ChooseGiftButton";
@@ -153,6 +152,9 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   };
   const tier = values.giftTier ? GIFT.tiers[values.giftTier] : null;
 
+  // Deliveries start on firstDeliveryDate; after that, from today.
+  const firstDay = today > GIFT.firstDeliveryDate ? today : GIFT.firstDeliveryDate;
+
   const qty = Number(values.quantity);
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
   const canSplit = qtyValid && qty >= 2 && qty < prices.bulkMinBoxes;
@@ -173,8 +175,6 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
   const boxesAt = (n: number) => boxes.filter((b) => b === n).length;
   // Shown only: the server prices the order again from the tier.
   const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id, deliveries: [{ area: values.deliveryArea || "lagos" }, ...otherList.map((o) => ({ area: (o.deliveryArea || "lagos") as DeliveryArea }))] }, prices) : null;
-  // Depends only on the day the order is placed (Lagos time), never on the delivery date picked.
-  const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
 
   async function submit(e: React.FormEvent) {
@@ -430,27 +430,17 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
             <input
               {...field("preferredDeliveryDate")}
               type="date"
-              min={today}
+              min={firstDay}
               max={GIFT.latestDeliveryDate}
               className={INPUT}
               value={values.preferredDeliveryDate}
               onChange={(e) => set("preferredDeliveryDate", e.target.value)}
             />
+            <p className="mt-1 text-sm text-muted">{GIFT.promo.delivery}</p>
             {err("preferredDeliveryDate")}
           </div>
 
-          {warning && (
-            <p
-              role="status"
-              className={
-                warning.tone === "warn"
-                  ? "rounded-xl border-[1.5px] border-amber-400 bg-amber-50 px-4 py-3 font-medium text-amber-950"
-                  : "rounded-xl bg-tile px-4 py-3 text-ink"
-              }
-            >
-              {warning.text}
-            </p>
-          )}
+          {values.deliveryArea === "abroad" && <p role="status" className="rounded-xl bg-tile px-4 py-3 text-ink">{ABROAD_DELIVERY_NOTE}</p>}
         </fieldset>
 
         {/* Several boxes, several addresses */}
@@ -492,7 +482,6 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
                 const n = i + 2;
                 const k = (name: string) => `otherAddresses.${i}.${name}`;
                 const e = (name: string) => errors[k(name)];
-                const warn = christmasWarning({ area: o.deliveryArea || null });
                 const fld = (name: keyof Other) => ({ id: `${uid}-${k(name)}`, "data-field": k(name), "aria-invalid": e(name) ? true : undefined });
                 const ErrLine = ({ name }: { name: string }) => <FieldError id={`${uid}-${k(name)}-error`} message={e(name)} />;
                 return (
@@ -544,10 +533,10 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
                     )}
                     <div>
                       <label htmlFor={`${uid}-${k("preferredDeliveryDate")}`} className={LABEL}>Preferred delivery date</label>
-                      <input {...fld("preferredDeliveryDate")} type="date" min={today} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
+                      <input {...fld("preferredDeliveryDate")} type="date" min={firstDay} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
                       <ErrLine name="preferredDeliveryDate" />
                     </div>
-                    {warn && <p role="status" className={warn.tone === "warn" ? "rounded-xl border-[1.5px] border-amber-400 bg-amber-50 px-4 py-3 font-medium text-amber-950" : "rounded-xl bg-tile px-4 py-3 text-ink"}>{warn.text}</p>}
+                    {o.deliveryArea === "abroad" && <p role="status" className="rounded-xl bg-tile px-4 py-3 text-ink">{ABROAD_DELIVERY_NOTE}</p>}
                   </fieldset>
                 );
               })}
@@ -643,7 +632,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
             className="mt-5 w-full rounded-full bg-brand px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {/* WORDING: owner to confirm (button label) */}
-            {soldOut ? "Sold out" : sending ? "Sending your order…" : "Place my order"}
+            {soldOut ? "Sold out" : sending ? "Sending your order…" : "Place my pre-order"}
           </button>
           <p className="mt-3 text-center text-sm text-muted">We use these details only to process your order.</p>
         </section>

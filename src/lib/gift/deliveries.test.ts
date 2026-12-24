@@ -8,7 +8,7 @@ import { GIFT, TIER_LIST } from "./settings";
 const NOW = new Date("2026-12-11T10:00:00Z");
 const addr = (area: "lagos" | "outside-lagos" | "abroad", extra = {}) => ({
   recipientName: "Jane Doe", recipientPhone: "08012345678", deliveryAddress: "12 Example Street, Somewhere", deliveryArea: area,
-  state: area === "outside-lagos" ? "Oyo" : "", country: area === "abroad" ? "United Kingdom" : "", preferredDeliveryDate: "2026-12-20", ...extra,
+  state: area === "outside-lagos" ? "Oyo" : "", country: area === "abroad" ? "United Kingdom" : "", preferredDeliveryDate: "2026-12-30", ...extra,
 });
 const base = (tier: "59k" | "signature", quantity: number, a1: ReturnType<typeof addr>, others: ReturnType<typeof addr>[] = [], boxAddress?: number[]) => ({
   buyerName: "Test Buyer", buyerPhone: "08012345678", buyerEmail: "t@example.com", giftTier: tier,
@@ -77,9 +77,9 @@ describe("box-to-address validation", () => {
 describe("Sheet rows for deliveries", () => {
   const d = (n: number, boxes: number, area: "lagos" | "outside-lagos", fee: number) => ({
     number: n, boxes, recipientName: `R${n}`, recipientPhone: "+2348000000000", deliveryAddress: `Addr ${n}`, deliveryArea: area, state: area === "lagos" ? "Lagos" : "Oyo",
-    preferredDeliveryDate: "2026-12-20", deliveryFee: fee, cardMessage: "Hi",
+    preferredDeliveryDate: "2026-12-30", deliveryFee: fee, cardMessage: "Hi",
   });
-  const order = { ref: "GIFT-0009", quantity: 3, recipientName: "R1", recipientPhone: "+2348000000000", deliveryAddress: "Addr 1", deliveryArea: "lagos" as const, state: "Lagos", preferredDeliveryDate: "2026-12-20", deliveryFee: 10_000 as number | null, cardMessage: "Hi" };
+  const order = { ref: "GIFT-0009", quantity: 3, recipientName: "R1", recipientPhone: "+2348000000000", deliveryAddress: "Addr 1", deliveryArea: "lagos" as const, state: "Lagos", preferredDeliveryDate: "2026-12-30", deliveryFee: 10_000 as number | null, cardMessage: "Hi" };
   const headers = Object.values(GIFT.deliveryColumns);
   it("a single-address order writes one Deliveries row", () => assert.equal(deliveryRows(order, headers).length, 1));
   it("a multi-address order writes one row per address", () => {

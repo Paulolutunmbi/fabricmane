@@ -22,14 +22,14 @@ describe("notification email", () => {
   it("lists the order essentials", () => {
     const { subject, text } = buildNotifyEmail(base, null);
     assert.match(subject, /GIFT-0001/);
-    for (const part of ["Order ref: GIFT-0001", "Gift tier: The ₦59K Gift", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
+    for (const part of ["Order ref: GIFT-0001", "Gift tier: The ₦59K Gift", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Deliveries from 28 December to 31 January", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
       assert.ok(text.includes(part), part);
     }
   });
 
   it("Signature order: the tier name in the subject and the body", () => {
     const { subject, text } = buildNotifyEmail({ ...base, giftTier: "signature", giftOption: "Signature 2" }, null);
-    assert.match(subject, /New The Signature Gift order GIFT-0001: 2 × Signature 2/);
+    assert.match(subject, /New The Signature Gift pre-order GIFT-0001: 2 × Signature 2/);
     assert.ok(text.includes("Gift tier: The Signature Gift"));
     assert.ok(text.includes("Signature 2 × 2"));
   });
