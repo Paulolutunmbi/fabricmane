@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getBoxesLeft } from "@/lib/gift/boxes-left";
 import { giftIsLive } from "@/lib/gift/live";
 import { GIFT } from "@/lib/gift/settings";
 import { GIFT_LABEL_A11Y } from "@/lib/gift/label";
+import { Countdown, WhileOpen } from "./Deadline";
 import { GiftLabel } from "./GiftLabel";
 
 /**
@@ -32,22 +36,48 @@ export async function GiftFooterLink() {
   );
 }
 
-/** Home page banner above the hero. Server component; same live window. */
+/** The banner's button and live stock line: "Only X left", or "Sold out" instead of the button. */
+async function BannerAction() {
+  await connection();
+  const left = await getBoxesLeft();
+  return (
+    <>
+      {left !== 0 && <OrderLink />}
+      {left !== null && <span className="text-sm font-bold">{left === 0 ? "Sold out" : `Only ${left} left`}</span>}
+    </>
+  );
+}
+
+function OrderLink() {
+  return (
+    <Link href="/gift" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-brand-dark transition-colors hover:bg-white/90">
+      {GIFT.promo.button}
+    </Link>
+  );
+}
+
+/** Home page banner above the hero. Same live window; it also disappears on an open page at the closing time. */
 export async function GiftBanner() {
   if (!(await giftIsLive())) return null;
   return (
-    <aside aria-label={GIFT_LABEL_A11Y} className="bg-brand-dark text-white">
-      <div className="wrap flex flex-col items-start gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:py-3">
-        <p className="font-bold leading-snug">
-          <GiftLabel />: premium fabric, gift-wrapped and delivered. Only {GIFT.maxBoxes} boxes.
-        </p>
-        <Link
-          href="/gift"
-          className="shrink-0 rounded-full bg-white px-5 py-2 text-sm font-bold text-brand-dark transition-colors hover:bg-white/90"
-        >
-          Shop the gift
-        </Link>
-      </div>
-    </aside>
+    <WhileOpen>
+      <aside aria-label={GIFT_LABEL_A11Y} className="bg-brand-dark text-white">
+        <div className="wrap flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-xl leading-tight font-extrabold tracking-tight">{GIFT.promo.headline}</p>
+            <p className="mt-1 text-sm">{GIFT.promo.subtext}</p>
+            <p className="mt-1 text-sm font-bold">{GIFT.promo.delivery}</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Countdown tone="onRed" />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Suspense fallback={<OrderLink />}>
+                <BannerAction />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </WhileOpen>
   );
 }

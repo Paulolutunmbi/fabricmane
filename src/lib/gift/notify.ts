@@ -27,9 +27,9 @@ export function sheetUrl(id: string | undefined = process.env.GIFT_SHEET_ID): st
 export function buildNotifyEmail(o: EmailOrder, sheetLink: string | null = sheetUrl()): { subject: string; text: string } {
   const where = o.deliveryArea === "lagos" ? AREA_LABELS.lagos : `${AREA_LABELS[o.deliveryArea]} (${o.state})`;
   const tier = GIFT.tiers[o.giftTier] ?? GIFT.tiers["59k"];
-  const subject = `${o.isTest ? "[TEST] " : ""}New ${tier.name} order ${o.ref}: ${o.quantity} × ${o.giftOption}`;
+  const subject = `${o.isTest ? "[TEST] " : ""}New ${tier.name} pre-order ${o.ref}: ${o.quantity} × ${o.giftOption}`;
   const text = [
-    `New ${tier.name} order${o.isTest ? " (TEST)" : ""}`,
+    `New ${tier.name} pre-order${o.isTest ? " (TEST)" : ""}`,
     "",
     `Order ref: ${o.ref}`,
     `Time: ${lagosDateTime(o.createdAt)} (Lagos)`,
@@ -37,6 +37,7 @@ export function buildNotifyEmail(o: EmailOrder, sheetLink: string | null = sheet
     `Gift tier: ${tier.name}`,
     `Gift: ${o.giftOption} × ${o.quantity}`,
     `Delivery area: ${where}`,
+    `${GIFT.promo.delivery}`,
     `Total: ${o.total === null ? "To be confirmed (quote needed)" : naira(o.total)}`,
     `Corporate order: ${o.corporate ? "Yes" : "No"}`,
     "",

@@ -192,6 +192,7 @@ function checkAddress(o: AddressLike, ctx: Ctx, prefix: (string | number)[], now
   const date = String(o.preferredDeliveryDate ?? "");
   if (!isIsoDate(date)) add("preferredDeliveryDate", "Choose a preferred delivery date.");
   else if (date < lagosToday(now)) add("preferredDeliveryDate", "Choose a date from today onwards.");
+  else if (date < GIFT.firstDeliveryDate) add("preferredDeliveryDate", `Deliveries start on ${formatDay(GIFT.firstDeliveryDate, true)}. Choose that date or later.`);
   else if (date > GIFT.latestDeliveryDate) add("preferredDeliveryDate", `Choose a date on or before ${formatDay(GIFT.latestDeliveryDate, true)}.`);
 }
 

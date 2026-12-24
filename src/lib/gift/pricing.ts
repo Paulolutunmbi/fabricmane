@@ -3,8 +3,7 @@
  * (totals sent by the browser are never trusted). The box price comes from the TIER (settings), the delivery fee and
  * bulk discount from the owner's prices; the browser only ever sends the tier id.
  */
-import { lagosToday } from "./dates";
-import { bulkUnitPrice, DEFAULT_GIFT_PRICES, GIFT, type DeliveryArea, type GiftPrices, type GiftSettings, type GiftTierId } from "./settings";
+import { bulkUnitPrice, DEFAULT_GIFT_PRICES, GIFT, type DeliveryArea, type GiftPrices, type GiftTierId } from "./settings";
 
 export interface OrderPricing {
   unitPrice: number;
@@ -53,23 +52,4 @@ export function nairaShort(amount: number): string {
   return amount % 1000 === 0 ? `₦${amount / 1000}k` : naira(amount);
 }
 
-export const CHRISTMAS_WARNING = "Christmas delivery can no longer be guaranteed for this order.";
 export const ABROAD_DELIVERY_NOTE = "Delivery time abroad is confirmed together with the delivery cost.";
-
-/**
- * The Christmas cut-off note. Never blocks an order.
- *  - Lagos / Outside Lagos: a warning ONLY when the order is placed after the area's cut-off (today, Lagos time,
- *    is later than 23 Dec in Lagos or 20 Dec outside Lagos). The preferred delivery date never triggers it: an order
- *    placed in time is fine whatever date the buyer picks.
- *  - Abroad: no cut-off, an information note instead.
- */
-export function christmasWarning(
-  // preferredDate is accepted so callers can pass the whole order, but it NEVER changes the result (see above).
-  { area, now = new Date() }: { area: DeliveryArea | "" | null | undefined; preferredDate?: string | null; now?: Date },
-  settings: Pick<GiftSettings, "cutoffs"> = GIFT,
-): { tone: "warn" | "info"; text: string } | null {
-  if (!area) return null;
-  if (area === "abroad") return { tone: "info", text: ABROAD_DELIVERY_NOTE };
-  const cutoff = area === "lagos" ? settings.cutoffs.lagos : settings.cutoffs.outsideLagos;
-  return lagosToday(now) > cutoff ? { tone: "warn", text: CHRISTMAS_WARNING } : null;
-}
