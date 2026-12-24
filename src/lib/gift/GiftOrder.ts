@@ -20,6 +20,18 @@ export interface IDelivery {
   cardMessage: string;
 }
 
+/** One box of a Signature order: exactly which fabric goes in it. */
+export interface IGiftBox {
+  /** 1-based box number. */
+  box: number;
+  /** The Signature number, 1 to 5. */
+  signature: number;
+  /** Type id in signature-options.ts. */
+  typeId: string;
+  /** The exact name, e.g. "Merino Premium Wool Ash Grey". */
+  name: string;
+}
+
 /**
  * One gift order (The ₦59K Gift or The Signature Gift). MongoDB is the source of truth: every order is saved here first; the Google Sheet row and
  * the email are sent afterwards and may fail without losing the order (see sheetSyncedAt / sheetError).
@@ -35,7 +47,10 @@ export interface IGiftOrder {
   buyerEmail: string;
   /** "59k" or "signature". Orders saved before the Signature tier existed have none and are "59k" (schema default). */
   giftTier: GiftTierId;
+  /** The ₦59K Gift: the option's name. The Signature Gift: Signature number and exact name(s), see gift-text.ts. */
   giftOption: GiftOptionName;
+  /** The Signature Gift only: the fabric of every box. */
+  gifts?: IGiftBox[];
   quantity: number;
   unitPrice: number;
   boxSubtotal: number;
@@ -84,6 +99,7 @@ const GiftOrderSchema = new Schema<IGiftOrder>(
     buyerEmail: { type: String, required: true },
     giftTier: { type: String, default: "59k" },
     giftOption: { type: String, required: true },
+    gifts: { type: [new Schema<IGiftBox>({ box: Number, signature: Number, typeId: String, name: String }, { _id: false })], default: [] },
     quantity: { type: Number, required: true },
     unitPrice: { type: Number, required: true },
     boxSubtotal: { type: Number, required: true },
@@ -137,6 +153,12 @@ export const GiftOrder: Model<IGiftOrder> =
 /** Test mode (local and Vercel preview only): GIFT_TEST_MODE=1. Never set in production. */
 export function giftTestMode(): boolean {
   return process.env.GIFT_TEST_MODE === "1";
+}
+
+/** Orders placed under this buyer name are tests, on the live site too: TEST- reference, "Test orders" tab, no stock used. */
+export const TEST_BUYER_NAME = "TEST - DO NOT PROCESS";
+export function isTestBuyer(buyerName: string): boolean {
+  return buyerName.trim().toUpperCase() === TEST_BUYER_NAME;
 }
 
 /**

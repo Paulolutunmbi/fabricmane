@@ -1,36 +1,23 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { calculateOrder, christmasWarning } from "@/lib/gift/pricing";
-import { naira } from "@/lib/gift/pricing";
-import { GIFT, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea, type GiftOptionName, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
+import { customerGiftText, giftOptionText } from "@/lib/gift/gift-text";
+import { ABROAD_DELIVERY_NOTE, calculateOrder, naira } from "@/lib/gift/pricing";
+import { GIFT, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
+import { signatureChoice, SIGNATURES } from "@/lib/gift/signature-options";
+import type { Stock } from "@/lib/gift/stock-rules";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
-import { CHOOSE_GIFT_EVENT, type ChooseGiftDetail } from "./ChooseGiftButton";
+import { CHOOSE_GIFT_EVENT } from "./ChooseGiftButton";
+import { clearDraft, updateDraft, useDraft, type Other, type Values } from "./draft";
 import { OrderSummary } from "./OrderSummary";
+import { StockNote } from "./StockNote";
 
-type Values = {
-  buyerName: string;
-  buyerPhone: string;
-  buyerEmail: string;
-  giftTier: GiftTierId | "";
-  giftOption: GiftOptionName;
-  quantity: string;
-  recipientName: string;
-  recipientPhone: string;
-  deliveryAddress: string;
-  deliveryArea: DeliveryArea | "";
-  state: string;
-  country: string;
-  preferredDeliveryDate: string;
-  cardMessage: string;
-  ambassadorCode: string;
-};
 /** Errors by field name; other addresses use "otherAddresses.<n>.<field>" and the box grouping uses "boxAddress". */
 type Errors = Partial<Record<OrderField | "form" | string, string>>;
 
-/** One extra delivery address (addresses 2, 3, ...). */
-type Other = { recipientName: string; recipientPhone: string; deliveryAddress: string; deliveryArea: DeliveryArea | ""; state: string; country: string; preferredDeliveryDate: string };
 const EMPTY_OTHER: Other = { recipientName: "", recipientPhone: "", deliveryAddress: "", deliveryArea: "", state: "", country: "", preferredDeliveryDate: "" };
 
 /** Renumbers addresses 1, 2, 3 in the order the boxes first use them (so the server's rule always holds). */
@@ -42,27 +29,9 @@ function renumber(boxes: number[]): number[] {
   });
 }
 
-const EMPTY: Values = {
-  buyerName: "",
-  buyerPhone: "",
-  buyerEmail: "",
-  giftTier: "",
-  giftOption: "",
-  quantity: "1",
-  recipientName: "",
-  recipientPhone: "",
-  deliveryAddress: "",
-  deliveryArea: "",
-  state: "",
-  country: "",
-  preferredDeliveryDate: "",
-  cardMessage: "",
-  ambassadorCode: "",
-};
-
 /** DOM order of the fields: the first one with an error gets the focus. */
 const FIELD_ORDER: OrderField[] = [
-  "buyerName", "buyerPhone", "buyerEmail", "giftTier", "giftOption", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
+  "buyerName", "buyerPhone", "buyerEmail", "giftTier", "giftOption", "gifts", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
   "deliveryArea", "state", "country", "preferredDeliveryDate", "cardMessage", "ambassadorCode",
 ];
 
@@ -95,29 +64,39 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formStartedAt: string; today: string; soldOut: boolean; prices: GiftPrices }) {
+export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: { formStartedAt: string; today: string; stock: Stock | null; prices: GiftPrices; photos: Record<string, string> }) {
   const router = useRouter();
   const uid = useId();
-  const [values, setValues] = useState<Values>(EMPTY);
+  // Everything typed lives in the draft, so the selection pages (and a reload) never lose it.
+  const { values, gifts, sameAddress, boxAddr, others } = useDraft();
+  const setValues = (change: (v: Values) => Values) => updateDraft((d) => ({ ...d, values: change(d.values) }));
+  const setSameAddress = (yes: boolean) => updateDraft((d) => ({ ...d, sameAddress: yes }));
+  const setBoxAddr = (list: number[]) => updateDraft((d) => ({ ...d, boxAddr: list }));
+  const setOthers = (list: Other[]) => updateDraft((d) => ({ ...d, others: list }));
   const [errors, setErrors] = useState<Errors>({});
-  // Several boxes, several addresses (only for 2+ boxes, below the bulk size).
-  const [sameAddress, setSameAddress] = useState(true);
-  const [boxAddr, setBoxAddr] = useState<number[]>([]);
-  const [others, setOthers] = useState<Other[]>([]);
   const [sending, setSending] = useState(false);
   const submissionId = useRef<string>("");
   const formRef = useRef<HTMLFormElement>(null);
   const focusFirstError = useRef(false);
 
+  const placed = useRef(false);
+  const soldOut = stock !== null && Object.values(stock.tiers).every((n) => n === 0);
+
+  // Next.js keeps this form alive behind the confirmation page: once an order is placed, the next one starts empty.
   useEffect(() => {
     submissionId.current ||= newSubmissionId();
+    return () => {
+      if (!placed.current) return;
+      placed.current = false;
+      submissionId.current = "";
+      setSending(false);
+      clearDraft();
+    };
   }, []);
 
-  // "Choose this gift" on a card selects its tier and option here and brings the form into view.
+  // "Choose this gift" on a card has put its tier and option in the draft: bring the form into view.
   useEffect(() => {
-    function onChoose(e: Event) {
-      const { tier, name } = (e as CustomEvent<ChooseGiftDetail>).detail;
-      setValues((v) => ({ ...v, giftTier: tier, giftOption: name }));
+    function onChoose() {
       setErrors((er) => ({ ...er, giftTier: undefined, giftOption: undefined }));
       const select = document.getElementById(`${uid}-giftOption`);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -170,18 +149,20 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
       return next;
     });
   };
+  // The Signature Gift: the chosen type of each box ("" while not chosen).
+  const isSignature = values.giftTier === "signature";
+  const chosen = isSignature && qtyValid ? Array.from({ length: qty }, (_, i) => gifts[i] ?? "") : [];
+  const giftText = isSignature ? customerGiftText(giftOptionText(chosen.filter(Boolean))) : values.giftOption;
   const boxesAt = (n: number) => boxes.filter((b) => b === n).length;
   // Shown only: the server prices the order again from the tier.
   const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id, deliveries: [{ area: values.deliveryArea || "lagos" }, ...otherList.map((o) => ({ area: (o.deliveryArea || "lagos") as DeliveryArea }))] }, prices) : null;
-  // Depends only on the day the order is placed (Lagos time), never on the delivery date picked.
-  const warning = christmasWarning({ area: values.deliveryArea, preferredDate: values.preferredDeliveryDate || null });
   const cardCount = charCount(cleanCardMessage(values.cardMessage));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (sending || soldOut) return;
     const honeypot = (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
-    const payload = { ...values, boxAddress: split ? boxes : undefined, otherAddresses: otherList };
+    const payload = { ...values, gifts: chosen, boxAddress: split ? boxes : undefined, otherAddresses: otherList };
     const check = orderSchema().safeParse(payload);
     if (!check.success && !honeypot) {
       focusFirstError.current = true;
@@ -199,6 +180,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
       });
       const data = (await res.json().catch(() => null)) as { ok: boolean; token?: string; errors?: Errors } | null;
       if (data?.ok && data.token) {
+        placed.current = true;
         router.push(`/gift/thanks/${data.token}`);
         return; // keep the button disabled while the confirmation opens
       }
@@ -286,12 +268,13 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
                   />
                   {t.name}
                   <span className="font-medium">{naira(t.boxPrice)}</span>
+                  {stock && <StockNote left={stock.tiers[t.id]} className="text-xs text-inherit!" />}
                 </label>
               ))}
             </div>
             {err("giftTier")}
           </fieldset>
-          <div>
+          {!isSignature && <div>
             <label htmlFor={`${uid}-giftOption`} className={LABEL}>Gift option</label>
             <select {...field("giftOption")} className={INPUT} value={values.giftOption} onChange={(e) => set("giftOption", e.target.value)}>
               <option value="">{tier ? "Choose a gift" : "Choose a gift tier first"}</option>
@@ -300,7 +283,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
               ))}
             </select>
             {err("giftOption")}
-          </div>
+          </div>}
           <div>
             <label htmlFor={`${uid}-quantity`} className={LABEL}>Number of boxes</label>
             <div className="mt-1.5 flex items-stretch gap-2">
@@ -334,6 +317,39 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
             </div>
             {err("quantity")}
           </div>
+          {isSignature && qtyValid && (
+            <div data-field="gifts" tabIndex={-1} className="focus:outline-none">
+              <p className={LABEL}>{qty === 1 ? "Your fabric" : "Fabric for each box"}</p>
+              <ul className="mt-2 space-y-2">
+                {chosen.map((id, i) => {
+                  const choice = signatureChoice(id);
+                  const photo = photos[id];
+                  return (
+                    <li key={i} className="flex items-center gap-3 rounded-xl border-[1.5px] border-line p-2.5">
+                      <span className="relative h-16 w-13 shrink-0 overflow-hidden rounded-lg bg-tile">
+                        {photo && <Image src={photo} alt="" fill sizes="64px" className="object-cover" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        {qty > 1 && <span className="block text-sm text-muted">Box {i + 1}</span>}
+                        <span className={`block leading-snug ${choice ? "font-bold" : "text-muted"}`}>{choice?.name ?? "Not chosen yet"}</span>
+                      </span>
+                      <Link
+                        href={`/gift/signature/${choice?.slug ?? SIGNATURES[0].slug}`}
+                        onClick={() => {
+                          updateDraft((d) => ({ ...d, target: i }));
+                          setErrors((er) => ({ ...er, gifts: undefined }));
+                        }}
+                        className="shrink-0 rounded-full border-[1.5px] border-brand px-4 py-2 text-sm font-bold text-brand transition-colors hover:bg-brand hover:text-white"
+                      >
+                        {choice ? "Change" : "Choose"}<span className="sr-only">{qty > 1 ? ` the fabric for box ${i + 1}` : " your fabric"}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {err("gifts")}
+            </div>
+          )}
         </fieldset>
 
         {/* Recipient */}
@@ -439,18 +455,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
             {err("preferredDeliveryDate")}
           </div>
 
-          {warning && (
-            <p
-              role="status"
-              className={
-                warning.tone === "warn"
-                  ? "rounded-xl border-[1.5px] border-amber-400 bg-amber-50 px-4 py-3 font-medium text-amber-950"
-                  : "rounded-xl bg-tile px-4 py-3 text-ink"
-              }
-            >
-              {warning.text}
-            </p>
-          )}
+          {values.deliveryArea === "abroad" && <p role="status" className="rounded-xl bg-tile px-4 py-3 text-ink">{ABROAD_DELIVERY_NOTE}</p>}
         </fieldset>
 
         {/* Several boxes, several addresses */}
@@ -492,7 +497,6 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
                 const n = i + 2;
                 const k = (name: string) => `otherAddresses.${i}.${name}`;
                 const e = (name: string) => errors[k(name)];
-                const warn = christmasWarning({ area: o.deliveryArea || null });
                 const fld = (name: keyof Other) => ({ id: `${uid}-${k(name)}`, "data-field": k(name), "aria-invalid": e(name) ? true : undefined });
                 const ErrLine = ({ name }: { name: string }) => <FieldError id={`${uid}-${k(name)}-error`} message={e(name)} />;
                 return (
@@ -547,7 +551,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
                       <input {...fld("preferredDeliveryDate")} type="date" min={today} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
                       <ErrLine name="preferredDeliveryDate" />
                     </div>
-                    {warn && <p role="status" className={warn.tone === "warn" ? "rounded-xl border-[1.5px] border-amber-400 bg-amber-50 px-4 py-3 font-medium text-amber-950" : "rounded-xl bg-tile px-4 py-3 text-ink"}>{warn.text}</p>}
+                    {o.deliveryArea === "abroad" && <p role="status" className="rounded-xl bg-tile px-4 py-3 text-ink">{ABROAD_DELIVERY_NOTE}</p>}
                   </fieldset>
                 );
               })}
@@ -605,7 +609,7 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
           {tier && (
             <p className="mb-3 font-bold">
               {tier.name}
-              {values.giftOption && `: ${values.giftOption}`}
+              {giftText && `: ${giftText}`}
             </p>
           )}
           <div aria-live="polite">
@@ -645,7 +649,8 @@ export function GiftOrderForm({ formStartedAt, today, soldOut, prices }: { formS
             {/* WORDING: owner to confirm (button label) */}
             {soldOut ? "Sold out" : sending ? "Sending your order…" : "Place my order"}
           </button>
-          <p className="mt-3 text-center text-sm text-muted">We use these details only to process your order.</p>
+          <p className="mt-3 text-center text-sm font-bold">{GIFT.promo.closes}</p>
+          <p className="mt-1 text-center text-sm text-muted">We use these details only to process your order.</p>
         </section>
       </fieldset>
     </form>

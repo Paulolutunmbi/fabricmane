@@ -28,10 +28,10 @@ describe("notification email", () => {
   });
 
   it("Signature order: the tier name in the subject and the body", () => {
-    const { subject, text } = buildNotifyEmail({ ...base, giftTier: "signature", giftOption: "Signature 2" }, null);
-    assert.match(subject, /New The Signature Gift order GIFT-0001: 2 × Signature 2/);
+    const { subject, text } = buildNotifyEmail({ ...base, giftTier: "signature", giftOption: "Signature 2: Premium Damask Ice Mint" }, null);
+    assert.match(subject, /New The Signature Gift order GIFT-0001: 2 × Signature 2: Premium Damask Ice Mint/);
     assert.ok(text.includes("Gift tier: The Signature Gift"));
-    assert.ok(text.includes("Signature 2 × 2"));
+    assert.ok(text.includes("Gift: Signature 2: Premium Damask Ice Mint × 2"));
   });
 
   it("always ends with the Sheet link when GIFT_SHEET_ID is set", () => {

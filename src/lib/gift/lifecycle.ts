@@ -31,6 +31,16 @@ export function countsTowardsLimit(row: HeldRow, now: Date): boolean {
   return isAwaitingPayment(row.paymentStatus) && ageHours(row.createdAt, now) < GIFT.expireAfterHours;
 }
 
+/**
+ * Does this order keep its fabric off the shelf? As above, and a quote order (10+ boxes or abroad) holds its fabric for
+ * the same time: with one or a few pieces of each, it could otherwise be sold to someone else while we work out the fee.
+ */
+export function holdsStock(row: HeldRow, now: Date): boolean {
+  if (countsTowardsLimit(row, now)) return true;
+  const quoting = same(row.paymentStatus, GIFT.paymentStatus.awaitingQuote) || same(row.paymentStatus, GIFT.paymentStatus.quoteSent);
+  return quoting && ageHours(row.createdAt, now) < GIFT.expireAfterHours;
+}
+
 export function boxesHeld(rows: HeldRow[], now: Date): number {
   return rows.reduce((sum, r) => (countsTowardsLimit(r, now) && Number.isFinite(r.quantity) && r.quantity > 0 ? sum + r.quantity : sum), 0);
 }

@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { TIER_LIST } from "./settings";
+import { SIGNATURE_CHOICES } from "./signature-options";
 import { fieldErrors, normalisePhone, orderSchema, type OrderFormInput } from "./validation";
 
+const ASH = "merino-premium-wool-ash-grey";
 const NOW = new Date("2026-12-10T10:00:00+01:00");
 
 function valid(over: Partial<OrderFormInput> = {}): OrderFormInput {
@@ -92,10 +94,10 @@ describe("orderSchema", () => {
     assert.equal(r.country, "United Kingdom");
   });
 
-  it("date: not in the past (Lagos time), not after 31 Dec 2026, must be a real date", () => {
+  it("date: not in the past (Lagos time), not after 30 Dec 2026, must be a real date", () => {
     assert.ok(errors(valid({ preferredDeliveryDate: "2026-12-09" })).preferredDeliveryDate);
     assert.equal(errors(valid({ preferredDeliveryDate: "2026-12-10" })).preferredDeliveryDate, undefined);
-    assert.ok(errors(valid({ preferredDeliveryDate: "2027-01-01" })).preferredDeliveryDate);
+    assert.ok(errors(valid({ preferredDeliveryDate: "2026-12-31" })).preferredDeliveryDate);
     assert.ok(errors(valid({ preferredDeliveryDate: "2026-02-30" })).preferredDeliveryDate);
     assert.ok(errors(valid({ preferredDeliveryDate: "" })).preferredDeliveryDate);
   });
@@ -109,23 +111,39 @@ describe("orderSchema", () => {
   it("gift tier is required and must be 59k or signature", () => {
     assert.ok(errors(valid({ giftTier: undefined as never })).giftTier);
     assert.ok(errors(valid({ giftTier: "premium" as never })).giftTier);
-    assert.equal(orderSchema(NOW).parse(valid({ giftTier: "signature", giftOption: "Signature 3" })).giftTier, "signature");
+    assert.equal(orderSchema(NOW).parse(valid({ giftTier: "signature", gifts: [ASH] })).giftTier, "signature");
   });
 
   it("refuses a fabric option that belongs to the other tier", () => {
     const sigWith59k = errors(valid({ giftTier: "59k", giftOption: "Signature 1" }));
     assert.equal(sigWith59k.giftOption, "Choose one of the 4 gifts of The ₦59K Gift.");
-    const k59WithSig = errors(valid({ giftTier: "signature", giftOption: "The Grace" }));
-    assert.equal(k59WithSig.giftOption, "Choose one of the 4 gifts of The Signature Gift.");
-    assert.equal(errors(valid({ giftTier: "signature", giftOption: "Signature 4" })).giftOption, undefined);
+    assert.equal(errors(valid({ giftTier: "signature", giftOption: "The Grace" })).gifts, "Choose your type.");
   });
 
   it("every option of every tier is accepted with its own tier", () => {
-    for (const t of TIER_LIST) for (const o of t.options) assert.equal(errors(valid({ giftTier: t.id, giftOption: o.name })).giftOption, undefined, `${t.id} ${o.name}`);
+    for (const o of TIER_LIST[0].options) assert.deepEqual(errors(valid({ giftOption: o.name })), {}, o.name);
+    for (const c of SIGNATURE_CHOICES) assert.equal(orderSchema(NOW).parse(valid({ giftTier: "signature", gifts: [c.id] })).giftOption, c.label);
+  });
+
+  it("The Signature Gift: missing and unknown types are refused, for every box", () => {
+    const sig = (quantity: number, gifts?: string[]) => errors(valid({ giftTier: "signature", giftOption: "", quantity, gifts })).gifts;
+    assert.equal(sig(1), "Choose your type.");
+    assert.equal(sig(1, ["merino"]), "Choose your type.");
+    assert.equal(sig(2, [ASH]), "Choose a type for box 2.");
+    assert.equal(sig(2, [ASH, ""]), "Choose a type for box 2.");
+    assert.equal(sig(1, [ASH, ASH]), "Choose one type for each box.");
+    assert.equal(sig(2, [ASH, "premium-damask-ice-mint"]), undefined);
+    assert.ok(errors(valid({ giftTier: "signature", giftOption: "Signature 3" })).giftOption, "an old open page is refused too");
+  });
+
+  it("the saved text comes from the types, never from the browser's text", () => {
+    const r = orderSchema(NOW).parse(valid({ giftTier: "signature", giftOption: "Merino", gifts: [ASH] }));
+    assert.equal(r.giftOption, "Signature 1: Merino Premium Wool Ash Grey");
+    assert.deepEqual(orderSchema(NOW).parse(valid({ gifts: [ASH] })).gifts, [], "a ₦59K order carries no Signature types");
   });
 
   it("prices sent by the browser are dropped: only the tier id reaches the server", () => {
-    const r = orderSchema(NOW).parse({ ...valid({ giftTier: "signature", giftOption: "Signature 1" }), unitPrice: 1, total: 1, boxPrice: 1 }) as Record<string, unknown>;
+    const r = orderSchema(NOW).parse({ ...valid({ giftTier: "signature", gifts: [ASH] }), unitPrice: 1, total: 1, boxPrice: 1 }) as Record<string, unknown>;
     assert.equal(r.unitPrice, undefined);
     assert.equal(r.total, undefined);
     assert.equal(r.boxPrice, undefined);

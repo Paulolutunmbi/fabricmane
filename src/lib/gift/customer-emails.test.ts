@@ -4,14 +4,14 @@ import { bankIsPlaceholder, buildCustomerEmail, whatsappLink, type EmailOrder } 
 import { GIFT } from "./settings";
 
 const order: EmailOrder = {
-  ref: "GIFT-0007", isTest: false, buyerName: "Ada Obi", buyerEmail: "ada@example.com", giftTier: "signature", giftOption: "Signature 1",
+  ref: "GIFT-0007", isTest: false, buyerName: "Ada Obi", buyerEmail: "ada@example.com", giftTier: "signature", giftOption: "Signature 1: Merino Premium Wool Ash Grey",
   quantity: 2, total: 208_000, quoteNeeded: false, createdAt: new Date("2026-12-10T13:32:00Z"), preferredDeliveryDate: "2026-12-18", deliveryArea: "outside-lagos",
 };
 
 describe("customer emails", () => {
   it("received: summary, bank details, Lagos deadline, WhatsApp button", () => {
     const m = buildCustomerEmail("received", order);
-    for (const part of ["GIFT-0007", "The Signature Gift", "Signature 1", "208,000", GIFT.bank.accountNumber, GIFT.bank.bankName, "2026-12-11 14:32 (Lagos time)"]) assert.ok(m.text.includes(part), part);
+    for (const part of ["GIFT-0007", "The Signature Gift: Merino Premium Wool Ash Grey", "208,000", GIFT.bank.accountNumber, GIFT.bank.bankName, "2026-12-11 14:32 (Lagos time)"]) assert.ok(m.text.includes(part), part);
     assert.ok(m.html.includes(whatsappLink("GIFT-0007")) && m.html.includes("Payment%20receipt%20for%20GIFT-0007"));
   });
   it("a quote order says the delivery fee is to be confirmed and shows no bank details", () => {
@@ -19,9 +19,9 @@ describe("customer emails", () => {
     assert.ok(m.text.includes("Delivery fee to be confirmed"));
     assert.ok(!m.text.includes(GIFT.bank.accountNumber));
   });
-  it("confirmation: thanks, delivery date and cut-off info, no button", () => {
+  it("confirmation: thanks, delivery date, no old cut-off, no button", () => {
     const m = buildCustomerEmail("confirmation", order);
-    assert.ok(m.text.includes("18 December 2026") && m.text.includes("20 December"));
+    assert.ok(m.text.includes("18 December 2026") && !m.text.includes("before Christmas") && !m.text.includes("Signature 1:"));
     assert.ok(!m.html.includes("wa.me"));
   });
   it("reminder: deadline, bank details, release warning", () => {

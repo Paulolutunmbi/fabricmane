@@ -4,7 +4,8 @@
  *
  * ── What the owner changes, and where ──────────────────────────────────────────────────────────────────────────
  *  Switch the campaign off now ......... `active: false`
- *  End date (banner/menu disappear) .... `endsAt`  (ISO date with +01:00, Lagos time)
+ *  Orders close ........................ `endsAt`  (ISO date with +01:00, Lagos time). The countdown runs to it; after it
+ *                                        the banner, menu item and order buttons go and the server refuses orders
  *  Box prices, one per tier ............ `boxPrice` in TIERS below (The ₦59K Gift 59,000; The Signature Gift 99,000)
  *  Tier names and descriptions ......... `name` and `description` in TIERS below
  *  Delivery fee and bulk discount ...... the "Gift prices" panel on the admin page (no code change). The values
@@ -13,10 +14,10 @@
  *    both tiers: 10% off gives 53,100 (The ₦59K Gift) and 89,100 (The Signature Gift) per box for 10+ boxes.
  *  Delivery is the same for both tiers: free in Lagos, the flat fee per address outside Lagos, and a delivery
  *    quote on WhatsApp for 10+ boxes or delivery abroad.
- *  Christmas cut-offs .................. `cutoffs.lagos` and `cutoffs.outsideLagos` (YYYY-MM-DD, end of that day)
+ *  Promo lines ......................... `promo`
  *  Latest delivery date a buyer can pick `latestDeliveryDate`
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
- *                                        (The ₦59K Gift); The Signature Gift's options are in signature-options.ts
+ *                                        (The ₦59K Gift); The Signature Gift's fabrics and stock are in signature-options.ts
  *  A renamed Sheet header .............. `sheetColumns`
  * Every page, the form, the server check and the Sheet read these values: change a number here and nothing else.
  * ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -114,7 +115,14 @@ export const GIFT = {
   /** The campaign's name (banner, menu, page title). The tiers have their own names in `tiers`. */
   name: "The ₦59K Gift",
   active: true,
-  endsAt: "2026-12-24T23:59:59+01:00",
+  endsAt: "2026-12-28T23:59:59+01:00",
+  promo: {
+    headline: "Order Now. Get It by December 30!",
+    subtext: "Your year-end gift is waiting. Once it's sold out, it's gone.",
+    button: "Order Mine Now",
+    closes: "Orders close 28 December",
+    closed: "Orders are now closed",
+  },
 
   tiers: TIERS,
   bulkMinBoxes: 10,
@@ -123,8 +131,7 @@ export const GIFT = {
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,
-  cutoffs: { lagos: "2026-12-23", outsideLagos: "2026-12-20" },
-  latestDeliveryDate: "2026-12-31",
+  latestDeliveryDate: "2026-12-30",
 
   // ── Hold and release (change them here, nowhere else) ──────────────────────────────────────────────────────
   /** An unpaid order is held this long: the "pay by" deadline in the emails and on the confirmation page. */

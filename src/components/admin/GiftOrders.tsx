@@ -111,7 +111,7 @@ export function GiftOrders({ base }: { base: string }) {
                   </p>
                 )}
                 <p className="mt-1 text-muted">
-                  {o.tier} · {o.quantity} {o.quantity === 1 ? "box" : "boxes"} · {o.total === null ? "total to be confirmed" : naira(o.total)} · placed {when(o.createdAt)} ({age(o.createdAt)} ago)
+                  <span className="font-medium text-ink">{o.gift}</span> · {o.tier} · {o.quantity} {o.quantity === 1 ? "box" : "boxes"} · {o.total === null ? "total to be confirmed" : naira(o.total)} · placed {when(o.createdAt)} ({age(o.createdAt)} ago)
                 </p>
                 <p className="mt-1 text-muted">
                   Received email: {dot(o.receivedEmailSentAt)} · Confirmation: {dot(o.confirmationEmailSentAt)} · Reminder: {dot(o.reminderSentAt)}

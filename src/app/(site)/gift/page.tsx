@@ -7,7 +7,12 @@ import { ChooseGiftButton } from "@/components/gift/ChooseGiftButton";
 import { GiftOrderForm } from "@/components/gift/GiftOrderForm";
 import { attempt } from "@/lib/attempt";
 import { getFabric } from "@/lib/fabrics";
-import { getBoxesLeft } from "@/lib/gift/boxes-left";
+import { Countdown, OrdersClosed, WhileOpen } from "@/components/gift/Deadline";
+import { SignatureCards } from "@/components/gift/SignatureCards";
+import { StockNote } from "@/components/gift/StockNote";
+import { SIGNATURE_CHOICES } from "@/lib/gift/signature-options";
+import { signatureViews } from "@/lib/gift/signature-view";
+import { getStock } from "@/lib/gift/stock";
 import { formatDay, lagosToday } from "@/lib/gift/dates";
 import { giftIsLive } from "@/lib/gift/live";
 import { corporateEnquiryLink } from "@/lib/gift/messages";
@@ -22,7 +27,7 @@ import { GiftLabel } from "@/components/gift/GiftLabel";
 const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
 
 // WORDING: owner to confirm (page description and Open Graph text)
-const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box. Only ${GIFT.maxBoxes} boxes.`;
+const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box.`;
 
 export const metadata: Metadata = {
   title: GIFT_LABEL_TEXT, // display label only; GIFT.name and the tier names are unchanged
@@ -51,7 +56,7 @@ async function FabricId({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOption; priority: boolean }) {
+function GiftCard({ option, priority }: { option: GiftOption; priority: boolean }) {
   const photo = giftPhotoUrl(option.photo);
   return (
     <li className="flex flex-col">
@@ -76,7 +81,7 @@ function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOpti
       <h4 className="mt-3 text-lg sm:text-xl">{option.name}</h4>
       <FabricId id={option.fabricId} />
       <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
-      <ChooseGiftButton tier={tier.id} name={option.name} />
+      <WhileOpen><ChooseGiftButton name={option.name} /></WhileOpen>
     </li>
   );
 }
@@ -95,40 +100,46 @@ function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrice
         <p className="text-sm text-muted">
           {naira(bulk)} per box for {prices.bulkMinBoxes} or more
         </p>
+        <Suspense fallback={null}><TierStock tier={tier.id} /></Suspense>
         <p className="mt-3">{tier.description}</p>
       </div>
-      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      {tier.id === "signature" ? (
+        <Suspense fallback={<SignatureCards signatures={signatureViews()} types={null} />}>
+          <LiveSignatureCards />
+        </Suspense>
+      ) : <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
         {tier.options.map((o, i) => (
-          <GiftCard key={o.slug} tier={tier} option={o} priority={first && i < 2} />
+          <GiftCard key={o.slug} option={o} priority={first && i < 2} />
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 }
 
-/** Per request: the boxes-left counter, the signed form-start stamp, today's date in Lagos, then the form. */
+/** Per request: the signed form-start stamp, today's date in Lagos and the live stock, then the form. */
 async function OrderArea({ prices }: { prices: GiftPrices }) {
   await connection();
-  const left = await getBoxesLeft();
-  const soldOut = left === 0;
-  return (
-    <>
-      {left !== null && (
-        <p className={`mt-2 text-lg font-bold ${soldOut ? "text-brand-dark" : ""}`}>
-          {soldOut ? "Sold out" : `${left} of ${GIFT.maxBoxes} boxes left`}
-        </p>
-      )}
-      <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} soldOut={soldOut} prices={prices} />
-    </>
-  );
+  const photos = Object.fromEntries(SIGNATURE_CHOICES.flatMap((c) => { const url = giftPhotoUrl(c.photo); return url ? [[c.id, url]] : []; }));
+  return <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} stock={await getStock()} prices={prices} photos={photos} />;
+}
+
+/** The Signature Gift's cards with live stock. */
+async function LiveSignatureCards() {
+  await connection();
+  return <SignatureCards signatures={signatureViews()} types={(await getStock())?.types ?? null} />;
+}
+
+/** "Only X left" of one tier, from the live stock. */
+async function TierStock({ tier }: { tier: GiftTier["id"] }) {
+  await connection();
+  return <StockNote left={(await getStock())?.tiers[tier]} className="mt-1 block" />;
 }
 
 function Ended() {
   return (
     <div className="wrap max-w-2xl py-20 text-center">
       <h1 className="text-4xl sm:text-5xl"><GiftLabel /></h1>
-      {/* WORDING: owner to confirm */}
-      <p className="mx-auto mt-4 max-w-md text-lg text-muted">This campaign has ended. Thank you to everyone who ordered.</p>
+      <OrdersClosed className="mt-5 text-2xl" />
       <Link href="/fabrics/all" className="mt-8 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
         Browse fabrics
       </Link>
@@ -138,14 +149,14 @@ function Ended() {
 
 export default async function GiftPage() {
   if (!(await giftIsLive())) return <Ended />;
-  const { cutoffs } = GIFT;
+  const { promo } = GIFT;
   const prices = await getGiftPrices(); // the owner's delivery fee and bulk discount (admin "Gift prices")
   return (
     <>
       {/* 1. Intro. WORDING: owner to confirm (intro sentences) */}
       <section className="wrap pt-8 sm:pt-14">
         <p className="text-sm font-bold text-brand">
-          From {naira(LOWEST_PRICE)} per box · Only {GIFT.maxBoxes} boxes
+          From {naira(LOWEST_PRICE)} per box
         </p>
         <h1 className="mt-2 text-[2.6rem] sm:text-6xl"><GiftLabel /></h1>
         <span aria-hidden className="mt-4 block h-[3px] w-24 bg-brand sm:w-36" />
@@ -153,9 +164,17 @@ export default async function GiftPage() {
           Premium fabric for one outfit, gift-wrapped with a handwritten card carrying your message, delivered to your
           recipient&apos;s door. Choose {TIER_LIST.map((t) => t.name).join(" or ")}.
         </p>
-        <a href="#order" className="mt-7 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
-          Order a gift box
-        </a>
+        <WhileOpen closed={<OrdersClosed className="mt-7 text-2xl" />}>
+          <p className="mt-7 text-2xl font-extrabold tracking-tight">{promo.headline}</p>
+          <p className="mt-1 text-muted">{promo.subtext}</p>
+          <div className="mt-4"><Countdown /></div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="#order" className="inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
+              {promo.button}
+            </a>
+            <span className="font-bold">{promo.closes}</span>
+          </div>
+        </WhileOpen>
       </section>
 
       {/* 2. The two tiers stacked, each a full-width row of fabric cards, each with its own fabric options */}
@@ -181,7 +200,7 @@ export default async function GiftPage() {
               Free delivery within Lagos. Outside Lagos: {nairaShort(prices.outsideLagosFee)} flat fee, anywhere in Nigeria.
             </li>
             <li>
-              Cut-offs: {formatDay(cutoffs.outsideLagos)} for outside Lagos, {formatDay(cutoffs.lagos)} within Lagos.
+              {promo.closes}, 23:59 Lagos time. Latest delivery: {formatDay(GIFT.latestDeliveryDate)}.
             </li>
             {/* WORDING: owner to confirm */}
             <li>Delivering outside Nigeria? The delivery cost is confirmed per destination on WhatsApp.</li>
@@ -200,7 +219,7 @@ export default async function GiftPage() {
         </a>
       </section>
 
-      {/* 5. Boxes left and 6. The order form */}
+      {/* 5. The order form */}
       <section id="order" aria-labelledby="order-heading" className="wrap mt-16 max-w-2xl scroll-mt-28">
         <h2 id="order-heading" className="text-3xl sm:text-4xl">
           Order your gift
@@ -214,7 +233,9 @@ export default async function GiftPage() {
             </div>
           }
         >
-          <OrderArea prices={prices} />
+          <WhileOpen closed={<OrdersClosed className="mt-4 text-xl" />}>
+            <OrderArea prices={prices} />
+          </WhileOpen>
         </Suspense>
       </section>
     </>

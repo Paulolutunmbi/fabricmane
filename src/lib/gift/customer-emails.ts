@@ -29,6 +29,7 @@ export function emailsStartAt(): Date | null {
 export function beforeEmailsStart(createdAt: Date, start: Date | null = emailsStartAt()): boolean {
   return start !== null && new Date(createdAt).getTime() < start.getTime();
 }
+import { customerGiftText } from "./gift-text";
 import { naira } from "./pricing";
 import { GIFT } from "./settings";
 import { sheetTarget, updateOrderCells } from "./sheets";
@@ -60,7 +61,7 @@ const totalLine = (o: EmailOrder) => (o.total === null || o.quoteNeeded ? "Deliv
 function summaryLines(o: EmailOrder): [string, string][] {
   return [
     ["Order", o.ref],
-    ["Gift", `${tierName(o)}: ${o.giftOption}`],
+    ["Gift", `${tierName(o)}: ${customerGiftText(o.giftOption)}`],
     ["Boxes", String(o.quantity)],
     ["Total", totalLine(o)],
   ];
@@ -68,12 +69,6 @@ function summaryLines(o: EmailOrder): [string, string][] {
 
 function bankLines(): [string, string][] {
   return [["Bank", GIFT.bank.bankName], ["Account name", GIFT.bank.accountName], ["Account number", GIFT.bank.accountNumber]];
-}
-
-function cutoffText(o: EmailOrder): string {
-  const lagos = o.deliveryArea === "lagos";
-  const when = formatDay(lagos ? GIFT.cutoffs.lagos : GIFT.cutoffs.outsideLagos);
-  return lagos ? `Lagos orders placed by ${when} arrive before Christmas.` : `Orders outside Lagos placed by ${when} arrive before Christmas.`;
 }
 
 interface Piece {
@@ -131,7 +126,7 @@ export function buildCustomerEmail(kind: EmailKind, o: EmailOrder): { subject: s
       subject: `Payment received for ${o.ref}`,
       intro: "Thank you, your payment is confirmed. We are preparing your gift.",
       rows: [...summaryLines(o), ["Delivery date", dates.map((d) => formatDay(d, true)).join(", ")]],
-      extra: [cutoffText(o), "Questions? Just reply to this email or message us on WhatsApp."],
+      extra: ["Questions? Just reply to this email or message us on WhatsApp."],
       button: false,
     });
   }
