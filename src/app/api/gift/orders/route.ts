@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
@@ -5,7 +6,7 @@ import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
 import { getGiftPrices } from "@/lib/gift/prices";
 import { GIFT, giftOpenAt } from "@/lib/gift/settings";
 import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
-import { readSheetSnapshot, readStock, withStockLock } from "@/lib/gift/stock";
+import { readSheetSnapshot, readStock, STOCK_TAG, withStockLock } from "@/lib/gift/stock";
 import { stockError } from "@/lib/gift/stock-rules";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
 
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
     if ("message" in result) return fail({ [result.field]: result.message }, 409);
     const saved = result;
     if (saved.created) {
+      revalidateTag(STOCK_TAG, { expire: 0 }); // the pages show the new stock on their next load
       await recordOrderHit(ipHash).catch(() => undefined); // the order is saved; a missed count is not an error
       after(() => afterOrder(saved));
     }

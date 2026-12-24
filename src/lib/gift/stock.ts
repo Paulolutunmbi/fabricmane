@@ -4,7 +4,7 @@
  * such), plus the orders that are not in the Sheet yet; from the database alone when the Sheet is unreachable.
  * Test orders are never counted (in test mode only test orders are).
  */
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { Counter } from "../Counter";
 import { connectDb } from "../db";
 import { parseLagosDateTime } from "./dates";
@@ -59,13 +59,17 @@ export async function readStock(sheet: SheetSnapshot | null, now: Date = new Dat
   return stockFrom([...sheet.rows.values(), ...notYetThere], now);
 }
 
+/** Refreshed by the order route the moment an order is saved, so a sold piece disappears from the pages at once. */
+export const STOCK_TAG = "gift-stock";
+
 async function cachedStock(): Promise<Stock> {
   "use cache";
+  cacheTag(STOCK_TAG);
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   return readStock(await readSheetSnapshot());
 }
 
-/** Stock for the pages, at most about a minute old. Null when even the database cannot be read (the pages then show no number). */
+/** Stock for the pages: fresh after every order; edits made in the Sheet show within a few minutes. Null when even the database cannot be read (the pages then show no number). */
 export async function getStock(): Promise<Stock | null> {
   try {
     return await cachedStock();

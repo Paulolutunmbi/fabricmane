@@ -14,7 +14,7 @@
 
 - Signature customers tap a gift, see its pictures and video, choose their colour or pattern on a separate page and come back to the form. With several boxes, each box has its own choice.
 - The Sheet's **Gift option** column shows the Signature number and exact name, e.g. "Signature 1: Merino Premium Wool Ash Grey". Mixed orders list each one with its count, and which address it goes to when there are several. Keep that wording if you edit it: the stock count reads it.
-- An order holds its fabric for 48 hours (also while a delivery quote is pending), and for good once it is **Paid**. Setting it to Expired or Cancelled, or deleting the row, puts the fabric back on sale within about a minute.
+- An order holds its fabric for 48 hours (also while a delivery quote is pending), and for good once it is **Paid**. Setting it to Expired or Cancelled, or deleting the row, puts the fabric back on sale within a few minutes.
 
 ## When an order comes in
 1. It appears in the **Orders** tab of the Google Sheet, and on **https://admin.fabricmane.com/admin/gifts** (the "Orders" link in the admin).

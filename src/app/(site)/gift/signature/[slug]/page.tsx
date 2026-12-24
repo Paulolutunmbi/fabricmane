@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { OrdersClosed, WhileOpen } from "@/components/gift/Deadline";
 import { TypePicker } from "@/components/gift/TypePicker";
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function Picker({ params }: Props) {
+  await connection(); // stock is read per visit, never baked into the page
   const { slug } = await params;
   const views = signatureViews();
   const signature = views.find((s) => s.slug === slug);
