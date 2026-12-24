@@ -11,7 +11,8 @@ const ASH = "merino-premium-wool-ash-grey";
 const MINT = "premium-damask-ice-mint";
 const NOW = new Date("2026-12-24T18:00:00+01:00");
 const ago = (h: number) => new Date(NOW.getTime() - h * 3_600_000);
-const row = (giftOption: string, quantity = 1, paymentStatus = "Awaiting payment", h = 1) => ({ giftOption, quantity, paymentStatus, createdAt: ago(h) });
+const row = (giftOption: string, quantity = 1, paymentStatus = "Awaiting payment", h = 1) => ({ giftTier: "signature" as const, giftOption, quantity, paymentStatus, createdAt: ago(h) });
+const k59 = (quantity: number) => ({ ...row("The Grace", quantity), giftTier: "59k" as const });
 const mint = "Signature 2: Premium Damask Ice Mint";
 
 describe("Signature config", () => {
@@ -44,7 +45,10 @@ describe("saved text", () => {
 });
 
 describe("stock", () => {
-  it("full stock: 43 Signature boxes, 100 in all", () => assert.deepEqual(stockFrom([], NOW).tiers, { "59k": 100, signature: 43 }));
+  it("full stock: 43 Signature boxes (30, 3, 1, 6, 3) and the ₦59K limit, separately", () => {
+    assert.deepEqual(stockFrom([], NOW).tiers, { "59k": GIFT.maxBoxes, signature: 43 });
+    assert.deepEqual(SIGNATURES.map((s) => s.types.reduce((n, x) => n + x.stock, 0)), [30, 3, 1, 6, 3]);
+  });
   it("unpaid orders hold for 48 hours, paid for good, expired and cancelled not at all", () => {
     const left = (status: string, h: number) => stockFrom([row(mint, 1, status, h)], NOW).types[MINT];
     assert.deepEqual([left("Awaiting payment", 47), left("Awaiting payment", 49), left("Paid", 400), left("Expired", 1), left("Cancelled", 1)], [0, 1, 0, 1, 1]);
@@ -53,9 +57,16 @@ describe("stock", () => {
     assert.equal(stockFrom([row(mint, 1, GIFT.paymentStatus.awaitingQuote, 2)], NOW).types[MINT], 0);
     assert.equal(stockFrom([row(mint, 1, GIFT.paymentStatus.awaitingQuote, 60)], NOW).types[MINT], 1);
   });
-  it("₦59K orders use the campaign's boxes, not a fabric", () => {
-    const s = stockFrom([row("The Grace", 70)], NOW);
-    assert.deepEqual([s.tiers["59k"], s.tiers.signature, s.types[ASH]], [30, 30, 5]);
+  it("the two gifts never use each other's stock", () => {
+    const only59 = stockFrom([k59(70)], NOW);
+    assert.deepEqual([only59.tiers["59k"], only59.tiers.signature], [GIFT.maxBoxes - 70, 43]);
+    const onlySig = stockFrom([row("Signature 1: Merino Premium Wool Ash Grey", 5)], NOW);
+    assert.deepEqual([onlySig.tiers["59k"], onlySig.tiers.signature, onlySig.types[ASH]], [GIFT.maxBoxes, 38, 0]);
+    assert.equal(stockFrom([k59(GIFT.maxBoxes)], NOW).tiers.signature, 43, "₦59K sold out: Signature still on sale");
+  });
+  it("an old Signature order with no known type still uses up the Signature total", () => {
+    const s = stockFrom([row("Signature 1", 2)], NOW);
+    assert.deepEqual([s.tiers.signature, s.types[ASH], s.tiers["59k"]], [41, 5, GIFT.maxBoxes]);
   });
   it("refuses a sold-out type, too many of one type, and too many boxes", () => {
     const sig = (gifts: string[]) => ({ giftTier: "signature" as const, quantity: gifts.length, gifts });
@@ -63,9 +74,9 @@ describe("stock", () => {
     assert.equal(stockError(sig([MINT]), s)?.message, "Premium Damask Ice Mint is sold out. Please choose another.");
     assert.equal(stockError(sig(Array(6).fill(ASH)), s)?.field, "gifts");
     assert.equal(stockError(sig(Array(5).fill(ASH)), s), null);
-    const s2 = stockFrom([row("The Grace", 99)], NOW);
+    const s2 = stockFrom([k59(GIFT.maxBoxes - 1)], NOW);
     assert.equal(stockError({ giftTier: "59k", quantity: 2, gifts: [] }, s2)?.message, "Only 1 left.");
-    assert.equal(stockError({ giftTier: "59k", quantity: 1, gifts: [] }, stockFrom([row("The Grace", 100)], NOW))?.field, "form");
+    assert.equal(stockError({ giftTier: "59k", quantity: 1, gifts: [] }, stockFrom([k59(GIFT.maxBoxes)], NOW))?.field, "form");
   });
   it("only the exact test name marks a test order", () => {
     assert.ok(isTestBuyer(" test - do not process "));

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { giftIsLive } from "@/lib/gift/live";
-import { GIFT } from "@/lib/gift/settings";
-import { GIFT_LABEL_A11Y } from "@/lib/gift/label";
+import { GIFT, TIER_LIST } from "@/lib/gift/settings";
+import { GIFT_LABEL_A11Y, GIFT_LABEL_PRICES } from "@/lib/gift/label";
 import { getStock } from "@/lib/gift/stock";
 import { Countdown, WhileOpen } from "./Deadline";
 import { GiftLabel } from "./GiftLabel";
@@ -36,16 +36,23 @@ export async function GiftFooterLink() {
   );
 }
 
-/** The banner's stock line (both gifts together): "Only X left", or "Sold out" instead of the button. */
+/** The banner's button and live stock, each gift on its own: "₦59K: Only 12 left". No button once both are sold out. */
 async function BannerAction() {
   await connection();
   const stock = await getStock();
-  // The Signature fabrics are part of the campaign's boxes, so the ₦59K figure already is what is left in all.
-  const left = stock?.tiers["59k"];
+  const soldOut = stock !== null && TIER_LIST.every((t) => stock.tiers[t.id] === 0);
   return (
     <>
-      {left !== 0 && <OrderLink />}
-      {left !== undefined && <span className="text-sm font-bold">{left === 0 ? "Sold out" : `Only ${left} left`}</span>}
+      {!soldOut && <OrderLink />}
+      {stock && (
+        <span className="text-sm font-bold">
+          {TIER_LIST.map((t, i) => (
+            <span key={t.id} className="block">
+              {GIFT_LABEL_PRICES[i]}: {stock.tiers[t.id] === 0 ? "Sold out" : `Only ${stock.tiers[t.id]} left`}
+            </span>
+          ))}
+        </span>
+      )}
     </>
   );
 }

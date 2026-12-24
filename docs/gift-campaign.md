@@ -13,7 +13,7 @@ How it works: the buyer fills in the form on `/gift`, the order is saved in Mong
    - Optional email (Brevo): see "Switching on email later" below. Without it the site works and the admin page offers WhatsApp buttons.
    - Optional: `GIFT_SECRET` (any long random string). Without it `ADMIN_SESSION_SECRET` is used.
 5. **Check the Sheet** locally after adding `GIFT_SHEET_ID` to `.env.local`: `npx tsx scripts/gift-sheet-check.ts` (read only).
-6. **Photos and real fabric IDs**: upload the photos to Cloudinary and put each public ID in `photo`, and the real fabric ID (like `FB-000123`) in `fabricId`: The ₦59K Gift in `src/lib/gift/settings.ts` (placeholders FB-01 to FB-04), The Signature Gift in `src/lib/gift/signature-options.ts` (placeholders "Signature 1" to "Signature 4", FB-S1 to FB-S4, names to replace too). Until then the page shows a plain tile with the gift name.
+6. **Photos and real fabric IDs**: upload the photos to Cloudinary and put each public ID in `photo`, and the real fabric ID (like `FB-000123`) in `fabricId`: The ₦59K Gift in `src/lib/gift/settings.ts` (placeholders FB-01 to FB-04). Until then the page shows a plain tile with the gift name.
 7. **Confirm the wording**: search the code for `WORDING: owner to confirm` and approve or change each line.
 8. **Test on the preview deployment** with `GIFT_TEST_MODE=1` (Preview only): place a real order on a phone, check the email (it links to the Sheet) and the WhatsApp button; test orders (TEST-0001, ...) go to the `Test orders` tab. Then run `npx tsx scripts/gift-clear-tests.ts --yes` and delete the test rows by hand.
 9. **Production**: make sure `GIFT_TEST_MODE` is NOT set, then merge `feat/gift-campaign` into `main`.
@@ -29,10 +29,10 @@ Everything else is in one file, `src/lib/gift/settings.ts`:
 | End date (banner and menu go, `/gift` says it has ended, the API refuses orders) | `endsAt` |
 | Box price of each tier (59,000 and 99,000) | `boxPrice` in `TIERS` |
 | Tier names and descriptions | `name`, `description` in `TIERS` |
-| The Signature Gift's fabric options | `src/lib/gift/signature-options.ts` |
+| The Signature Gift's fabrics, media and stock per type | `src/lib/gift/signature-options.ts` (media: `scripts/signature-upload.ts`) |
 | Delivery dates a buyer can pick | `firstDeliveryDate`, `latestDeliveryDate` |
 | Promo lines (they repeat the dates in words) | `promo` |
-| Number of boxes (shared by both tiers for now) | `maxBoxes` |
+| The ₦59K Gift's number of boxes | `maxBoxes` |
 | A renamed Sheet header | `sheetColumns` |
 
 ## The Gift tier column (added 11 Dec 2026)

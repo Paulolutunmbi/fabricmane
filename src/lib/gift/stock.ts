@@ -35,6 +35,7 @@ export async function readSheetSnapshot(): Promise<SheetSnapshot | null> {
             quantity: Number(r.cells[c.quantity]),
             paymentStatus: r.cells[c.paymentStatus] ?? "",
             createdAt: parseLagosDateTime(r.cells[c.createdAt] ?? "") ?? new Date(0), // unreadable date: treated as old, so unpaid ones stop counting
+            giftTier: (r.cells[c.giftTier] ?? "").toLowerCase() === GIFT.tiers.signature.name.toLowerCase() ? ("signature" as const) : ("59k" as const),
             giftOption: r.cells[c.giftOption] ?? "",
           },
         ]),
@@ -50,7 +51,7 @@ export async function readSheetSnapshot(): Promise<SheetSnapshot | null> {
 export async function readStock(sheet: SheetSnapshot | null, now: Date = new Date()): Promise<Stock> {
   await connectDb();
   const docs = await GiftOrder.find({ isTest: giftTestMode() ? true : { $ne: true } })
-    .select({ ref: 1, quantity: 1, paymentStatus: 1, createdAt: 1, giftOption: 1, sheetSyncedAt: 1 })
+    .select({ ref: 1, quantity: 1, paymentStatus: 1, createdAt: 1, giftTier: 1, giftOption: 1, sheetSyncedAt: 1 })
     .lean();
   if (!sheet) return stockFrom(docs, now);
   // An order that reached the Sheet before we read it, but is not in it, was deleted there by the owner: not counted.

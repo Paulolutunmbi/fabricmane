@@ -128,7 +128,7 @@ export const GIFT = {
   tiers: TIERS,
   bulkMinBoxes: 10,
   bulkDiscountPercent: 10,
-  /** Boxes in the whole campaign, shared by both tiers (owner to confirm whether each tier gets its own limit). */
+  /** The ₦59K Gift's own limit (also the most boxes one order can ask for). The Signature Gift has its own stock per type: signature-options.ts. */
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,

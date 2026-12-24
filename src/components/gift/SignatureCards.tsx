@@ -67,7 +67,7 @@ function SignatureDialog({ signature: s, types, onClose }: { signature: Signatur
       aria-labelledby="signature-title"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-auto max-h-[92dvh] w-[min(100%-1.5rem,44rem)] overflow-hidden rounded-[18px] bg-white p-0 text-ink backdrop:bg-black/60"
+      className="m-auto max-h-[92dvh] w-[min(100%-1.5rem,44rem)] overflow-hidden rounded-[18px] bg-white p-0 text-ink"
     >
       <div className="flex max-h-[92dvh] flex-col">
         <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6">
