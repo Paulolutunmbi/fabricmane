@@ -7,9 +7,12 @@ import { ChooseGiftButton } from "@/components/gift/ChooseGiftButton";
 import { GiftOrderForm } from "@/components/gift/GiftOrderForm";
 import { attempt } from "@/lib/attempt";
 import { getFabric } from "@/lib/fabrics";
-import { getBoxesLeft } from "@/lib/gift/boxes-left";
 import { Countdown, OrdersClosed, WhileOpen } from "@/components/gift/Deadline";
+import { SignatureCards } from "@/components/gift/SignatureCards";
 import { StockNote } from "@/components/gift/StockNote";
+import { SIGNATURE_CHOICES } from "@/lib/gift/signature-options";
+import { signatureViews } from "@/lib/gift/signature-view";
+import { getStock } from "@/lib/gift/stock";
 import { lagosToday } from "@/lib/gift/dates";
 import { giftIsLive } from "@/lib/gift/live";
 import { corporateEnquiryLink } from "@/lib/gift/messages";
@@ -53,7 +56,7 @@ async function FabricId({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOption; priority: boolean }) {
+function GiftCard({ option, priority }: { option: GiftOption; priority: boolean }) {
   const photo = giftPhotoUrl(option.photo);
   return (
     <li className="flex flex-col">
@@ -78,7 +81,7 @@ function GiftCard({ tier, option, priority }: { tier: GiftTier; option: GiftOpti
       <h4 className="mt-3 text-lg sm:text-xl">{option.name}</h4>
       <FabricId id={option.fabricId} />
       <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
-      <WhileOpen><ChooseGiftButton tier={tier.id} name={option.name} /></WhileOpen>
+      <WhileOpen><ChooseGiftButton name={option.name} /></WhileOpen>
     </li>
   );
 }
@@ -97,28 +100,39 @@ function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrice
         <p className="text-sm text-muted">
           {naira(bulk)} per box for {prices.bulkMinBoxes} or more
         </p>
+        <Suspense fallback={null}><TierStock tier={tier.id} /></Suspense>
         <p className="mt-3">{tier.description}</p>
       </div>
-      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      {tier.id === "signature" ? (
+        <Suspense fallback={<SignatureCards signatures={signatureViews()} types={null} />}>
+          <LiveSignatureCards />
+        </Suspense>
+      ) : <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
         {tier.options.map((o, i) => (
-          <GiftCard key={o.slug} tier={tier} option={o} priority={first && i < 2} />
+          <GiftCard key={o.slug} option={o} priority={first && i < 2} />
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 }
 
-/** Per request: the boxes-left counter, the signed form-start stamp, today's date in Lagos, then the form. */
+/** Per request: the signed form-start stamp, today's date in Lagos and the live stock, then the form. */
 async function OrderArea({ prices }: { prices: GiftPrices }) {
   await connection();
-  const left = await getBoxesLeft();
-  const soldOut = left === 0;
-  return (
-    <>
-      <StockNote left={left ?? undefined} className="mt-2 block text-lg" />
-      <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} soldOut={soldOut} prices={prices} />
-    </>
-  );
+  const photos = Object.fromEntries(SIGNATURE_CHOICES.flatMap((c) => { const url = giftPhotoUrl(c.photo); return url ? [[c.id, url]] : []; }));
+  return <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} stock={await getStock()} prices={prices} photos={photos} />;
+}
+
+/** The Signature Gift's cards with live stock. */
+async function LiveSignatureCards() {
+  await connection();
+  return <SignatureCards signatures={signatureViews()} types={(await getStock())?.types ?? null} />;
+}
+
+/** "Only X left" of one tier, from the live stock. */
+async function TierStock({ tier }: { tier: GiftTier["id"] }) {
+  await connection();
+  return <StockNote left={(await getStock())?.tiers[tier]} className="mt-1 block" />;
 }
 
 function Ended() {
@@ -205,7 +219,7 @@ export default async function GiftPage() {
         </a>
       </section>
 
-      {/* 5. Boxes left and 6. The order form */}
+      {/* 5. The order form */}
       <section id="order" aria-labelledby="order-heading" className="wrap mt-16 max-w-2xl scroll-mt-28">
         <h2 id="order-heading" className="text-3xl sm:text-4xl">
           Order your gift

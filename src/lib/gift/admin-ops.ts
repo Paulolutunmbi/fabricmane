@@ -18,6 +18,8 @@ export interface AdminOrderRow {
   buyerName: string;
   buyerEmail: string;
   tier: string;
+  /** What is in the boxes, with the Signature number and exact names. */
+  gift: string;
   quantity: number;
   total: number | null;
   quoteNeeded: boolean;
@@ -38,7 +40,7 @@ const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : nul
 function toRow(d: IGiftOrder & { _id: unknown }): AdminOrderRow {
   return {
     id: String(d._id), ref: d.ref, isTest: !!d.isTest, buyerName: d.buyerName, buyerEmail: d.buyerEmail,
-    tier: (GIFT.tiers[d.giftTier] ?? GIFT.tiers["59k"]).name, quantity: d.quantity, total: d.total ?? null, quoteNeeded: d.quoteNeeded,
+    tier: (GIFT.tiers[d.giftTier] ?? GIFT.tiers["59k"]).name, gift: d.giftOption, quantity: d.quantity, total: d.total ?? null, quoteNeeded: d.quoteNeeded,
     paymentStatus: d.paymentStatus, createdAt: new Date(d.createdAt).toISOString(),
     receivedEmailSentAt: iso(d.receivedEmailSentAt), confirmationEmailSentAt: iso(d.confirmationEmailSentAt), reminderSentAt: iso(d.reminderSentAt),
     emailError: d.emailError ?? null, sheetSynced: !!d.sheetSyncedAt,

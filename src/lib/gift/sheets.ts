@@ -11,8 +11,7 @@
  */
 import { JWT } from "google-auth-library";
 import { connectDb } from "../db";
-import { lagosDateTime, parseLagosDateTime } from "./dates";
-import { boxesHeld } from "./lifecycle";
+import { lagosDateTime } from "./dates";
 import { deliveriesOf, GiftOrder, giftTestMode, type IGiftOrder } from "./GiftOrder";
 import { AREA_LABELS, GIFT, type DeliveryColumnKey, type SheetColumnKey } from "./settings";
 
@@ -243,7 +242,7 @@ export async function duplicateTab(id: string, from: string, to: string): Promis
 
 /**
  * Boxes paid so far: the sum of Quantity on rows whose Payment status is "Paid" (trimmed, any case). Reads row 1
- * to find the two columns, then both columns in ONE values:batchGet call. Not cached here (see boxes-left.ts).
+ * to find the two columns, then both columns in ONE values:batchGet call. Not cached here (live stock: see stock.ts).
  */
 export async function readPaidBoxes(target: SheetTarget): Promise<number> {
   const idx = columnIndexes(await readHeaders(target), target.tab);
@@ -401,20 +400,6 @@ export async function readOrderTable(target: SheetTarget): Promise<{ headers: st
     rows.push({ rowNumber: i + 2, cells: Object.fromEntries(headers.map((h, c) => [h, String(r[c] ?? "").trim()])) });
   });
   return { headers, rows };
-}
-
-/** Boxes that count against the limit according to the Sheet (Paid, or Awaiting payment and not expired). */
-export async function readHeldBoxes(target: SheetTarget, now: Date = new Date()): Promise<number> {
-  const { rows } = await readOrderTable(target);
-  const c = GIFT.sheetColumns;
-  return boxesHeld(
-    rows.map((r) => ({
-      quantity: Number(r.cells[c.quantity]),
-      paymentStatus: r.cells[c.paymentStatus] ?? "",
-      createdAt: parseLagosDateTime(r.cells[c.createdAt] ?? "") ?? new Date(0), // unreadable date: treated as old, so unpaid ones stop counting
-    })),
-    now,
-  );
 }
 
 /** Writes cells (header name -> value) on the row of one order. Returns false when the ref is not in the tab. */

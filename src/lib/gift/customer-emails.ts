@@ -29,6 +29,7 @@ export function emailsStartAt(): Date | null {
 export function beforeEmailsStart(createdAt: Date, start: Date | null = emailsStartAt()): boolean {
   return start !== null && new Date(createdAt).getTime() < start.getTime();
 }
+import { customerGiftText } from "./gift-text";
 import { naira } from "./pricing";
 import { GIFT } from "./settings";
 import { sheetTarget, updateOrderCells } from "./sheets";
@@ -60,7 +61,7 @@ const totalLine = (o: EmailOrder) => (o.total === null || o.quoteNeeded ? "Deliv
 function summaryLines(o: EmailOrder): [string, string][] {
   return [
     ["Order", o.ref],
-    ["Gift", `${tierName(o)}: ${o.giftOption}`],
+    ["Gift", `${tierName(o)}: ${customerGiftText(o.giftOption)}`],
     ["Boxes", String(o.quantity)],
     ["Total", totalLine(o)],
   ];

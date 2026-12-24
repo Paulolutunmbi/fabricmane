@@ -4,10 +4,12 @@
  */
 import { randomBytes } from "node:crypto";
 import { connectDb } from "../db";
-import { deliveriesOf, GiftOrder, giftTestMode, nextGiftRef, type IDelivery, type IGiftOrder } from "./GiftOrder";
+import { deliveriesOf, GiftOrder, giftTestMode, isTestBuyer, nextGiftRef, type IDelivery, type IGiftOrder } from "./GiftOrder";
 import { calculateOrder } from "./pricing";
 import { getGiftPrices } from "./prices";
+import { customerGiftText } from "./gift-text";
 import { GIFT, type GiftTierId } from "./settings";
+import { signatureChoice } from "./signature-options";
 import type { OrderData } from "./validation";
 
 export interface SavedOrder {
@@ -48,7 +50,7 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     recipientName: a.recipientName, recipientPhone: a.recipientPhone, deliveryAddress: a.deliveryAddress, deliveryArea: a.deliveryArea,
     state: a.state, preferredDeliveryDate: a.preferredDeliveryDate, deliveryFee: pricing.deliveryFees[i] ?? null, cardMessage: data.cardMessage,
   }));
-  const test = giftTestMode();
+  const test = giftTestMode() || isTestBuyer(data.buyerName);
   const ref = await nextGiftRef(test);
   const token = randomBytes(24).toString("base64url");
   const doc: Omit<IGiftOrder, "createdAt" | "updatedAt"> = {
@@ -61,6 +63,10 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     buyerEmail: data.buyerEmail,
     giftTier: data.giftTier,
     giftOption: data.giftOption,
+    gifts: data.gifts.map((id, i) => {
+      const c = signatureChoice(id)!; // orderSchema refuses unknown ids
+      return { box: i + 1, signature: c.signature, typeId: c.id, name: c.name };
+    }),
     quantity: data.quantity,
     unitPrice: pricing.unitPrice,
     boxSubtotal: pricing.boxSubtotal,
@@ -130,7 +136,7 @@ export async function getConfirmation(token: string): Promise<ConfirmationData |
   return {
     ref: d.ref,
     giftTier: d.giftTier ?? "59k",
-    giftOption: d.giftOption,
+    giftOption: customerGiftText(d.giftOption),
     quantity: d.quantity,
     unitPrice: d.unitPrice,
     boxSubtotal: d.boxSubtotal,

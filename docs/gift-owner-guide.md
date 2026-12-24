@@ -8,9 +8,13 @@
 ## What customers see
 - A red banner at the top of the home page, a menu item and a footer link, all reading **The ₦59K | ₦99K Gift**. On small phones the menu shows **₦59K | ₦99K Gift** so it fits on one line.
 - Two gifts on the gift page: **The ₦59K Gift** (₦59,000 a box) and **The Signature Gift** (₦99,000 a box). These two names never change: they are what appears in your Google Sheet, in orders and in emails.
-- Only 100 boxes in total. 10 boxes or more get 10% off, and we confirm the delivery cost on WhatsApp.
+- Each gift has its own stock. The ₦59K Gift: 100 boxes. The Signature Gift: 43 boxes, counted per colour or pattern (Signature 1: 5 of each colour; 2: 1 of each pattern; 3: 1; 4: 1 of each type; 5: 3). An order of one gift never uses the other's stock. 10 boxes or more get 10% off, and we confirm the delivery cost on WhatsApp.
 - Delivery: free in Lagos, ₦10,000 outside Lagos, abroad confirmed on WhatsApp. Deliveries run from 28 December 2026 to 31 January 2027.
 - The banner, menu item and footer link disappear by themselves when pre-orders close: 31 January 2027, 23:59 Lagos time. The gift page then says "Orders are now closed".
+
+- Signature customers tap a gift, see its pictures and video, choose their colour or pattern on a separate page and come back to the form. With several boxes, each box has its own choice.
+- The Sheet's **Gift option** column shows the Signature number and exact name, e.g. "Signature 1: Merino Premium Wool Ash Grey". Mixed orders list each one with its count, and which address it goes to when there are several. Keep that wording if you edit it: the stock count reads it.
+- An order holds its fabric for 48 hours (also while a delivery quote is pending), and for good once it is **Paid**. Setting it to Expired or Cancelled, or deleting the row, puts the fabric back on sale within a few minutes.
 
 ## When an order comes in
 1. It appears in the **Orders** tab of the Google Sheet, and on **https://admin.fabricmane.com/admin/gifts** (the "Orders" link in the admin).
@@ -26,5 +30,5 @@
 
 ## Good to know
 - Do not rename the two gifts or the Sheet columns: the site reads them.
-- Orders whose reference starts with **TEST-** are tests. They sit in the "Test orders" tab and never count towards the 100 boxes.
+- Orders whose reference starts with **TEST-** are tests. They sit in the "Test orders" tab and never count towards the stock. On the live site, an order with the buyer name **TEST - DO NOT PROCESS** is also treated as a test.
 - Questions or something looks wrong: message Paul.

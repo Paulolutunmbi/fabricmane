@@ -4,7 +4,9 @@
  */
 import { z } from "zod";
 import { isIsoDate, formatDay, lagosToday } from "./dates";
+import { giftOptionText } from "./gift-text";
 import { GIFT, GIFT_TIER_IDS, isGiftTierId, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea } from "./settings";
+import { signatureChoice } from "./signature-options";
 
 export const CARD_MESSAGE_MAX = 250;
 export const AMBASSADOR_MAX = 20;
@@ -104,8 +106,10 @@ const fields = z.object({
     .transform((v) => v.trim())
     .pipe(z.email("Enter a valid email address.").max(254, "Enter a valid email address.")),
   giftTier: z.enum(GIFT_TIER_IDS, { error: `Choose ${TIER_LIST.map((t) => t.name).join(" or ")}.` }),
-  /** Checked against the chosen tier's options in orderSchema (exact name). */
-  giftOption: z.string({ error: "Choose a gift." }).min(1, "Choose a gift."),
+  /** The ₦59K Gift: the option's exact name (checked in orderSchema). Ignored for The Signature Gift: see `gifts`. */
+  giftOption: z.string({ error: "Choose a gift." }).optional().default(""),
+  /** The Signature Gift: the type id of every box, in order (signature-options.ts). */
+  gifts: z.array(z.string().max(80)).max(GIFT.maxBoxes).optional().default([]),
   quantity: z.coerce
     .number({ error: "Enter the number of boxes." })
     .int("Enter a whole number of boxes.")
@@ -151,7 +155,15 @@ export function orderSchema(now: Date = new Date()) {
     // The fabric option must belong to the chosen tier (a Signature option with The ₦59K Gift, or the other way
     // round, is refused, so a buyer can never get a Signature fabric at the 59K price).
     const option = String(o.giftOption ?? "");
-    if (option) {
+    if (o.giftTier === "signature") {
+      const problem = giftsError(Number(o.quantity), o.gifts ?? []);
+      if (problem) {
+        ctx.addIssue({ code: "custom", path: ["gifts"], message: problem });
+        ctx.addIssue({ code: "custom", path: ["giftOption"], message: problem }); // where a page opened before the types existed shows it
+      }
+    } else if (!option) {
+      ctx.addIssue({ code: "custom", path: ["giftOption"], message: "Choose a gift." });
+    } else {
       if (isGiftTierId(o.giftTier)) {
         if (!tierHasOption(o.giftTier, option)) {
           const tier = GIFT.tiers[o.giftTier];
@@ -166,10 +178,19 @@ export function orderSchema(now: Date = new Date()) {
     checkAssignment(o, ctx);
   }, { when: () => true }).transform((o) => ({
     ...o,
+    ...(o.giftTier === "signature" ? { giftOption: giftOptionText(o.gifts, boxAddressOf(o)) } : { gifts: [] }),
     ...place(o),
     otherAddresses: o.otherAddresses.map((a) => ({ ...a, ...place(a) })),
     boxAddress: boxAddressOf(o),
   }));
+}
+
+/** Every box needs exactly one known type; the server never guesses one. */
+export function giftsError(quantity: number, gifts: string[]): string | null {
+  if (!Number.isInteger(quantity) || quantity < 1) return null; // the quantity has its own error
+  if (quantity === 1 && gifts.length === 0) return "Choose your type.";
+  for (let i = 0; i < quantity; i++) if (!gifts[i] || !signatureChoice(gifts[i])) return quantity === 1 ? "Choose your type." : `Choose a type for box ${i + 1}.`;
+  return gifts.length === quantity ? null : "Choose one type for each box.";
 }
 
 type AddressLike = { deliveryArea: DeliveryArea; state?: string; country?: string; preferredDeliveryDate?: string };

@@ -1,11 +1,13 @@
+import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { afterOrder } from "@/lib/gift/after-order";
-import { getBoxesLeftExact } from "@/lib/gift/boxes-left";
 import { findBySubmission, saveGiftOrder } from "@/lib/gift/orders";
 import { getGiftPrices } from "@/lib/gift/prices";
 import { GIFT, giftOpenAt } from "@/lib/gift/settings";
 import { checkFormStart, clientIp, decoyToken, hashIp, HONEYPOT_FIELD, LIMITS, rateLimited, recordOrderHit } from "@/lib/gift/spam";
+import { readSheetSnapshot, readStock, STOCK_TAG, withStockLock } from "@/lib/gift/stock";
+import { stockError } from "@/lib/gift/stock-rules";
 import { fieldErrors, orderSchema } from "@/lib/gift/validation";
 
 /**
@@ -79,14 +81,19 @@ export async function POST(request: Request) {
       );
     }
 
-    // Boxes left (Sheet, or the database if the Sheet is unreachable): an order that is too big is refused.
-    const left = await getBoxesLeftExact();
-    if (parsed.data.quantity > left) {
-      return fail(left === 0 ? { form: "Sold out: all the gift boxes have been taken." } : { quantity: `Only ${left} ${left === 1 ? "box is" : "boxes are"} left.` }, 409);
-    }
-
-    const saved = await saveGiftOrder(parsed.data, { submissionId, ipHash });
+    // What is left (Sheet, or the database if it is unreachable) is checked and the order saved under one lock, so the
+    // last piece cannot be sold twice. A retry that waited for its own first try gets that order back.
+    const sheet = await readSheetSnapshot();
+    const result = await withStockLock(async () => {
+      const first = await findBySubmission(submissionId);
+      if (first) return first;
+      const problem = stockError(parsed.data, await readStock(sheet));
+      return problem ?? saveGiftOrder(parsed.data, { submissionId, ipHash });
+    });
+    if ("message" in result) return fail({ [result.field]: result.message }, 409);
+    const saved = result;
     if (saved.created) {
+      revalidateTag(STOCK_TAG, { expire: 0 }); // the pages show the new stock on their next load
       await recordOrderHit(ipHash).catch(() => undefined); // the order is saved; a missed count is not an error
       after(() => afterOrder(saved));
     }

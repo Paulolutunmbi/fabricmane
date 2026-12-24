@@ -17,7 +17,7 @@
  *  Delivery dates a buyer can pick ..... `firstDeliveryDate` to `latestDeliveryDate` (YYYY-MM-DD, both included)
  *  Promo lines ......................... `promo` (they repeat the dates above in words: change both together)
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
- *                                        (The ₦59K Gift); The Signature Gift's options are in signature-options.ts
+ *                                        (The ₦59K Gift); The Signature Gift's fabrics and stock are in signature-options.ts
  *  A renamed Sheet header .............. `sheetColumns`
  * Every page, the form, the server check and the Sheet read these values: change a number here and nothing else.
  * ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ export const GIFT = {
   tiers: TIERS,
   bulkMinBoxes: 10,
   bulkDiscountPercent: 10,
-  /** Boxes in the whole campaign, shared by both tiers (owner to confirm whether each tier gets its own limit). */
+  /** The ₦59K Gift's own limit (also the most boxes one order can ask for). The Signature Gift has its own stock per type: signature-options.ts. */
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,

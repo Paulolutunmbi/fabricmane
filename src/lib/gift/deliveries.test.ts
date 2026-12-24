@@ -4,6 +4,7 @@ import { calculateOrder } from "./pricing";
 import { assignmentError, fieldErrors, orderSchema } from "./validation";
 import { deliveryRows, sheetValues } from "./sheets";
 import { GIFT, TIER_LIST } from "./settings";
+import { SIGNATURE_CHOICES } from "./signature-options";
 
 const NOW = new Date("2026-12-11T10:00:00Z");
 const addr = (area: "lagos" | "outside-lagos" | "abroad", extra = {}) => ({
@@ -13,6 +14,7 @@ const addr = (area: "lagos" | "outside-lagos" | "abroad", extra = {}) => ({
 const base = (tier: "59k" | "signature", quantity: number, a1: ReturnType<typeof addr>, others: ReturnType<typeof addr>[] = [], boxAddress?: number[]) => ({
   buyerName: "Test Buyer", buyerPhone: "08012345678", buyerEmail: "t@example.com", giftTier: tier,
   giftOption: TIER_LIST.find((t) => t.id === tier)!.options[0].name, quantity, ...a1, otherAddresses: others, boxAddress,
+  gifts: tier === "signature" ? Array.from({ length: quantity }, () => SIGNATURE_CHOICES[0].id) : undefined,
 });
 const parse = (v: object) => orderSchema(NOW).safeParse(v);
 const fee = (tier: "59k" | "signature", quantity: number, areas: ("lagos" | "outside-lagos" | "abroad")[]) =>
