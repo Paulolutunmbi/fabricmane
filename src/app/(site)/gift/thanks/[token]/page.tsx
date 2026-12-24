@@ -41,7 +41,8 @@ async function Confirmation({ params }: Props) {
     <>
       <p className="text-sm font-bold text-brand">{tier.name}</p>
       {/* WORDING: owner to confirm (heading and "Pay by bank transfer") */}
-      <h1 className="mt-1 text-3xl sm:text-4xl">Thank you. Your order is in.</h1>
+      <h1 className="mt-1 text-3xl sm:text-4xl">Thank you. Your pre-order is in.</h1>
+      <p className="mt-3 font-bold">{GIFT.promo.delivery}</p>
 
       <section aria-labelledby="ref-heading" className="mt-8">
         <h2 id="ref-heading" className="text-base font-bold text-muted">

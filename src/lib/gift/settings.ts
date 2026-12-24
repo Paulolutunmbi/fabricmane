@@ -4,7 +4,7 @@
  *
  * ── What the owner changes, and where ──────────────────────────────────────────────────────────────────────────
  *  Switch the campaign off now ......... `active: false`
- *  Orders close ........................ `endsAt`  (ISO date with +01:00, Lagos time). The countdown runs to it; after it
+ *  Pre-orders close .................... `endsAt`  (ISO date with +01:00, Lagos time). The countdown runs to it; after it
  *                                        the banner, menu item and order buttons go and the server refuses orders
  *  Box prices, one per tier ............ `boxPrice` in TIERS below (The ₦59K Gift 59,000; The Signature Gift 99,000)
  *  Tier names and descriptions ......... `name` and `description` in TIERS below
@@ -14,8 +14,8 @@
  *    both tiers: 10% off gives 53,100 (The ₦59K Gift) and 89,100 (The Signature Gift) per box for 10+ boxes.
  *  Delivery is the same for both tiers: free in Lagos, the flat fee per address outside Lagos, and a delivery
  *    quote on WhatsApp for 10+ boxes or delivery abroad.
- *  Promo lines ......................... `promo`
- *  Latest delivery date a buyer can pick `latestDeliveryDate`
+ *  Delivery dates a buyer can pick ..... `firstDeliveryDate` to `latestDeliveryDate` (YYYY-MM-DD, both included)
+ *  Promo lines ......................... `promo` (they repeat the dates above in words: change both together)
  *  Photos and fabric IDs ............... `photo` (Cloudinary public ID) and `fabricId` in OPTIONS below
  *                                        (The ₦59K Gift); The Signature Gift's fabrics and stock are in signature-options.ts
  *  A renamed Sheet header .............. `sheetColumns`
@@ -115,12 +115,13 @@ export const GIFT = {
   /** The campaign's name (banner, menu, page title). The tiers have their own names in `tiers`. */
   name: "The ₦59K Gift",
   active: true,
-  endsAt: "2026-12-28T23:59:59+01:00",
+  endsAt: "2027-01-31T23:59:59+01:00",
   promo: {
-    headline: "Order Now. Get It by December 30!",
-    subtext: "Your year-end gift is waiting. Once it's sold out, it's gone.",
-    button: "Order Mine Now",
-    closes: "Orders close 28 December",
+    headline: "Pre-Order Now. Don't Miss Out!",
+    subtext: "Limited pieces. Once your choice is sold out, it's gone.",
+    delivery: "Deliveries from 28 December to 31 January",
+    button: "Pre-Order Mine Now",
+    closes: "Pre-orders close 31 January 2027, 23:59 Lagos time",
     closed: "Orders are now closed",
   },
 
@@ -131,7 +132,8 @@ export const GIFT = {
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,
-  latestDeliveryDate: "2026-12-30",
+  firstDeliveryDate: "2026-12-28",
+  latestDeliveryDate: "2027-01-31",
 
   // ── Hold and release (change them here, nowhere else) ──────────────────────────────────────────────────────
   /** An unpaid order is held this long: the "pay by" deadline in the emails and on the confirmation page. */

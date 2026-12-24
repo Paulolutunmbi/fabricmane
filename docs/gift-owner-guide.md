@@ -9,8 +9,8 @@
 - A red banner at the top of the home page, a menu item and a footer link, all reading **The ₦59K | ₦99K Gift**. On small phones the menu shows **₦59K | ₦99K Gift** so it fits on one line.
 - Two gifts on the gift page: **The ₦59K Gift** (₦59,000 a box) and **The Signature Gift** (₦99,000 a box). These two names never change: they are what appears in your Google Sheet, in orders and in emails.
 - Only 100 boxes in total. 10 boxes or more get 10% off, and we confirm the delivery cost on WhatsApp.
-- Delivery: free in Lagos, ₦10,000 outside Lagos, abroad confirmed on WhatsApp. Christmas delivery: order by 20 December outside Lagos and by 23 December in Lagos.
-- The banner, menu item and footer link disappear by themselves after 24 December.
+- Delivery: free in Lagos, ₦10,000 outside Lagos, abroad confirmed on WhatsApp. Deliveries run from 28 December 2026 to 31 January 2027.
+- The banner, menu item and footer link disappear by themselves when pre-orders close: 31 January 2027, 23:59 Lagos time. The gift page then says "Orders are now closed".
 
 ## When an order comes in
 1. It appears in the **Orders** tab of the Google Sheet, and on **https://admin.fabricmane.com/admin/gifts** (the "Orders" link in the admin).

@@ -45,10 +45,7 @@ async function BannerAction() {
   return (
     <>
       {left !== 0 && <OrderLink />}
-      <span className="text-sm font-bold">
-        {GIFT.promo.closes}
-        {left !== undefined && <> · {left === 0 ? "Sold out" : `Only ${left} left`}</>}
-      </span>
+      {left !== undefined && <span className="text-sm font-bold">{left === 0 ? "Sold out" : `Only ${left} left`}</span>}
     </>
   );
 }
@@ -71,11 +68,12 @@ export async function GiftBanner() {
           <div>
             <p className="text-xl leading-tight font-extrabold tracking-tight">{GIFT.promo.headline}</p>
             <p className="mt-1 text-sm">{GIFT.promo.subtext}</p>
+            <p className="mt-1 text-sm font-bold">{GIFT.promo.delivery}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Countdown tone="onRed" />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Suspense fallback={<><OrderLink /><span className="text-sm font-bold">{GIFT.promo.closes}</span></>}>
+              <Suspense fallback={<OrderLink />}>
                 <BannerAction />
               </Suspense>
             </div>

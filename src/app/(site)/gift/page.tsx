@@ -13,7 +13,7 @@ import { StockNote } from "@/components/gift/StockNote";
 import { SIGNATURE_CHOICES } from "@/lib/gift/signature-options";
 import { signatureViews } from "@/lib/gift/signature-view";
 import { getStock } from "@/lib/gift/stock";
-import { formatDay, lagosToday } from "@/lib/gift/dates";
+import { lagosToday } from "@/lib/gift/dates";
 import { giftIsLive } from "@/lib/gift/live";
 import { corporateEnquiryLink } from "@/lib/gift/messages";
 import { giftPhotoUrl } from "@/lib/gift/photos";
@@ -27,7 +27,7 @@ import { GiftLabel } from "@/components/gift/GiftLabel";
 const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
 
 // WORDING: owner to confirm (page description and Open Graph text)
-const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box.`;
+const DESCRIPTION = `Premium fabric, gift-wrapped with a handwritten card and delivered to their door. ${TIER_LIST.map((t) => `${t.name} ${naira(t.boxPrice)}`).join(", ")} per box. ${GIFT.promo.delivery}.`;
 
 export const metadata: Metadata = {
   title: GIFT_LABEL_TEXT, // display label only; GIFT.name and the tier names are unchanged
@@ -172,7 +172,7 @@ export default async function GiftPage() {
             <a href="#order" className="inline-block rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
               {promo.button}
             </a>
-            <span className="font-bold">{promo.closes}</span>
+            <span className="font-bold">{promo.delivery}</span>
           </div>
         </WhileOpen>
       </section>
@@ -200,7 +200,7 @@ export default async function GiftPage() {
               Free delivery within Lagos. Outside Lagos: {nairaShort(prices.outsideLagosFee)} flat fee, anywhere in Nigeria.
             </li>
             <li>
-              {promo.closes}, 23:59 Lagos time. Latest delivery: {formatDay(GIFT.latestDeliveryDate)}.
+              {promo.delivery}. {promo.closes}.
             </li>
             {/* WORDING: owner to confirm */}
             <li>Delivering outside Nigeria? The delivery cost is confirmed per destination on WhatsApp.</li>

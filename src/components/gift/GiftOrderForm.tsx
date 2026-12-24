@@ -132,6 +132,9 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
   };
   const tier = values.giftTier ? GIFT.tiers[values.giftTier] : null;
 
+  // Deliveries start on firstDeliveryDate; after that, from today.
+  const firstDay = today > GIFT.firstDeliveryDate ? today : GIFT.firstDeliveryDate;
+
   const qty = Number(values.quantity);
   const qtyValid = Number.isInteger(qty) && qty >= 1 && qty <= GIFT.maxBoxes;
   const canSplit = qtyValid && qty >= 2 && qty < prices.bulkMinBoxes;
@@ -446,12 +449,13 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
             <input
               {...field("preferredDeliveryDate")}
               type="date"
-              min={today}
+              min={firstDay}
               max={GIFT.latestDeliveryDate}
               className={INPUT}
               value={values.preferredDeliveryDate}
               onChange={(e) => set("preferredDeliveryDate", e.target.value)}
             />
+            <p className="mt-1 text-sm text-muted">{GIFT.promo.delivery}</p>
             {err("preferredDeliveryDate")}
           </div>
 
@@ -548,7 +552,7 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
                     )}
                     <div>
                       <label htmlFor={`${uid}-${k("preferredDeliveryDate")}`} className={LABEL}>Preferred delivery date</label>
-                      <input {...fld("preferredDeliveryDate")} type="date" min={today} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
+                      <input {...fld("preferredDeliveryDate")} type="date" min={firstDay} max={GIFT.latestDeliveryDate} className={INPUT} value={o.preferredDeliveryDate} onChange={(ev) => setOther(i, { preferredDeliveryDate: ev.target.value })} />
                       <ErrLine name="preferredDeliveryDate" />
                     </div>
                     {o.deliveryArea === "abroad" && <p role="status" className="rounded-xl bg-tile px-4 py-3 text-ink">{ABROAD_DELIVERY_NOTE}</p>}
@@ -647,7 +651,7 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
             className="mt-5 w-full rounded-full bg-brand px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {/* WORDING: owner to confirm (button label) */}
-            {soldOut ? "Sold out" : sending ? "Sending your order…" : "Place my order"}
+            {soldOut ? "Sold out" : sending ? "Sending your order…" : "Place my pre-order"}
           </button>
           <p className="mt-3 text-center text-sm font-bold">{GIFT.promo.closes}</p>
           <p className="mt-1 text-center text-sm text-muted">We use these details only to process your order.</p>

@@ -111,12 +111,13 @@ ${p.button ? `<p style="margin:24px 0 0"><a href="${esc(wa)}" style="display:inl
 export function buildCustomerEmail(kind: EmailKind, o: EmailOrder): { subject: string; text: string; html: string } {
   if (kind === "received") {
     return render(o, {
-      subject: `We have your order ${o.ref}`,
+      subject: `We have your pre-order ${o.ref}`,
       intro: o.quoteNeeded
-        ? "Thank you for your order. We will message you on WhatsApp with the delivery cost, then you can pay by bank transfer."
-        : `Thank you for your order. Your boxes are held until ${deadline(o)}. Please pay by bank transfer before then.`,
+        ? "Thank you for your pre-order. We will message you on WhatsApp with the delivery cost, then you can pay by bank transfer."
+        : `Thank you for your pre-order. Your boxes are held until ${deadline(o)}. Please pay by bank transfer before then.`,
       rows: [...summaryLines(o), ...(o.quoteNeeded ? [] : [["Pay by", deadline(o)] as [string, string]])],
       bank: !o.quoteNeeded,
+      extra: [`${GIFT.promo.delivery}.`],
       button: true,
     });
   }
@@ -131,8 +132,8 @@ export function buildCustomerEmail(kind: EmailKind, o: EmailOrder): { subject: s
     });
   }
   return render(o, {
-    subject: `Reminder: your order ${o.ref} is not paid yet`,
-    intro: `Your order is still waiting for payment. Please pay by ${deadline(o)}.`,
+    subject: `Reminder: your pre-order ${o.ref} is not paid yet`,
+    intro: `Your pre-order is still waiting for payment. Please pay by ${deadline(o)}.`,
     rows: summaryLines(o),
     bank: true,
     extra: [`Unpaid orders are released after the deadline, so the boxes can go to someone else. Already paid? Send your receipt on WhatsApp and ignore this reminder.`],

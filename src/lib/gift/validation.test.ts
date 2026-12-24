@@ -20,7 +20,7 @@ function valid(over: Partial<OrderFormInput> = {}): OrderFormInput {
     recipientPhone: "+234 802 345 6789",
     deliveryAddress: "12 Allen Avenue, Ikeja, Lagos",
     deliveryArea: "lagos",
-    preferredDeliveryDate: "2026-12-20",
+    preferredDeliveryDate: "2026-12-30",
     cardMessage: "Merry Christmas, Mum!",
     ambassadorCode: "tolu59",
     ...over,
@@ -94,10 +94,11 @@ describe("orderSchema", () => {
     assert.equal(r.country, "United Kingdom");
   });
 
-  it("date: not in the past (Lagos time), not after 30 Dec 2026, must be a real date", () => {
-    assert.ok(errors(valid({ preferredDeliveryDate: "2026-12-09" })).preferredDeliveryDate);
-    assert.equal(errors(valid({ preferredDeliveryDate: "2026-12-10" })).preferredDeliveryDate, undefined);
-    assert.ok(errors(valid({ preferredDeliveryDate: "2026-12-31" })).preferredDeliveryDate);
+  it("date: 28 Dec 2026 to 31 Jan 2027, not in the past (Lagos time), must be a real date", () => {
+    for (const d of ["2026-12-09", "2026-12-27", "2027-02-01"]) assert.ok(errors(valid({ preferredDeliveryDate: d })).preferredDeliveryDate, d);
+    for (const d of ["2026-12-28", "2027-01-31"]) assert.equal(errors(valid({ preferredDeliveryDate: d })).preferredDeliveryDate, undefined, d);
+    const late = orderSchema(new Date("2027-01-10T10:00:00+01:00")).safeParse(valid({ preferredDeliveryDate: "2027-01-09" }));
+    assert.ok(!late.success && fieldErrors(late.error).preferredDeliveryDate, "yesterday is refused once deliveries have started");
     assert.ok(errors(valid({ preferredDeliveryDate: "2026-02-30" })).preferredDeliveryDate);
     assert.ok(errors(valid({ preferredDeliveryDate: "" })).preferredDeliveryDate);
   });

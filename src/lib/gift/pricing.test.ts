@@ -137,9 +137,9 @@ describe("settings and dates", () => {
     assert.equal(OUTSIDE_LAGOS_STATES.length, 36);
     assert.ok(!OUTSIDE_LAGOS_STATES.includes("Lagos"));
   });
-  it("campaign open until 24 Dec 23:59:59 Lagos time", () => {
-    assert.equal(giftOpenAt(Date.parse("2026-12-28T23:59:59+01:00")), true);
-    assert.equal(giftOpenAt(Date.parse("2026-12-29T00:00:00+01:00")), false);
+  it("campaign open until 31 Jan 2027 23:59:59 Lagos time", () => {
+    assert.equal(giftOpenAt(Date.parse("2027-01-31T23:59:59+01:00")), true);
+    assert.equal(giftOpenAt(Date.parse("2027-02-01T00:00:00+01:00")), false);
   });
   it("Sheet date and time in Lagos time", () => {
     assert.equal(lagosDateTime(new Date("2026-12-10T13:32:00Z")), "2026-12-10 14:32");

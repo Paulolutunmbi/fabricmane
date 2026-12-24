@@ -11,7 +11,7 @@ const order: EmailOrder = {
 describe("customer emails", () => {
   it("received: summary, bank details, Lagos deadline, WhatsApp button", () => {
     const m = buildCustomerEmail("received", order);
-    for (const part of ["GIFT-0007", "The Signature Gift: Merino Premium Wool Ash Grey", "208,000", GIFT.bank.accountNumber, GIFT.bank.bankName, "2026-12-11 14:32 (Lagos time)"]) assert.ok(m.text.includes(part), part);
+    for (const part of ["GIFT-0007", "The Signature Gift: Merino Premium Wool Ash Grey", "208,000", "pre-order", GIFT.promo.delivery, GIFT.bank.accountNumber, GIFT.bank.bankName, "2026-12-11 14:32 (Lagos time)"]) assert.ok(m.text.includes(part), part);
     assert.ok(m.html.includes(whatsappLink("GIFT-0007")) && m.html.includes("Payment%20receipt%20for%20GIFT-0007"));
   });
   it("a quote order says the delivery fee is to be confirmed and shows no bank details", () => {
