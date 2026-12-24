@@ -93,7 +93,7 @@ export const SIGNATURES: Signature[] = [
       type("premium-wax-gold-glazed-on-orange", "Premium Wax Gold Glazed on Orange", 1),
       type("premium-wax-gold-glazed-on-red", "Premium Wax Gold Glazed on Red", 1),
       type("premium-wax-gold-glazed-on-yellow", "Premium Wax Gold Glazed on Yellow", 1),
-      type("premium-wax-gold-glazed-poker-on-white", "Premium Wax Gold Glazed Poker on White", 1),
+      type("premium-wax-gold-glazed-poker-on-white", "Premium Wax Gold Glazed Polka on White", 1),
       type("premium-wax-gold-glazed-red", "Premium Wax Gold Glazed Red", 1),
     ],
   },
