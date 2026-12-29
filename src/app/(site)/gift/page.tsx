@@ -10,9 +10,10 @@ import { getFabric } from "@/lib/fabrics";
 import { Countdown, OrdersClosed, WhileOpen } from "@/components/gift/Deadline";
 import { SignatureCards } from "@/components/gift/SignatureCards";
 import { StockNote } from "@/components/gift/StockNote";
-import { SIGNATURE_CHOICES } from "@/lib/gift/signature-options";
-import { signatureViews } from "@/lib/gift/signature-view";
+import { GIFT_CHOICES, NO_COLOUR_GIFTS } from "@/lib/gift/signature-options";
+import { giftViews } from "@/lib/gift/signature-view";
 import { getStock } from "@/lib/gift/stock";
+import { emptyTierText } from "@/lib/gift/stock-rules";
 import { lagosToday } from "@/lib/gift/dates";
 import { giftIsLive } from "@/lib/gift/live";
 import { corporateEnquiryLink } from "@/lib/gift/messages";
@@ -56,10 +57,11 @@ async function FabricId({ id }: { id: string }) {
   );
 }
 
-function GiftCard({ option, priority }: { option: GiftOption; priority: boolean }) {
+/** The card of a gift without colours (The Celebrant): chosen directly, no pop-up. */
+function GiftCard({ option, tier }: { option: GiftOption; tier: GiftTier["id"] }) {
   const photo = giftPhotoUrl(option.photo);
   return (
-    <li className="flex flex-col">
+    <>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
         {photo ? (
           <Image
@@ -67,7 +69,6 @@ function GiftCard({ option, priority }: { option: GiftOption; priority: boolean 
             alt={`${option.name}: gift fabric`}
             fill
             sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 50vw"
-            loading={priority ? "eager" : "lazy"}
             className="object-cover"
           />
         ) : (
@@ -81,13 +82,13 @@ function GiftCard({ option, priority }: { option: GiftOption; priority: boolean 
       <h4 className="mt-3 text-lg sm:text-xl">{option.name}</h4>
       <FabricId id={option.fabricId} />
       <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
-      <WhileOpen><ChooseGiftButton name={option.name} /></WhileOpen>
-    </li>
+      <WhileOpen><ChooseGiftButton id={option.slug} tier={tier} name={option.name} /></WhileOpen>
+    </>
   );
 }
 
 /** One tier: its name, price, bulk price and description, then its own fabric options (2 per row on phones, 4 on desktop). */
-function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrices; first: boolean }) {
+function TierColumn({ tier, prices }: { tier: GiftTier; prices: GiftPrices }) {
   const bulk = bulkUnitPrice({ boxPrice: tier.boxPrice, bulkDiscountPercent: prices.bulkDiscountPercent });
   const headingId = `tier-${tier.id}`;
   return (
@@ -103,15 +104,9 @@ function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrice
         <Suspense fallback={null}><TierStock tier={tier.id} /></Suspense>
         <p className="mt-3">{tier.description}</p>
       </div>
-      {tier.id === "signature" ? (
-        <Suspense fallback={<SignatureCards signatures={signatureViews()} types={null} />}>
-          <LiveSignatureCards />
-        </Suspense>
-      ) : <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
-        {tier.options.map((o, i) => (
-          <GiftCard key={o.slug} option={o} priority={first && i < 2} />
-        ))}
-      </ul>}
+      <Suspense fallback={<SignatureCards {...cardsOf(tier)} types={null} />}>
+        <LiveCards tier={tier} />
+      </Suspense>
     </section>
   );
 }
@@ -119,20 +114,41 @@ function TierColumn({ tier, prices, first }: { tier: GiftTier; prices: GiftPrice
 /** Per request: the signed form-start stamp, today's date in Lagos and the live stock, then the form. */
 async function OrderArea({ prices }: { prices: GiftPrices }) {
   await connection();
-  const photos = Object.fromEntries(SIGNATURE_CHOICES.flatMap((c) => { const url = giftPhotoUrl(c.photo); return url ? [[c.id, url]] : []; }));
+  const photos = Object.fromEntries(GIFT_CHOICES.flatMap((c) => { const url = giftPhotoUrl(c.photo); return url ? [[c.id, url]] : []; }));
   return <GiftOrderForm formStartedAt={signFormStart()} today={lagosToday()} stock={await getStock()} prices={prices} photos={photos} />;
 }
 
-/** The Signature Gift's cards with live stock. */
-async function LiveSignatureCards() {
+/** What the cards of a tier show. The ₦59K Gift also has each gift's ID and description, and The Celebrant's own card. */
+function cardsOf(tier: GiftTier) {
+  const signatures = giftViews(tier.id);
+  if (tier.id === "signature") return { signatures };
+  const direct = new Set(NO_COLOUR_GIFTS.map((g) => g.id));
+  return {
+    signatures,
+    order: tier.options.map((o) => o.slug),
+    others: Object.fromEntries(tier.options.filter((o) => direct.has(o.slug)).map((o) => [o.slug, <GiftCard key={o.slug} option={o} tier={tier.id} />])),
+    details: Object.fromEntries(
+      tier.options.filter((o) => !direct.has(o.slug)).map((o) => [
+        o.slug,
+        <div key={o.slug}>
+          <div className="relative z-10 w-fit"><FabricId id={o.fabricId} /></div>
+          <p className="mt-1 text-sm text-muted">{o.description}</p>
+        </div>,
+      ]),
+    ),
+  };
+}
+
+/** The cards of one tier with live stock. */
+async function LiveCards({ tier }: { tier: GiftTier }) {
   await connection();
-  return <SignatureCards signatures={signatureViews()} types={(await getStock())?.types ?? null} />;
+  return <SignatureCards {...cardsOf(tier)} types={(await getStock())?.types ?? null} />;
 }
 
 /** "Only X left" of one tier, from the live stock. */
 async function TierStock({ tier }: { tier: GiftTier["id"] }) {
   await connection();
-  return <StockNote left={(await getStock())?.tiers[tier]} className="mt-1 block" />;
+  return <StockNote left={(await getStock())?.tiers[tier]} empty={emptyTierText(tier)} className="mt-1 block" />;
 }
 
 function Ended() {
@@ -183,8 +199,8 @@ export default async function GiftPage() {
           Choose your gift
         </h2>
         <div className="grid gap-14 lg:gap-16">
-          {TIER_LIST.map((tier, i) => (
-            <TierColumn key={tier.id} tier={tier} prices={prices} first={i === 0} />
+          {TIER_LIST.map((tier) => (
+            <TierColumn key={tier.id} tier={tier} prices={prices} />
           ))}
         </div>
       </section>

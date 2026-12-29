@@ -22,7 +22,7 @@ describe("notification email", () => {
   it("lists the order essentials", () => {
     const { subject, text } = buildNotifyEmail(base, null);
     assert.match(subject, /GIFT-0001/);
-    for (const part of ["Order ref: GIFT-0001", "Gift tier: The ₦59K Gift", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Deliveries from 28 December to 31 January", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
+    for (const part of ["Order ref: GIFT-0001", "Gift tier: The ₦59K Gift", "2026-12-10 14:32", "Ada Obi, +2348012345678", "The Grace × 2", "Outside Lagos (Oyo)", "Deliveries from 28th December to 31st January", "Total: ₦128,000", "Corporate order: No", "Details are in the Google Sheet."]) {
       assert.ok(text.includes(part), part);
     }
   });

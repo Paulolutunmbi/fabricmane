@@ -9,7 +9,7 @@ import { calculateOrder } from "./pricing";
 import { getGiftPrices } from "./prices";
 import { customerGiftText } from "./gift-text";
 import { GIFT, type GiftTierId } from "./settings";
-import { signatureChoice } from "./signature-options";
+import { giftChoice } from "./signature-options";
 import type { OrderData } from "./validation";
 
 export interface SavedOrder {
@@ -64,8 +64,8 @@ export async function saveGiftOrder(data: OrderData, meta: { submissionId: strin
     giftTier: data.giftTier,
     giftOption: data.giftOption,
     gifts: data.gifts.map((id, i) => {
-      const c = signatureChoice(id)!; // orderSchema refuses unknown ids
-      return { box: i + 1, signature: c.signature, typeId: c.id, name: c.name };
+      const c = giftChoice(id)!; // orderSchema refuses unknown ids
+      return { box: i + 1, ...(c.signature ? { signature: c.signature } : {}), typeId: c.id, name: c.name };
     }),
     quantity: data.quantity,
     unitPrice: pricing.unitPrice,

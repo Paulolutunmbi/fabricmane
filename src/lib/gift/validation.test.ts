@@ -1,8 +1,7 @@
 /** Run: npm run test:gift */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { TIER_LIST } from "./settings";
-import { SIGNATURE_CHOICES } from "./signature-options";
+import { GIFT_CHOICES } from "./signature-options";
 import { fieldErrors, normalisePhone, orderSchema, type OrderFormInput } from "./validation";
 
 const ASH = "merino-premium-wool-ash-grey";
@@ -14,7 +13,7 @@ function valid(over: Partial<OrderFormInput> = {}): OrderFormInput {
     buyerPhone: "0801 234 5678",
     buyerEmail: "ada@example.com",
     giftTier: "59k",
-    giftOption: "The Grace",
+    gifts: Array.from({ length: Number(over.quantity ?? 1) || 0 }, () => "grace-white"),
     quantity: 1,
     recipientName: "Ngozi Obi",
     recipientPhone: "+234 802 345 6789",
@@ -103,10 +102,13 @@ describe("orderSchema", () => {
     assert.ok(errors(valid({ preferredDeliveryDate: "" })).preferredDeliveryDate);
   });
 
-  it("gift option must be one of the tier's names exactly", () => {
-    assert.ok(errors(valid({ giftOption: "The grace" })).giftOption);
-    assert.ok(errors(valid({ giftOption: "The Queen" })).giftOption);
-    assert.ok(errors(valid({ giftOption: "" })).giftOption);
+  it("The ₦59K Gift: every box needs a colour (or The Celebrant); a page from before the colours is refused", () => {
+    const old = errors(valid({ giftOption: "The Grace", gifts: undefined }));
+    assert.deepEqual([old.gifts, old.giftOption], ["Choose your gift.", "Choose your gift."]);
+    assert.ok(errors(valid({ gifts: ["grace"] })).gifts);
+    assert.equal(errors(valid({ quantity: 2, gifts: ["celebrant", ""] })).gifts, "Choose a gift for box 2.");
+    const r = orderSchema(NOW).parse(valid({ quantity: 3, gifts: ["celebrant", "matriarch-blush-pink", "matriarch-blush-pink"] }));
+    assert.equal(r.giftOption, "The Celebrant × 1; The Matriarch: Blush Pink × 2");
   });
 
   it("gift tier is required and must be 59k or signature", () => {
@@ -116,14 +118,13 @@ describe("orderSchema", () => {
   });
 
   it("refuses a fabric option that belongs to the other tier", () => {
-    const sigWith59k = errors(valid({ giftTier: "59k", giftOption: "Signature 1" }));
-    assert.equal(sigWith59k.giftOption, "Choose one of the 4 gifts of The ₦59K Gift.");
-    assert.equal(errors(valid({ giftTier: "signature", giftOption: "The Grace" })).gifts, "Choose your type.");
+    assert.equal(errors(valid({ gifts: [ASH] })).gifts, "Choose your gift.");
+    assert.equal(errors(valid({ quantity: 2, gifts: ["grace-white", ASH] })).gifts, "Choose a gift for box 2.");
+    assert.equal(errors(valid({ giftTier: "signature", gifts: ["grace-white"] })).gifts, "Choose your type.");
   });
 
   it("every option of every tier is accepted with its own tier", () => {
-    for (const o of TIER_LIST[0].options) assert.deepEqual(errors(valid({ giftOption: o.name })), {}, o.name);
-    for (const c of SIGNATURE_CHOICES) assert.equal(orderSchema(NOW).parse(valid({ giftTier: "signature", gifts: [c.id] })).giftOption, c.label);
+    for (const c of GIFT_CHOICES) assert.equal(orderSchema(NOW).parse(valid({ giftTier: c.tier, gifts: [c.id] })).giftOption, c.label);
   });
 
   it("The Signature Gift: missing and unknown types are refused, for every box", () => {
@@ -140,7 +141,6 @@ describe("orderSchema", () => {
   it("the saved text comes from the types, never from the browser's text", () => {
     const r = orderSchema(NOW).parse(valid({ giftTier: "signature", giftOption: "Merino", gifts: [ASH] }));
     assert.equal(r.giftOption, "Signature 1: Merino Premium Wool Ash Grey");
-    assert.deepEqual(orderSchema(NOW).parse(valid({ gifts: [ASH] })).gifts, [], "a ₦59K order carries no Signature types");
   });
 
   it("prices sent by the browser are dropped: only the tier id reaches the server", () => {

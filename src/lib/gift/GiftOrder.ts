@@ -20,13 +20,13 @@ export interface IDelivery {
   cardMessage: string;
 }
 
-/** One box of a Signature order: exactly which fabric goes in it. */
+/** One box of an order: exactly which fabric goes in it. */
 export interface IGiftBox {
   /** 1-based box number. */
   box: number;
-  /** The Signature number, 1 to 5. */
-  signature: number;
-  /** Type id in signature-options.ts. */
+  /** The Signature number, 1 to 5. None for The ₦59K Gift. */
+  signature?: number;
+  /** Choice id in signature-options.ts. */
   typeId: string;
   /** The exact name, e.g. "Merino Premium Wool Ash Grey". */
   name: string;
@@ -47,9 +47,9 @@ export interface IGiftOrder {
   buyerEmail: string;
   /** "59k" or "signature". Orders saved before the Signature tier existed have none and are "59k" (schema default). */
   giftTier: GiftTierId;
-  /** The ₦59K Gift: the option's name. The Signature Gift: Signature number and exact name(s), see gift-text.ts. */
+  /** The exact choice(s): "The Matriarch: Black", "Signature 1: Merino Premium Wool Ash Grey"; see gift-text.ts. */
   giftOption: GiftOptionName;
-  /** The Signature Gift only: the fabric of every box. */
+  /** The fabric of every box (₦59K orders from before the colours have none). */
   gifts?: IGiftBox[];
   quantity: number;
   unitPrice: number;

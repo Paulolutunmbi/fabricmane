@@ -1,27 +1,37 @@
-/** The Signatures with ready-made media URLs, for the browser. Server-side only (the cloud name comes from the env). */
+/** The gifts of one tier (those with colours or patterns) with ready-made media URLs, for the browser. Server-side only (the cloud name comes from the env). */
 import { giftPhotoUrl, giftVideoUrls } from "./photos";
-import { SIGNATURES, type SignatureVideo } from "./signature-options";
+import type { GiftTierId } from "./settings";
+import { familiesOf, familyPath, type SignatureVideo } from "./signature-options";
 
 export interface SignatureView {
+  tier: GiftTierId;
   slug: string;
+  /** Its selection page. */
+  path: string;
   name: string;
-  types: { id: string; name: string; photo: string | null }[];
+  fabric: string | null;
+  types: { id: string; name: string; photo: string | null; wide: boolean }[];
   images: { url: string; alt: string }[];
-  video: { src: string; poster: string; shape: SignatureVideo["shape"] } | null;
+  videos: { src: string; poster: string; shape: SignatureVideo["shape"] }[];
 }
 
-export function signatureViews(): SignatureView[] {
-  return SIGNATURES.map((s) => {
-    const video = giftVideoUrls(s.video);
+export function giftViews(tier: GiftTierId): SignatureView[] {
+  return familiesOf(tier).map((s) => {
     return {
+      tier: s.tier,
       slug: s.slug,
+      path: familyPath(s),
       name: s.name,
-      types: s.types.map((t) => ({ id: t.id, name: t.name, photo: giftPhotoUrl(t.photo) })),
+      fabric: s.fabric ?? null,
+      types: s.types.map((t) => ({ id: t.id, name: t.short ?? t.name, photo: giftPhotoUrl(t.photo), wide: t.wide ?? false })),
       images: s.images.flatMap((i) => {
         const url = giftPhotoUrl(i.publicId);
         return url ? [{ url, alt: i.alt }] : [];
       }),
-      video: video && { ...video, shape: s.video.shape },
+      videos: s.videos.flatMap((v) => {
+        const urls = giftVideoUrls(v);
+        return urls ? [{ ...urls, shape: v.shape }] : [];
+      }),
     };
   });
 }

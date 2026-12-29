@@ -1,17 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { customerGiftText, giftOptionText } from "@/lib/gift/gift-text";
 import { ABROAD_DELIVERY_NOTE, calculateOrder, naira } from "@/lib/gift/pricing";
-import { GIFT, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
-import { signatureChoice, SIGNATURES } from "@/lib/gift/signature-options";
-import type { Stock } from "@/lib/gift/stock-rules";
+import { GIFT, OUTSIDE_LAGOS_STATES, TIER_LIST, type DeliveryArea, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
+import { familiesOf, familyPath, giftChoice } from "@/lib/gift/signature-options";
+import { allSoldOut, emptyTierText, type Stock } from "@/lib/gift/stock-rules";
 import { CARD_MESSAGE_MAX, charCount, cleanCardMessage, fieldErrors, orderSchema, type OrderField } from "@/lib/gift/validation";
 import { CHOOSE_GIFT_EVENT } from "./ChooseGiftButton";
-import { clearDraft, updateDraft, useDraft, type Other, type Values } from "./draft";
+import { clearDraft, draftBoxes, updateDraft, useDraft, type Other, type Values } from "./draft";
+import { GiftFrame } from "./GiftFrame";
 import { OrderSummary } from "./OrderSummary";
 import { StockNote } from "./StockNote";
 
@@ -31,7 +31,7 @@ function renumber(boxes: number[]): number[] {
 
 /** DOM order of the fields: the first one with an error gets the focus. */
 const FIELD_ORDER: OrderField[] = [
-  "buyerName", "buyerPhone", "buyerEmail", "giftTier", "giftOption", "gifts", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
+  "buyerName", "buyerPhone", "buyerEmail", "giftTier", "gifts", "quantity", "recipientName", "recipientPhone", "deliveryAddress",
   "deliveryArea", "state", "country", "preferredDeliveryDate", "cardMessage", "ambassadorCode",
 ];
 
@@ -68,7 +68,8 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
   const router = useRouter();
   const uid = useId();
   // Everything typed lives in the draft, so the selection pages (and a reload) never lose it.
-  const { values, gifts, sameAddress, boxAddr, others } = useDraft();
+  const draft = useDraft();
+  const { values, sameAddress, boxAddr, others } = draft;
   const setValues = (change: (v: Values) => Values) => updateDraft((d) => ({ ...d, values: change(d.values) }));
   const setSameAddress = (yes: boolean) => updateDraft((d) => ({ ...d, sameAddress: yes }));
   const setBoxAddr = (list: number[]) => updateDraft((d) => ({ ...d, boxAddr: list }));
@@ -80,7 +81,7 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
   const focusFirstError = useRef(false);
 
   const placed = useRef(false);
-  const soldOut = stock !== null && Object.values(stock.tiers).every((n) => n === 0);
+  const soldOut = stock !== null && allSoldOut(stock);
 
   // Next.js keeps this form alive behind the confirmation page: once an order is placed, the next one starts empty.
   useEffect(() => {
@@ -94,18 +95,17 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
     };
   }, []);
 
-  // "Choose this gift" on a card has put its tier and option in the draft: bring the form into view.
+  // "Choose this gift" on a card has put it in the draft: bring the form into view.
   useEffect(() => {
     function onChoose() {
-      setErrors((er) => ({ ...er, giftTier: undefined, giftOption: undefined }));
-      const select = document.getElementById(`${uid}-giftOption`);
+      setErrors((er) => ({ ...er, giftTier: undefined, gifts: undefined }));
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("order")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      select?.focus({ preventScroll: true });
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[data-field="gifts"]')?.focus({ preventScroll: true }));
     }
     window.addEventListener(CHOOSE_GIFT_EVENT, onChoose);
     return () => window.removeEventListener(CHOOSE_GIFT_EVENT, onChoose);
-  }, [uid]);
+  }, []);
 
   // After a failed submit, move the focus to the first field with an error.
   useEffect(() => {
@@ -125,10 +125,9 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
     if (errors[key as OrderField]) setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
-  /** A new tier keeps the chosen option only if that tier has it (it never does: the names differ). */
   const chooseTier = (tier: GiftTierId) => {
-    setValues((v) => ({ ...v, giftTier: tier, giftOption: v.giftOption && tierHasOption(tier, v.giftOption) ? v.giftOption : "" }));
-    if (errors.giftTier) setErrors((er) => ({ ...er, giftTier: undefined }));
+    setValues((v) => ({ ...v, giftTier: tier }));
+    if (errors.giftTier || errors.gifts) setErrors((er) => ({ ...er, giftTier: undefined, gifts: undefined }));
   };
   const tier = values.giftTier ? GIFT.tiers[values.giftTier] : null;
 
@@ -152,10 +151,11 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
       return next;
     });
   };
-  // The Signature Gift: the chosen type of each box ("" while not chosen).
-  const isSignature = values.giftTier === "signature";
-  const chosen = isSignature && qtyValid ? Array.from({ length: qty }, (_, i) => gifts[i] ?? "") : [];
-  const giftText = isSignature ? customerGiftText(giftOptionText(chosen.filter(Boolean))) : values.giftOption;
+  // The chosen fabric of each box ("" while not chosen), and the page where a box without one starts choosing.
+  const chosen = tier && qtyValid ? draftBoxes(draft, tier.id, qty) : [];
+  const giftText = customerGiftText(giftOptionText(chosen.filter(Boolean)));
+  const families = tier ? familiesOf(tier.id) : [];
+  const firstPage = families.find((f) => !stock || f.types.some((t) => stock.types[t.id])) ?? families[0];
   const boxesAt = (n: number) => boxes.filter((b) => b === n).length;
   // Shown only: the server prices the order again from the tier.
   const pricing = qtyValid && tier ? calculateOrder({ quantity: qty, deliveryArea: values.deliveryArea || "lagos", tier: tier.id, deliveries: [{ area: values.deliveryArea || "lagos" }, ...otherList.map((o) => ({ area: (o.deliveryArea || "lagos") as DeliveryArea }))] }, prices) : null;
@@ -271,22 +271,12 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
                   />
                   {t.name}
                   <span className="font-medium">{naira(t.boxPrice)}</span>
-                  {stock && <StockNote left={stock.tiers[t.id]} className="text-xs text-inherit!" />}
+                  {stock && <StockNote left={stock.tiers[t.id]} empty={emptyTierText(t.id)} className="text-xs text-inherit!" />}
                 </label>
               ))}
             </div>
             {err("giftTier")}
           </fieldset>
-          {!isSignature && <div>
-            <label htmlFor={`${uid}-giftOption`} className={LABEL}>Gift option</label>
-            <select {...field("giftOption")} className={INPUT} value={values.giftOption} onChange={(e) => set("giftOption", e.target.value)}>
-              <option value="">{tier ? "Choose a gift" : "Choose a gift tier first"}</option>
-              {tier?.options.map((o) => (
-                <option key={o.slug} value={o.name}>{o.name}</option>
-              ))}
-            </select>
-            {err("giftOption")}
-          </div>}
           <div>
             <label htmlFor={`${uid}-quantity`} className={LABEL}>Number of boxes</label>
             <div className="mt-1.5 flex items-stretch gap-2">
@@ -320,24 +310,22 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
             </div>
             {err("quantity")}
           </div>
-          {isSignature && qtyValid && (
+          {tier && qtyValid && (
             <div data-field="gifts" tabIndex={-1} className="focus:outline-none">
               <p className={LABEL}>{qty === 1 ? "Your fabric" : "Fabric for each box"}</p>
               <ul className="mt-2 space-y-2">
                 {chosen.map((id, i) => {
-                  const choice = signatureChoice(id);
+                  const choice = giftChoice(id);
                   const photo = photos[id];
                   return (
                     <li key={i} className="flex items-center gap-3 rounded-xl border-[1.5px] border-line p-2.5">
-                      <span className="relative h-16 w-13 shrink-0 overflow-hidden rounded-lg bg-tile">
-                        {photo && <Image src={photo} alt="" fill sizes="64px" className="object-cover" />}
-                      </span>
+                      <GiftFrame src={photo ?? null} sizes="64px" className="h-18 w-15 shrink-0 rounded-lg! p-1!" />
                       <span className="min-w-0 flex-1">
                         {qty > 1 && <span className="block text-sm text-muted">Box {i + 1}</span>}
                         <span className={`block leading-snug ${choice ? "font-bold" : "text-muted"}`}>{choice?.name ?? "Not chosen yet"}</span>
                       </span>
                       <Link
-                        href={`/gift/signature/${choice?.slug ?? SIGNATURES[0].slug}`}
+                        href={familyPath(choice?.slug ? { tier: choice.tier, slug: choice.slug } : firstPage)}
                         onClick={() => {
                           updateDraft((d) => ({ ...d, target: i }));
                           setErrors((er) => ({ ...er, gifts: undefined }));

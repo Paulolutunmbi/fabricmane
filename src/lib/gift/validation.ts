@@ -5,8 +5,8 @@
 import { z } from "zod";
 import { isIsoDate, formatDay, lagosToday } from "./dates";
 import { giftOptionText } from "./gift-text";
-import { GIFT, GIFT_TIER_IDS, isGiftTierId, OUTSIDE_LAGOS_STATES, tierHasOption, TIER_LIST, type DeliveryArea } from "./settings";
-import { signatureChoice } from "./signature-options";
+import { GIFT, GIFT_TIER_IDS, isGiftTierId, OUTSIDE_LAGOS_STATES, TIER_LIST, type DeliveryArea, type GiftTierId } from "./settings";
+import { giftChoice } from "./signature-options";
 
 export const CARD_MESSAGE_MAX = 250;
 export const AMBASSADOR_MAX = 20;
@@ -106,9 +106,9 @@ const fields = z.object({
     .transform((v) => v.trim())
     .pipe(z.email("Enter a valid email address.").max(254, "Enter a valid email address.")),
   giftTier: z.enum(GIFT_TIER_IDS, { error: `Choose ${TIER_LIST.map((t) => t.name).join(" or ")}.` }),
-  /** The ₦59K Gift: the option's exact name (checked in orderSchema). Ignored for The Signature Gift: see `gifts`. */
+  /** Whatever is sent here is ignored: the saved text is made from `gifts`. */
   giftOption: z.string({ error: "Choose a gift." }).optional().default(""),
-  /** The Signature Gift: the type id of every box, in order (signature-options.ts). */
+  /** The choice id of every box, in order (signature-options.ts). */
   gifts: z.array(z.string().max(80)).max(GIFT.maxBoxes).optional().default([]),
   quantity: z.coerce
     .number({ error: "Enter the number of boxes." })
@@ -152,25 +152,13 @@ export function orderSchema(now: Date = new Date()) {
   // `when: () => true` runs these checks even when another field already failed, so the buyer sees every error at
   // once. A field that failed may be missing from `o`, hence the String(...) guards.
   return fields.superRefine((o, ctx) => {
-    // The fabric option must belong to the chosen tier (a Signature option with The ₦59K Gift, or the other way
-    // round, is refused, so a buyer can never get a Signature fabric at the 59K price).
-    const option = String(o.giftOption ?? "");
-    if (o.giftTier === "signature") {
-      const problem = giftsError(Number(o.quantity), o.gifts ?? []);
+    // Every choice must belong to the chosen tier (a Signature fabric with The ₦59K Gift, or the other way round, is
+    // refused, so a buyer can never get a Signature fabric at the 59K price).
+    if (isGiftTierId(o.giftTier)) {
+      const problem = giftsError(Number(o.quantity), o.gifts ?? [], o.giftTier);
       if (problem) {
         ctx.addIssue({ code: "custom", path: ["gifts"], message: problem });
         ctx.addIssue({ code: "custom", path: ["giftOption"], message: problem }); // where a page opened before the types existed shows it
-      }
-    } else if (!option) {
-      ctx.addIssue({ code: "custom", path: ["giftOption"], message: "Choose a gift." });
-    } else {
-      if (isGiftTierId(o.giftTier)) {
-        if (!tierHasOption(o.giftTier, option)) {
-          const tier = GIFT.tiers[o.giftTier];
-          ctx.addIssue({ code: "custom", path: ["giftOption"], message: `Choose one of the ${tier.options.length} gifts of ${tier.name}.` });
-        }
-      } else if (!TIER_LIST.some((t) => tierHasOption(t.id, option))) {
-        ctx.addIssue({ code: "custom", path: ["giftOption"], message: "Choose one of the gifts." });
       }
     }
     checkAddress(o, ctx, [], now);
@@ -178,19 +166,20 @@ export function orderSchema(now: Date = new Date()) {
     checkAssignment(o, ctx);
   }, { when: () => true }).transform((o) => ({
     ...o,
-    ...(o.giftTier === "signature" ? { giftOption: giftOptionText(o.gifts, boxAddressOf(o)) } : { gifts: [] }),
+    giftOption: giftOptionText(o.gifts, boxAddressOf(o)),
     ...place(o),
     otherAddresses: o.otherAddresses.map((a) => ({ ...a, ...place(a) })),
     boxAddress: boxAddressOf(o),
   }));
 }
 
-/** Every box needs exactly one known type; the server never guesses one. */
-export function giftsError(quantity: number, gifts: string[]): string | null {
+/** Every box needs exactly one known choice of this tier; the server never guesses one. */
+export function giftsError(quantity: number, gifts: string[], tier: GiftTierId): string | null {
   if (!Number.isInteger(quantity) || quantity < 1) return null; // the quantity has its own error
-  if (quantity === 1 && gifts.length === 0) return "Choose your type.";
-  for (let i = 0; i < quantity; i++) if (!gifts[i] || !signatureChoice(gifts[i])) return quantity === 1 ? "Choose your type." : `Choose a type for box ${i + 1}.`;
-  return gifts.length === quantity ? null : "Choose one type for each box.";
+  const word = tier === "59k" ? "gift" : "type";
+  if (quantity === 1 && gifts.length === 0) return `Choose your ${word}.`;
+  for (let i = 0; i < quantity; i++) if (giftChoice(gifts[i])?.tier !== tier) return quantity === 1 ? `Choose your ${word}.` : `Choose a ${word} for box ${i + 1}.`;
+  return gifts.length === quantity ? null : `Choose one ${word} for each box.`;
 }
 
 type AddressLike = { deliveryArea: DeliveryArea; state?: string; country?: string; preferredDeliveryDate?: string };

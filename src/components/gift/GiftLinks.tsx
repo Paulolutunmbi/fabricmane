@@ -5,6 +5,7 @@ import { giftIsLive } from "@/lib/gift/live";
 import { GIFT, TIER_LIST } from "@/lib/gift/settings";
 import { GIFT_LABEL_A11Y, GIFT_LABEL_PRICES } from "@/lib/gift/label";
 import { getStock } from "@/lib/gift/stock";
+import { allSoldOut, emptyTierText } from "@/lib/gift/stock-rules";
 import { Countdown, WhileOpen } from "./Deadline";
 import { GiftLabel } from "./GiftLabel";
 
@@ -40,7 +41,7 @@ export async function GiftFooterLink() {
 async function BannerAction() {
   await connection();
   const stock = await getStock();
-  const soldOut = stock !== null && TIER_LIST.every((t) => stock.tiers[t.id] === 0);
+  const soldOut = stock !== null && allSoldOut(stock);
   return (
     <>
       {!soldOut && <OrderLink />}
@@ -48,7 +49,7 @@ async function BannerAction() {
         <span className="text-sm font-bold">
           {TIER_LIST.map((t, i) => (
             <span key={t.id} className="block">
-              {GIFT_LABEL_PRICES[i]}: {stock.tiers[t.id] === 0 ? "Sold out" : `Only ${stock.tiers[t.id]} left`}
+              {GIFT_LABEL_PRICES[i]}: {stock.tiers[t.id] === 0 ? emptyTierText(t.id) : `Only ${stock.tiers[t.id]} left`}
             </span>
           ))}
         </span>

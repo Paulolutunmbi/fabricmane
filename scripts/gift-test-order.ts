@@ -10,8 +10,7 @@ import { connectDb } from "../src/lib/db";
 import { GiftOrder, giftTestMode } from "../src/lib/gift/GiftOrder";
 import { saveGiftOrder } from "../src/lib/gift/orders";
 import { syncOrderToSheet } from "../src/lib/gift/sheets";
-import { TIER_LIST } from "../src/lib/gift/settings";
-import { SIGNATURE_CHOICES } from "../src/lib/gift/signature-options";
+import { familiesOf } from "../src/lib/gift/signature-options";
 import { orderSchema } from "../src/lib/gift/validation";
 
 const arg = (n: string, d: string) => {
@@ -23,7 +22,6 @@ async function main() {
   if (!giftTestMode()) throw new Error("GIFT_TEST_MODE=1 is required");
   const tier = arg("tier", "signature") as "59k" | "signature";
   const area = arg("area", "outside-lagos");
-  const option = TIER_LIST.find((t) => t.id === tier)!.options[0].name;
   // --addrs lagos,outside-lagos : one box per address (quantity is raised to the number of addresses)
   const addrs = arg("addrs", "").split(",").filter(Boolean);
   const more = addrs.slice(1).map((a) => ({
@@ -33,8 +31,8 @@ async function main() {
   const parsed = orderSchema().parse({
     otherAddresses: more, boxAddress: addrs.length > 1 ? Array.from({ length: Math.max(Number(arg("qty", "2")), addrs.length) }, (_, i) => Math.min(i + 1, addrs.length)) : undefined,
     buyerName: "Test Buyer", buyerPhone: "08012345678", buyerEmail: process.env.GIFT_TEST_EMAIL_TO || "test@example.com",
-    giftTier: tier, giftOption: option, quantity: Math.max(Number(arg("qty", "2")), addrs.length),
-    gifts: tier === "signature" ? Array.from({ length: Math.max(Number(arg("qty", "2")), addrs.length) }, () => SIGNATURE_CHOICES[0].id) : undefined,
+    giftTier: tier, quantity: Math.max(Number(arg("qty", "2")), addrs.length),
+    gifts: Array.from({ length: Math.max(Number(arg("qty", "2")), addrs.length) }, () => familiesOf(tier)[0].types[0].id),
     recipientName: "Test Recipient", recipientPhone: "08098765432", deliveryAddress: "12 Example Street, Ibadan",
     deliveryArea: addrs[0] ?? area, state: (addrs[0] ?? area) === "lagos" ? "Lagos" : "Oyo", preferredDeliveryDate: "2026-12-30", cardMessage: "Test card",
   });
