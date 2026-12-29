@@ -1,15 +1,28 @@
 import Image from "next/image";
 
-/** The border and even space around every gift picture and video. */
-export const FRAME = "rounded-[14px] border-[1.5px] border-line bg-white p-2 sm:p-2.5";
-
-/** A gift picture inside its border: always whole, never cropped or stretched. `className` gives the shape. */
-export function GiftFrame({ src, alt = "", sizes, eager = false, className = "" }: { src: string | null; alt?: string; sizes: string; eager?: boolean; className?: string }) {
+/**
+ * The border around every gift picture and video: a dark line, then the same white gap on all four sides. `className`
+ * gives the space it may use; the frame takes the shape of its content (`ratio`, width / height), as large as fits and
+ * centred, so nothing is cropped or stretched. `frameClassName` is for the bordered box itself.
+ */
+export function Frame({ ratio, className = "", frameClassName = "", small = false, children }: { ratio: number; className?: string; frameClassName?: string; small?: boolean; children: React.ReactNode }) {
   return (
-    <span className={`block ${FRAME} ${className}`}>
-      <span className="relative block h-full w-full">
-        {src && <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-contain" />}
+    <span className={`flex items-center justify-center [container-type:size] ${small ? "[--gap:3px] [--line:1.5px]" : "[--gap:8px] [--line:2px] sm:[--gap:12px]"} ${className}`}>
+      <span
+        className={`relative block shrink-0 border-ink bg-white ${small ? "rounded-md" : "rounded-xl"} ${frameClassName}`}
+        style={{ borderWidth: "var(--line)", padding: "var(--gap)", width: `min(100cqw, (100cqh - 2 * (var(--gap) + var(--line))) * ${ratio} + 2 * (var(--gap) + var(--line)))` }}
+      >
+        <span className="relative block w-full" style={{ aspectRatio: ratio }}>{children}</span>
       </span>
     </span>
+  );
+}
+
+/** A gift picture in its frame. */
+export function GiftFrame({ src, ratio, alt = "", sizes, eager = false, ...frame }: { src: string; ratio: number; alt?: string; sizes: string; eager?: boolean; className?: string; frameClassName?: string; small?: boolean }) {
+  return (
+    <Frame ratio={ratio} {...frame}>
+      <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-contain" />
+    </Frame>
   );
 }

@@ -48,8 +48,8 @@ export function TypePicker({ signature, others, noColour, types }: { signature: 
   }
 
   const pill = "block rounded-full border-[1.5px] border-line px-4 py-2 text-sm font-medium transition-colors hover:border-ink";
-  // Only landscape pictures: a landscape frame, so there is no empty space above and below them.
-  const shape = signature.types.every((t) => t.wide) ? "aspect-[4/3]" : "aspect-[4/5]";
+  // Every picture gets the space the tallest one needs with its border (at most 4:5), so names line up and little is left empty.
+  const space = Math.max(4 / 5, 0.9 * Math.min(...signature.types.map((t) => t.ratio)));
   return (
     <div className="pb-28">
       {quantity > 1 && (
@@ -90,8 +90,17 @@ export function TypePicker({ signature, others, noColour, types }: { signature: 
                 }}
                 className="sr-only"
               />
-              <span className="relative block rounded-[14px] group-has-[:checked]:outline-[3px] group-has-[:checked]:outline-offset-2 group-has-[:checked]:outline-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink group-has-[:disabled]:opacity-50">
-                <GiftFrame src={t.photo} sizes="(min-width: 1024px) 380px, 50vw" eager={i < 4} className={shape} />
+              <span className="relative block group-has-[:disabled]:opacity-50" style={{ aspectRatio: space }}>
+                {t.photo && (
+                  <GiftFrame
+                    src={t.photo}
+                    ratio={t.ratio}
+                    sizes="(min-width: 1024px) 380px, 50vw"
+                    eager={i < 4}
+                    className="h-full w-full"
+                    frameClassName="group-has-[:checked]:border-brand group-has-[:checked]:outline-[3px] group-has-[:checked]:outline-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink"
+                  />
+                )}
                 <span aria-hidden className="absolute top-2 right-2 hidden h-8 w-8 items-center justify-center rounded-full bg-brand font-bold text-white group-has-[:checked]:flex">✓</span>
               </span>
               <span className="mt-2.5 block leading-snug font-bold">{t.name}</span>
