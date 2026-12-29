@@ -7,6 +7,7 @@ import { DiscoverSection } from "@/components/Discover";
 import { ErrorState } from "@/components/ErrorState";
 import { GiftBanner } from "@/components/gift/GiftLinks";
 import { TestimonialsSkeleton } from "@/components/Skeletons";
+import { PHOTO_FRAME, PHOTO_TILE } from "@/components/photoFrame";
 import { SocialLinks } from "@/components/SocialLinks";
 import { Testimonials } from "@/components/Testimonials";
 import { attempt } from "@/lib/attempt";
@@ -22,20 +23,22 @@ async function HeroSlideshow() {
   if (!fabrics?.length) return null; // decorative: the page works without it
   const animate = fabrics.length === 4; // the keyframes are written for four photos
   return (
-    <div aria-hidden className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[14px] bg-tile lg:max-w-none">
-      {fabrics.map((f, i) => (
-        <Image
-          key={f.fabricId}
-          src={f.image.url}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 460px, (min-width: 640px) 384px, 92vw"
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchPriority={i === 0 ? "high" : "auto"}
-          className={`object-cover ${animate ? "hero-slide" : i === 0 ? "" : "hidden"}`}
-          style={animate ? ({ "--i": i } as React.CSSProperties) : undefined}
-        />
-      ))}
+    <div aria-hidden className={`mx-auto aspect-[4/5] w-full max-w-sm lg:max-w-none ${PHOTO_FRAME}`}>
+      <div className={PHOTO_TILE}>
+        {fabrics.map((f, i) => (
+          <Image
+            key={f.fabricId}
+            src={f.image.url}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 460px, (min-width: 640px) 384px, 92vw"
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "auto"}
+            className={`object-cover ${animate ? "hero-slide" : i === 0 ? "" : "hidden"}`}
+            style={animate ? ({ "--i": i } as React.CSSProperties) : undefined}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -71,17 +74,19 @@ async function BrowseByCategory() {
         return (
           <li key={r.slug}>
             <Link href={`/fabrics/${r.slug}`} className="group block">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile outline outline-[1.5px] outline-transparent transition-[outline-color] duration-300 group-hover:outline-brand">
-                {cover && (
-                  <Image
-                    src={cover.image.url}
-                    alt={`${r.label} fabric: ${cover.name || cover.fabricId}`}
-                    fill
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
-                    loading={i === 0 ? "eager" : "lazy"}
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                )}
+              <div className={`aspect-[4/5] ${PHOTO_FRAME}`}>
+                <div className={PHOTO_TILE}>
+                  {cover && (
+                    <Image
+                      src={cover.image.url}
+                      alt={`${r.label} fabric: ${cover.name || cover.fabricId}`}
+                      fill
+                      sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  )}
+                </div>
               </div>
               <div className="mt-2.5 flex items-baseline justify-between gap-2">
                 <span className="text-[17px] font-extrabold tracking-tight transition-colors group-hover:text-brand">{r.label}</span>

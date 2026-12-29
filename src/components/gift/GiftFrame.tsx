@@ -18,11 +18,12 @@ export function Frame({ ratio, className = "", frameClassName = "", small = fals
   );
 }
 
-/** A gift picture in its frame. */
-export function GiftFrame({ src, ratio, alt = "", sizes, eager = false, ...frame }: { src: string; ratio: number; alt?: string; sizes: string; eager?: boolean; className?: string; frameClassName?: string; small?: boolean }) {
+/** A gift picture in its frame; `children` go on top of the picture. */
+export function GiftFrame({ src, ratio, alt = "", sizes, eager = false, children, ...frame }: { src: string; ratio: number; alt?: string; sizes: string; eager?: boolean; className?: string; frameClassName?: string; small?: boolean; children?: React.ReactNode }) {
   return (
     <Frame ratio={ratio} {...frame}>
       <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-contain" />
+      {children}
     </Frame>
   );
 }

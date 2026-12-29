@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { ErrorState } from "@/components/ErrorState";
 import { FabricCard } from "@/components/FabricCard";
+import { PHOTO_FRAME, PHOTO_TILE } from "@/components/photoFrame";
 import { GRID_CLASS, GridSkeleton, CardSkeleton } from "@/components/Skeletons";
 import { attempt } from "@/lib/attempt";
 import { getFabric, getRelatedFabrics } from "@/lib/fabrics";
@@ -76,8 +77,10 @@ async function Detail({ params }: Props) {
         </ol>
       </nav>
       <article className="wrap grid gap-6 pt-4 sm:pt-6 lg:grid-cols-2 lg:gap-14">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
+        <div className={`aspect-[4/5] ${PHOTO_FRAME}`}>
+          <div className={PHOTO_TILE}>
           <Image src={fabric.image.url} alt={fabric.name || fabric.fabricId} fill sizes="(min-width: 1024px) 560px, 100vw" loading="eager" fetchPriority="high" className="object-cover" />
+          </div>
         </div>
 
         <div className="lg:pt-4">

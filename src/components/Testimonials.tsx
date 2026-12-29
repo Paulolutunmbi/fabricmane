@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { attempt } from "@/lib/attempt";
 import { getTestimonials } from "@/lib/fabrics";
 import { shuffle } from "@/lib/shuffle";
+import { PHOTO_FRAME, PHOTO_TILE } from "./photoFrame";
 import { ScrollRow } from "./ScrollRow";
 
 const PORTRAIT = 2 / 3; // the original card shape (240 x 360 on sm and up)
@@ -47,10 +48,11 @@ export async function Testimonials() {
           return (
             <div
               key={p.fabricId}
-              className="relative h-[min(93vw,390px)] max-w-[85vw] overflow-hidden rounded-[14px] bg-tile sm:h-[360px]"
-              style={{ aspectRatio: String(a) }}
+              className={`h-[min(93vw,390px)] w-fit sm:h-[360px] ${PHOTO_FRAME}`}
             >
-              <Image src={p.image.url} alt="A Fabric Mane customer" fill sizes={sizesOf(a)} className="object-cover" />
+              <div className={`${PHOTO_TILE} max-w-[calc(85vw-24px)]`} style={{ aspectRatio: String(a) }}>
+                <Image src={p.image.url} alt="A Fabric Mane customer" fill sizes={sizesOf(a)} className="object-cover" />
+              </div>
             </div>
           );
         })}

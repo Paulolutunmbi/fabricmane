@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { SignatureView } from "@/lib/gift/signature-view";
 import type { Stock } from "@/lib/gift/stock-rules";
 import { GiftFrame } from "./GiftFrame";
@@ -15,6 +15,9 @@ export function TypePicker({ signature, others, noColour, types }: { signature: 
   const draft = useDraft();
   const [picked, setPicked] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  // Next.js keeps this page alive when the customer leaves it: a tap that was never confirmed is forgotten, so on return
+  // the red one is always the choice in the order.
+  useLayoutEffect(() => () => setPicked(null), []);
 
   const quantity = draftQuantity(draft);
   const target = draft.target === "all" ? "all" : Math.min(draft.target, quantity - 1);
@@ -98,10 +101,11 @@ export function TypePicker({ signature, others, noColour, types }: { signature: 
                     sizes="(min-width: 1024px) 380px, 50vw"
                     eager={i < 4}
                     className="h-full w-full"
-                    frameClassName="group-has-[:checked]:border-brand group-has-[:checked]:outline-[3px] group-has-[:checked]:outline-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink"
-                  />
+                    frameClassName="group-has-[:checked]:border-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink"
+                  >
+                    <span aria-hidden className="absolute top-1.5 right-1.5 hidden rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-white group-has-[:checked]:block">✓ Selected</span>
+                  </GiftFrame>
                 )}
-                <span aria-hidden className="absolute top-2 right-2 hidden h-8 w-8 items-center justify-center rounded-full bg-brand font-bold text-white group-has-[:checked]:flex">✓</span>
               </span>
               <span className="mt-2.5 block leading-snug font-bold">{t.name}</span>
               <StockNote left={leftOf(t.id)} className="block text-sm" />
