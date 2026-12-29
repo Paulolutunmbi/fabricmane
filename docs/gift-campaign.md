@@ -29,10 +29,10 @@ Everything else is in one file, `src/lib/gift/settings.ts`:
 | End date (banner and menu go, `/gift` says it has ended, the API refuses orders) | `endsAt` |
 | Box price of each tier (59,000 and 99,000) | `boxPrice` in `TIERS` |
 | Tier names and descriptions | `name`, `description` in `TIERS` |
-| The Signature Gift's fabrics, media and stock per type | `src/lib/gift/signature-options.ts` (media: `scripts/signature-upload.ts`) |
+| Both gifts' colours and types, media and stock of each | `src/lib/gift/signature-options.ts` (media: `scripts/signature-upload.ts`, with `--59k` for The ₦59K Gift) |
 | Delivery dates a buyer can pick | `firstDeliveryDate`, `latestDeliveryDate` |
 | Promo lines (they repeat the dates in words) | `promo` |
-| The ₦59K Gift's number of boxes | `maxBoxes` |
+| The most boxes one order can ask for | `maxBoxes` |
 | A renamed Sheet header | `sheetColumns` |
 
 ## The Gift tier column (added 11 Dec 2026)

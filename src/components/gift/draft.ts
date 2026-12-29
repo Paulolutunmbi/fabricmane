@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { DeliveryArea, GiftOptionName, GiftTierId } from "@/lib/gift/settings";
+import type { DeliveryArea, GiftTierId } from "@/lib/gift/settings";
+import { giftChoice } from "@/lib/gift/signature-options";
 
 /**
  * What the customer has typed and chosen so far, shared by the order form and the fabric selection pages, so going to
@@ -13,8 +14,6 @@ export type Values = {
   buyerPhone: string;
   buyerEmail: string;
   giftTier: GiftTierId | "";
-  /** The ₦59K Gift only. */
-  giftOption: GiftOptionName;
   quantity: string;
   recipientName: string;
   recipientPhone: string;
@@ -32,7 +31,7 @@ export type Other = { recipientName: string; recipientPhone: string; deliveryAdd
 
 export interface Draft {
   values: Values;
-  /** The Signature Gift: the type id of each box ("" = not chosen yet). May be longer than the quantity. */
+  /** The choice id of each box ("" = not chosen yet). May be longer than the quantity: read it with draftBoxes. */
   gifts: string[];
   /** The box a selection page is choosing for (0-based), or "all". */
   target: number | "all";
@@ -43,7 +42,7 @@ export interface Draft {
 
 const EMPTY_DRAFT: Draft = {
   values: {
-    buyerName: "", buyerPhone: "", buyerEmail: "", giftTier: "", giftOption: "", quantity: "1", recipientName: "", recipientPhone: "",
+    buyerName: "", buyerPhone: "", buyerEmail: "", giftTier: "", quantity: "1", recipientName: "", recipientPhone: "",
     deliveryAddress: "", deliveryArea: "", state: "", country: "", preferredDeliveryDate: "", cardMessage: "", ambassadorCode: "",
   },
   gifts: [],
@@ -95,3 +94,11 @@ export function draftQuantity(d: Draft): number {
   const n = Number(d.values.quantity);
   return Number.isInteger(n) && n >= 1 ? n : 1;
 }
+
+/** The choice of each box, "" where there is none yet or it belongs to the other gift. */
+export function draftBoxes(d: Draft, tier: GiftTierId, quantity: number = draftQuantity(d)): string[] {
+  return Array.from({ length: quantity }, (_, i) => (giftChoice(d.gifts[i] ?? "")?.tier === tier ? d.gifts[i] : ""));
+}
+
+/** Where a choice made from a card goes: the first box that has none yet, or box 1. */
+export const nextBox = (d: Draft, tier: GiftTierId): number => Math.max(0, draftBoxes(d, tier).indexOf(""));

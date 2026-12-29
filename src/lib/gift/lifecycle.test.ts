@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { boxesHeld, boxesLeftFrom, dueAction, payByTime } from "./lifecycle";
+import { boxesHeld, dueAction, payByTime } from "./lifecycle";
 import { GIFT } from "./settings";
 
 const T0 = new Date("2026-12-10T10:00:00Z");
@@ -46,7 +46,5 @@ describe("boxes held and left", () => {
   it("an unpaid order stops counting at 48h (box released)", () => {
     assert.equal(rows(47.9), 10);
     assert.equal(rows(48), 8);
-    assert.equal(boxesLeftFrom(rows(48)), 92);
   });
-  it("never negative", () => assert.equal(boxesLeftFrom(500), 0));
 });

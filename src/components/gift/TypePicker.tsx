@@ -1,16 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { SignatureView } from "@/lib/gift/signature-view";
 import type { Stock } from "@/lib/gift/stock-rules";
+import { GiftFrame } from "./GiftFrame";
 import { StockNote } from "./StockNote";
-import { draftQuantity, updateDraft, useDraft } from "./draft";
+import { draftBoxes, draftQuantity, updateDraft, useDraft } from "./draft";
 
-/** Every colour or pattern of one Signature. The choice is put in the order draft, then the customer is back at the form. */
-export function TypePicker({ signature, others, types }: { signature: SignatureView; others: { slug: string; name: string }[]; types: Stock["types"] | null }) {
+/** Every colour or pattern of one gift (`noColour`: the gifts of the same tier that are chosen directly). The choice is put in the order draft, then the customer is back at the form. */
+export function TypePicker({ signature, others, noColour, types }: { signature: SignatureView; others: { path: string; name: string }[]; noColour: { id: string; name: string }[]; types: Stock["types"] | null }) {
   const router = useRouter();
   const draft = useDraft();
   const [picked, setPicked] = useState<string | null>(null);
@@ -21,25 +21,35 @@ export function TypePicker({ signature, others, types }: { signature: SignatureV
   const leftOf = (id: string) => (types ? (types[id] ?? 0) : undefined);
   const available = (id: string) => leftOf(id) !== 0;
   // Preselected: what this box already has, or the only type there is.
-  const before = draft.gifts[target === "all" ? 0 : target];
+  const { tier } = signature;
+  const word = tier === "59k" ? "colour" : "type";
+  const current = draftBoxes(draft, tier);
+  const before = current[target === "all" ? 0 : target];
   const preset = signature.types.find((t) => t.id === before)?.id ?? (signature.types.length === 1 ? signature.types[0].id : "");
   const wanted = picked ?? preset;
   const selected = wanted && available(wanted) ? wanted : "";
 
-  function confirm() {
-    if (!selected) return setMessage("Choose your type first.");
-    const boxes = Array.from({ length: quantity }, (_, i) => (target === "all" || target === i ? selected : (draft.gifts[i] ?? "")));
-    const left = leftOf(selected);
-    const want = boxes.filter((g) => g === selected).length;
-    if (left !== undefined && want > left) {
-      return setMessage(`Only ${left} left of ${signature.types.find((t) => t.id === selected)?.name}. Please choose another for the other ${want - left === 1 ? "box" : "boxes"}.`);
-    }
-    updateDraft((d) => ({ ...d, gifts: boxes, values: { ...d.values, giftTier: "signature", giftOption: "" } }));
+  function choose(id: string) {
+    updateDraft((d) => ({ ...d, gifts: current.map((g, i) => (target === "all" || target === i ? id : g)), values: { ...d.values, giftTier: tier } }));
     setPicked(null);
     setMessage("");
     router.push("/gift#order");
   }
 
+  function confirm() {
+    if (!selected) return setMessage(`Choose your ${word} first.`);
+    const boxes = current.map((g, i) => (target === "all" || target === i ? selected : g));
+    const left = leftOf(selected);
+    const want = boxes.filter((g) => g === selected).length;
+    if (left !== undefined && want > left) {
+      return setMessage(`Only ${left} left of ${signature.types.find((t) => t.id === selected)?.name}. Please choose another for the other ${want - left === 1 ? "box" : "boxes"}.`);
+    }
+    choose(selected);
+  }
+
+  const pill = "block rounded-full border-[1.5px] border-line px-4 py-2 text-sm font-medium transition-colors hover:border-ink";
+  // Only landscape pictures: a landscape frame, so there is no empty space above and below them.
+  const shape = signature.types.every((t) => t.wide) ? "aspect-[4/3]" : "aspect-[4/5]";
   return (
     <div className="pb-28">
       {quantity > 1 && (
@@ -64,7 +74,7 @@ export function TypePicker({ signature, others, types }: { signature: SignatureV
         </div>
       )}
       <fieldset className="mt-6">
-        <legend className="sr-only">{signature.name}: choose your type</legend>
+        <legend className="sr-only">{signature.name}: choose your {word}</legend>
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 lg:grid-cols-3">
           {signature.types.map((t, i) => (
             <label key={t.id} className="group relative block cursor-pointer has-[:disabled]:cursor-not-allowed">
@@ -80,8 +90,8 @@ export function TypePicker({ signature, others, types }: { signature: SignatureV
                 }}
                 className="sr-only"
               />
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-tile group-has-[:checked]:outline-[3px] group-has-[:checked]:outline-offset-2 group-has-[:checked]:outline-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink group-has-[:disabled]:opacity-50">
-                {t.photo && <Image src={t.photo} alt="" fill sizes="(min-width: 1024px) 380px, 50vw" loading={i < 4 ? "eager" : "lazy"} className="object-cover" />}
+              <span className="relative block rounded-[14px] group-has-[:checked]:outline-[3px] group-has-[:checked]:outline-offset-2 group-has-[:checked]:outline-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink group-has-[:disabled]:opacity-50">
+                <GiftFrame src={t.photo} sizes="(min-width: 1024px) 380px, 50vw" eager={i < 4} className={shape} />
                 <span aria-hidden className="absolute top-2 right-2 hidden h-8 w-8 items-center justify-center rounded-full bg-brand font-bold text-white group-has-[:checked]:flex">✓</span>
               </span>
               <span className="mt-2.5 block leading-snug font-bold">{t.name}</span>
@@ -91,12 +101,17 @@ export function TypePicker({ signature, others, types }: { signature: SignatureV
         </div>
       </fieldset>
 
-      <nav aria-label="Other Signature fabrics" className="mt-10">
-        <p className="font-bold">Other Signature fabrics</p>
+      <nav aria-label={tier === "59k" ? "Other ₦59K gifts" : "Other Signature fabrics"} className="mt-10">
+        <p className="font-bold">{tier === "59k" ? "Other ₦59K gifts" : "Other Signature fabrics"}</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {others.map((o) => (
-            <li key={o.slug}>
-              <Link href={`/gift/signature/${o.slug}`} className="block rounded-full border-[1.5px] border-line px-4 py-2 text-sm font-medium transition-colors hover:border-ink">{o.name}</Link>
+            <li key={o.path}>
+              <Link href={o.path} className={pill}>{o.name}</Link>
+            </li>
+          ))}
+          {noColour.map((g) => (
+            <li key={g.id}>
+              <button type="button" onClick={() => choose(g.id)} className={pill}>Use {g.name}</button>
             </li>
           ))}
         </ul>
@@ -106,7 +121,7 @@ export function TypePicker({ signature, others, types }: { signature: SignatureV
         <div className="wrap max-w-2xl">
           <p role="alert" className="mb-2 text-center text-sm font-bold text-brand-dark empty:hidden">{message}</p>
           <button type="button" onClick={confirm} className="w-full rounded-full bg-brand px-7 py-3 font-bold text-white transition-colors hover:bg-brand-dark">
-            Use this type
+            Use this {word}
           </button>
         </div>
       </div>

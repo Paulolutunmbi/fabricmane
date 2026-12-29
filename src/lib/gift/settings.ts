@@ -41,7 +41,10 @@ export interface GiftOption {
   photo: string | null;
 }
 
-/** The ₦59K Gift's 4 options, in display order. Photos: null until the owner's photos are uploaded (placeholder block). */
+/**
+ * The ₦59K Gift's 4 cards, in display order. The colours, stock and media of three of them are in signature-options.ts
+ * (same slug); `photo` is used only by The Celebrant (null: placeholder block).
+ */
 const OPTIONS: GiftOption[] = [
   {
     name: "The Matriarch",
@@ -117,9 +120,9 @@ export const GIFT = {
   active: true,
   endsAt: "2027-01-31T23:59:59+01:00",
   promo: {
-    headline: "Pre-Order Now. Don't Miss Out!",
-    subtext: "Limited pieces. Once your choice is sold out, it's gone.",
-    delivery: "Deliveries from 28 December to 31 January",
+    headline: "Pre-order his/her gift today. First 20 orders get a free branded extra",
+    subtext: "Limited pieces available on selected orders",
+    delivery: "Deliveries from 28th December to 31st January",
     button: "Pre-Order Mine Now",
     closes: "Pre-orders close 31 January 2027, 23:59 Lagos time",
     closed: "Orders are now closed",
@@ -128,7 +131,7 @@ export const GIFT = {
   tiers: TIERS,
   bulkMinBoxes: 10,
   bulkDiscountPercent: 10,
-  /** The ₦59K Gift's own limit (also the most boxes one order can ask for). The Signature Gift has its own stock per type: signature-options.ts. */
+  /** The most boxes one order can ask for. The stock of both gifts is per colour or type: signature-options.ts. */
   maxBoxes: 100,
 
   outsideLagosFee: 10_000,
@@ -244,11 +247,6 @@ export function bulkUnitPrice({ boxPrice, bulkDiscountPercent }: { boxPrice: num
 /** True for a known tier id ("59k" or "signature"). */
 export function isGiftTierId(value: unknown): value is GiftTierId {
   return typeof value === "string" && (GIFT_TIER_IDS as readonly string[]).includes(value);
-}
-
-/** True when `optionName` is EXACTLY the name of one of this tier's fabric options. */
-export function tierHasOption(tier: GiftTierId, optionName: string): boolean {
-  return TIERS[tier].options.some((o) => o.name === optionName);
 }
 
 /** True while the campaign is switched on and its end date has not passed. */

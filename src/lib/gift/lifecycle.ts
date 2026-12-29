@@ -1,6 +1,6 @@
 /**
  * The hold / reminder / release rules in one place (pure functions, no database, easy to test).
- * The numbers live in settings.ts (holdHours, reminderAfterHours, expireAfterHours, maxBoxes).
+ * The numbers live in settings.ts (holdHours, reminderAfterHours, expireAfterHours).
  *
  * A box counts against the limit when its order is Paid, or is "Awaiting payment" and not yet expired. Expired,
  * cancelled, refunded and quote-pending (corporate or abroad) orders do not count: that is how a box is released.
@@ -25,7 +25,7 @@ export interface HeldRow {
   createdAt: Date;
 }
 
-/** Does this order's quantity count against maxBoxes right now? */
+/** Is this order Paid, or unpaid and still within its hold? */
 export function countsTowardsLimit(row: HeldRow, now: Date): boolean {
   if (isPaid(row.paymentStatus)) return true;
   return isAwaitingPayment(row.paymentStatus) && ageHours(row.createdAt, now) < GIFT.expireAfterHours;
@@ -44,8 +44,6 @@ export function holdsStock(row: HeldRow, now: Date): boolean {
 export function boxesHeld(rows: HeldRow[], now: Date): number {
   return rows.reduce((sum, r) => (countsTowardsLimit(r, now) && Number.isFinite(r.quantity) && r.quantity > 0 ? sum + r.quantity : sum), 0);
 }
-
-export const boxesLeftFrom = (held: number) => Math.max(0, GIFT.maxBoxes - held);
 
 export type DueAction = "expire" | "remind" | null;
 
