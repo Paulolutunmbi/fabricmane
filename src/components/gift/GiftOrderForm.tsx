@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { customerGiftText, giftOptionText } from "@/lib/gift/gift-text";
 import { ABROAD_DELIVERY_NOTE, calculateOrder, naira } from "@/lib/gift/pricing";
+import { photoRatio } from "@/lib/gift/photo-sizes";
 import { GIFT, OUTSIDE_LAGOS_STATES, TIER_LIST, type DeliveryArea, type GiftPrices, type GiftTierId } from "@/lib/gift/settings";
 import { familiesOf, familyPath, giftChoice } from "@/lib/gift/signature-options";
 import { allSoldOut, emptyTierText, type Stock } from "@/lib/gift/stock-rules";
@@ -319,7 +320,7 @@ export function GiftOrderForm({ formStartedAt, today, stock, prices, photos }: {
                   const photo = photos[id];
                   return (
                     <li key={i} className="flex items-center gap-3 rounded-xl border-[1.5px] border-line p-2.5">
-                      <GiftFrame src={photo ?? null} sizes="64px" className="h-18 w-15 shrink-0 rounded-lg! p-1!" />
+                      <span className="h-18 w-15 shrink-0">{photo && choice && <GiftFrame small src={photo} ratio={photoRatio(choice.photo)} sizes="64px" className="h-full w-full" />}</span>
                       <span className="min-w-0 flex-1">
                         {qty > 1 && <span className="block text-sm text-muted">Box {i + 1}</span>}
                         <span className={`block leading-snug ${choice ? "font-bold" : "text-muted"}`}>{choice?.name ?? "Not chosen yet"}</span>

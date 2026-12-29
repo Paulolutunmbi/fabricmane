@@ -24,6 +24,7 @@ import { bulkUnitPrice, GIFT, TIER_LIST, type GiftOption, type GiftPrices, type 
 import { signFormStart } from "@/lib/gift/spam";
 import { GIFT_LABEL_TEXT } from "@/lib/gift/label";
 import { GiftLabel } from "@/components/gift/GiftLabel";
+import { GIFT_NAME } from "@/components/gift/giftName";
 
 const LOWEST_PRICE = Math.min(...TIER_LIST.map((t) => t.boxPrice));
 
@@ -46,10 +47,10 @@ export const metadata: Metadata = {
 
 const FABRIC_ID = /^FB-\d{6}$/;
 
-/** The fabric ID as text, linked to its page only when it is a real ID of a fabric that is published right now. */
+/** The fabric ID linked to its page, only when it is a real ID of a fabric that is published right now. The placeholders (FB-01 to FB-04) are never shown. */
 async function FabricId({ id }: { id: string }) {
   const published = FABRIC_ID.test(id) ? await attempt(() => getFabric(id)) : null;
-  if (!published) return <p className="text-sm font-bold text-brand">{id}</p>;
+  if (!published) return null;
   return (
     <Link href={`/f/${id}`} className="text-sm font-bold text-brand underline-offset-4 hover:underline">
       {id}
@@ -62,24 +63,25 @@ function GiftCard({ option, tier }: { option: GiftOption; tier: GiftTier["id"] }
   const photo = giftPhotoUrl(option.photo);
   return (
     <>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-tile">
+      <div className="aspect-[4/5] rounded-xl border-2 border-ink p-2 sm:p-3">
         {photo ? (
           <Image
             src={photo}
             alt={`${option.name}: gift fabric`}
-            fill
+            width={800}
+            height={1000}
             sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 50vw"
-            className="object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           // Calm placeholder until the photo is uploaded: the gift's name on the tile colour, a short red rule.
-          <div aria-hidden className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
+          <div aria-hidden className="flex h-full flex-col items-center justify-center gap-3 bg-tile p-2 text-center">
             <span className="text-xl font-extrabold tracking-tight sm:text-2xl">{option.name}</span>
             <span className="h-[3px] w-10 bg-brand" />
           </div>
         )}
       </div>
-      <h4 className="mt-3 text-lg sm:text-xl">{option.name}</h4>
+      <h4 className={GIFT_NAME}>{option.name}</h4>
       <FabricId id={option.fabricId} />
       <p className="mt-1 flex-1 text-sm text-muted">{option.description}</p>
       <WhileOpen><ChooseGiftButton id={option.slug} tier={tier} name={option.name} /></WhileOpen>

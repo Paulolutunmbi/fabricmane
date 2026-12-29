@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SignatureView } from "@/lib/gift/signature-view";
 import type { Stock } from "@/lib/gift/stock-rules";
-import { FRAME, GiftFrame } from "./GiftFrame";
+import { Frame, GiftFrame } from "./GiftFrame";
+import { GIFT_NAME } from "./giftName";
 import { StockNote } from "./StockNote";
 import { nextBox, updateDraft } from "./draft";
 
@@ -38,8 +39,10 @@ export function SignatureCards({
           if (!s) return <li key={slug} className="flex flex-col">{others[slug]}</li>;
           return (
             <li key={slug} className="group relative flex flex-col">
-              <GiftFrame src={s.types[0].photo} sizes="(min-width: 1024px) 280px, 50vw" className="aspect-[4/5] w-full" />
-              <h4 className={s.tier === "59k" ? "mt-3 text-lg sm:text-xl" : "mt-3 text-lg leading-snug font-extrabold tracking-tight"}>{s.name}</h4>
+              <div className="aspect-[4/5] w-full">
+                {s.types[0].photo && <GiftFrame src={s.types[0].photo} ratio={s.types[0].ratio} sizes="(min-width: 1024px) 280px, 50vw" className="h-full w-full" />}
+              </div>
+              <h4 className={GIFT_NAME}>{s.name}</h4>
               {s.fabric && <p className="text-sm font-medium">{s.fabric}</p>}
               <div className="flex-1">{details[slug]}</div>
               <StockNote left={leftOf(s)} className="mt-1 block text-sm" />
@@ -78,8 +81,9 @@ function SignatureDialog({ signature: s, types, onClose }: { signature: Signatur
   const prepare = () => updateDraft((d) => ({ ...d, target: nextBox(d, s.tier) }));
 
   const soldOut = types !== null && s.types.every((t) => (types[t.id] ?? 0) === 0);
-  const tall = "h-[min(46dvh,26rem)] shrink-0 snap-center";
-  const wide = "aspect-video w-[min(100%,34rem)] shrink-0 snap-center self-center";
+  // Landscape media take the pop-up's width, the rest its height.
+  const slot = (ratio: number) => `shrink-0 snap-center self-center ${ratio > 1.2 ? "w-[min(100%,34rem)]" : "h-[min(46dvh,26rem)] max-w-full"}`;
+  const video = { portrait: 9 / 16, landscape: 16 / 9 };
   return (
     <dialog
       ref={ref}
@@ -102,14 +106,22 @@ function SignatureDialog({ signature: s, types, onClose }: { signature: Signatur
           {/* The video element exists only while the pop-up is open: nothing loads before, and closing stops it. */}
           <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6" tabIndex={0} role="group" aria-label={`${s.name}: video and pictures`}>
             {s.videos.map((v) => (
-              <div key={v.src} className={`${FRAME} ${v.shape === "portrait" ? `aspect-[9/16] ${tall}` : wide}`}>
-                <video src={v.src} poster={v.poster} muted playsInline controls preload="metadata" aria-label={`Video of ${s.name}`} className="h-full w-full object-contain" />
+              <div key={v.src} className={slot(video[v.shape])} style={{ aspectRatio: video[v.shape] }}>
+                <Frame ratio={video[v.shape]} className="h-full w-full">
+                <video src={v.src} poster={v.poster} muted playsInline controls preload="metadata" aria-label={`Video of ${s.name}`} className="absolute inset-0 h-full w-full object-contain" />
+                </Frame>
               </div>
             ))}
             {s.images.map((i) => (
-              <GiftFrame key={i.url} src={i.url} alt={i.alt} sizes="320px" className={`aspect-[3/4] ${tall}`} />
+              <div key={i.url} className={slot(i.ratio)} style={{ aspectRatio: i.ratio }}>
+                <GiftFrame src={i.url} ratio={i.ratio} alt={i.alt} sizes="320px" className="h-full w-full" />
+              </div>
             ))}
-            {s.types.map((t) => t.photo && <GiftFrame key={t.id} src={t.photo} alt={t.name} sizes={t.wide ? "(min-width: 640px) 544px, 100vw" : "320px"} className={t.wide ? wide : `aspect-[3/4] ${tall}`} />)}
+            {s.types.map((t) => t.photo && (
+              <div key={t.id} className={slot(t.ratio)} style={{ aspectRatio: t.ratio }}>
+                <GiftFrame src={t.photo} ratio={t.ratio} alt={t.name} sizes={t.ratio > 1.2 ? "(min-width: 640px) 544px, 100vw" : "(min-width: 640px) 416px, 100vw"} className="h-full w-full" />
+              </div>
+            ))}
           </div>
           <ul className="mt-3 divide-y divide-line">
             {s.types.map((t) => (

@@ -14,7 +14,7 @@
  *    name ....... the exact name (taken from the Drive file names), shown to customers and saved in the order.
  *                 No name may be the beginning of another name (the stock count reads names back from the Sheet).
  *    short ...... The ₦59K Gift: the colour alone, shown where the gift's name is already on the page.
- *    photo ...... Cloudinary public ID. `wide` for a landscape picture (the pop-up gives it a wide frame).
+ *    photo ...... Cloudinary public ID. Its shape goes in photo-sizes.ts.
  *    stock ...... boxes available in total (from the Drive folder names). Orders are subtracted automatically.
  *
  * The Celebrant (The ₦59K Gift) has no colours and no limit: see NO_COLOUR_GIFTS.
@@ -28,7 +28,6 @@ export interface SignatureType {
   photo: string;
   stock: number;
   short?: string;
-  wide?: boolean;
 }
 
 export interface SignatureVideo {
@@ -122,9 +121,9 @@ const SIGNATURE_LIST: Omit<Signature, "tier">[] = [
 export const SIGNATURES: Signature[] = SIGNATURE_LIST.map((s) => ({ ...s, tier: "signature" }));
 
 const DIR_59K = "fabricmane/gift-59k";
-const colour = (gift: string, name: string, short: string, stock: number, wide = false): SignatureType => {
+const colour = (gift: string, name: string, short: string, stock: number): SignatureType => {
   const id = `${gift}-${short.toLowerCase().replace(/ /g, "-")}`;
-  return { id, name: `${name}: ${short}`, short, photo: `${DIR_59K}/${id}`, stock, wide };
+  return { id, name: `${name}: ${short}`, short, photo: `${DIR_59K}/${id}`, stock };
 };
 
 /** The ₦59K Gift's fabrics with colours. Names are the parent names in settings.ts; the order there is the display order. */
@@ -137,10 +136,10 @@ export const GIFTS_59K: GiftFamily[] = [
     images: [],
     videos: [{ publicId: `${DIR_59K}/matriarch-video`, shape: "landscape", posterSecond: 4 }],
     types: [
-      colour("matriarch", "The Matriarch", "Black", 5, true),
-      colour("matriarch", "The Matriarch", "Blush Pink", 5, true),
-      colour("matriarch", "The Matriarch", "Butter Yellow", 5, true),
-      colour("matriarch", "The Matriarch", "Pearl Silver", 5, true),
+      colour("matriarch", "The Matriarch", "Black", 5),
+      colour("matriarch", "The Matriarch", "Blush Pink", 5),
+      colour("matriarch", "The Matriarch", "Butter Yellow", 5),
+      colour("matriarch", "The Matriarch", "Pearl Silver", 5),
     ],
   },
   {
@@ -162,7 +161,7 @@ export const GIFTS_59K: GiftFamily[] = [
       { publicId: `${DIR_59K}/new-dawn-video`, shape: "portrait", posterSecond: 20 },
       { publicId: `${DIR_59K}/new-dawn-colours-video`, shape: "landscape", posterSecond: 4 },
     ],
-    types: [colour("new-dawn", "The New Dawn", "Cream", 10, true), colour("new-dawn", "The New Dawn", "White", 10)],
+    types: [colour("new-dawn", "The New Dawn", "Cream", 10), colour("new-dawn", "The New Dawn", "White", 10)],
   },
 ];
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { customerGiftText, giftOptionText, unitsFromText } from "./gift-text";
 import { isTestBuyer } from "./GiftOrder";
+import { hasPhotoSize } from "./photo-sizes";
 import { GIFT } from "./settings";
 import { GIFT_CHOICES, GIFT_FAMILIES, GIFTS_59K, SIGNATURE_CHOICES, SIGNATURES } from "./signature-options";
 import { allSoldOut, emptyTierText, stockError, stockFrom, tierSoldOut } from "./stock-rules";
@@ -40,6 +41,9 @@ describe("The ₦59K Gift config", () => {
   it("every card of the page is a gift with colours or a gift without a limit", () => {
     for (const o of GIFT.tiers["59k"].options) assert.ok(GIFT_CHOICES.some((c) => c.tier === "59k" && (c.slug === o.slug || (c.id === o.slug && c.stock === null))), o.slug);
     assert.deepEqual(GIFTS_59K.map((g) => g.name), GIFTS_59K.map((g) => GIFT.tiers["59k"].options.find((o) => o.slug === g.slug)?.name));
+  });
+  it("every photo has its size, so its border fits it", () => {
+    for (const f of GIFT_FAMILIES) for (const id of [...f.types.map((t) => t.photo), ...f.images.map((i) => i.publicId)]) assert.ok(hasPhotoSize(id), id);
   });
   it("ids are unique over both gifts, and no saved text is part of another", () => {
     assert.equal(new Set(GIFT_CHOICES.map((c) => c.id)).size, GIFT_CHOICES.length);
