@@ -63,7 +63,7 @@ function GiftCard({ option, tier }: { option: GiftOption; tier: GiftTier["id"] }
   const photo = giftPhotoUrl(option.photo);
   return (
     <>
-      <div className="aspect-[4/5] rounded-xl border-2 border-ink p-2 sm:p-3">
+      <div className="aspect-[4/5] rounded-xl border-2 border-brand p-2 sm:p-3">
         {photo ? (
           <Image
             src={photo}

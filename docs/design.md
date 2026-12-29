@@ -33,7 +33,7 @@ Signature motif: the logo's red lattice. Use it sparingly (hero graphic, divider
 ## Layout
 - Max content width 1200px, 24px mobile gutters, large vertical rhythm (80-120px between sections on desktop).
 - Fabric grid: 2 columns mobile, 3 tablet, 4 desktop. Images 4:5 aspect, `object-cover`.
-- Rounded photo tiles (14px), pill buttons and chips, 1.5px borders. Minimal shadows. Photos: a 2px border with an even white gap, brand red (`photoFrame.ts`); on the gift pages near-black, and brand red with "✓ Selected" on the chosen option (`GiftFrame.tsx`).
+- Rounded photo tiles (14px), pill buttons and chips, 1.5px borders. Minimal shadows. Photos: a 2px border with an even white gap, brand red (`photoFrame.ts`, and `GiftFrame.tsx` for the gift cards and pop-ups). Only on the gift selection pages near-black, with brand red and "✓ Selected" on the chosen option.
 
 ## Storefront pages
 - **Header:** logo left, nav (Home, Fabrics, Contact), WhatsApp button right; mobile slide-in menu.

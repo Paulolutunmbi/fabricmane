@@ -101,7 +101,8 @@ export function TypePicker({ signature, others, noColour, types }: { signature: 
                     sizes="(min-width: 1024px) 380px, 50vw"
                     eager={i < 4}
                     className="h-full w-full"
-                    frameClassName="group-has-[:checked]:border-brand group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink"
+                    lineClassName="border-ink group-has-[:checked]:border-brand"
+                    frameClassName="group-has-[:focus-visible]:outline-[3px] group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink"
                   >
                     <span aria-hidden className="absolute top-1.5 right-1.5 hidden rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-white group-has-[:checked]:block">✓ Selected</span>
                   </GiftFrame>
