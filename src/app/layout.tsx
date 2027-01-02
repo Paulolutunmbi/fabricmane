@@ -1,6 +1,9 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
+
+const GA_ID = "G-LL12TLDPLP";
 
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
@@ -36,7 +39,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={hanken.variable} data-scroll-behavior="smooth">
-      <body className="flex min-h-screen flex-col bg-white text-ink">{children}</body>
-    </html>
-  );
-}
+      <body className="flex min-h-screen flex-col bg-white text-ink">
+        {children}
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+        <Script id="ga">{`
+          window.dataLayer = window.dataLayer
